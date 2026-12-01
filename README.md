@@ -134,6 +134,7 @@ This repository now includes a Jenkins pipeline defined in `Jenkinsfile`.
 Because this project is script-first, CI focuses on shell quality and workflow behavior instead of build artifacts:
 
 - shell syntax validation
+- shellcheck bootstrap attempt for ephemeral Jenkins agents
 - shellcheck linting
 - workshop policy checks for script layout and wrapper delegation
 - local lifecycle smoke test (`install.sh` -> `list.sh` -> `uninstall.sh`)
@@ -147,6 +148,10 @@ Required for default pipeline stages:
 
 - `bash`
 - `shellcheck`
+
+If `shellcheck` is missing, CI attempts to install it in `.ci/bootstrap-ci-tools.sh`.
+The Jenkins pipeline currently runs shellcheck in optional mode (`SHELLCHECK_REQUIRED=false`) so downstream stages still run when install/bootstrap is unavailable.
+Use `SHELLCHECK_REQUIRED=true` to enforce strict shellcheck failure behavior.
 
 Optional for external reference validation stage (`RUN_EXTERNAL_SKILL_CHECKS=true`):
 

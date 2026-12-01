@@ -8,10 +8,18 @@ report_dir="${CI_REPORTS_DIR:-reports}"
 mkdir -p "$report_dir"
 report_file="$report_dir/shellcheck-checkstyle.xml"
 
+required="${SHELLCHECK_REQUIRED:-true}"
+required="$(printf '%s' "$required" | tr '[:upper:]' '[:lower:]')"
+
 if ! command -v shellcheck >/dev/null 2>&1; then
-  echo "shellcheck is required but was not found on PATH." >&2
-  echo "Install shellcheck on the Jenkins agent, then rerun." >&2
-  exit 1
+  if [[ "$required" == "true" ]]; then
+    echo "shellcheck is required but was not found on PATH." >&2
+    echo "Install shellcheck on the Jenkins agent, then rerun." >&2
+    exit 1
+  fi
+
+  echo "shellcheck is not available; skipping lint in optional mode." >&2
+  exit 0
 fi
 
 shell_scripts=()
