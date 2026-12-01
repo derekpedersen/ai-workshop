@@ -20,13 +20,13 @@ pipeline {
 
     stage('Bootstrap CI Tools') {
       steps {
-        sh '.ci/bootstrap-ci-tools.sh || true'
+        sh '.ci/bootstrap-ci-tools.sh'
       }
     }
 
     stage('ShellCheck') {
       steps {
-        sh 'SHELLCHECK_REQUIRED=false .ci/lint-shellcheck.sh'
+        sh '.ci/lint-shellcheck.sh'
       }
     }
 

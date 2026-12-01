@@ -80,6 +80,18 @@ list_local_skills() {
   printf '%s\n' "${names[@]}"
 }
 
+array_contains() {
+  local needle="$1"
+  shift
+  local item
+  for item in "$@"; do
+    if [[ "$item" == "$needle" ]]; then
+      return 0
+    fi
+  done
+  return 1
+}
+
 install_local_skills() {
   local target_dir="$WORKSHOP_TARGET_DIR/skills"
   mkdir -p "$target_dir"
@@ -92,7 +104,17 @@ install_local_skills() {
   elif [[ ${#skills[@]} -gt 0 ]]; then
     selected=("${skills[@]}")
   else
-    selected+=("$(prompt_choice "Select a local skill to install" $(list_local_skills))")
+    available_skills=()
+    while IFS= read -r skill; do
+      [[ -n "$skill" ]] && available_skills+=("$skill")
+    done < <(list_local_skills)
+
+    if [[ ${#available_skills[@]} -eq 0 ]]; then
+      echo "No local skills are available in $SKILLS_DIR" >&2
+      exit 1
+    fi
+
+    selected+=("$(prompt_choice "Select a local skill to install" "${available_skills[@]}")")
   fi
 
   if [[ ${#selected[@]} -eq 0 ]]; then
@@ -187,14 +209,26 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [[ ${#initial_args[@]} -eq 0 ]]; then
+  available_packages=()
+  available_skills=()
+
   echo "AI Workshop install selector"
   source="$(prompt_choice "Choose an install source" "external reference package" "local workshop skill")"
 
   if [[ "$source" == "external reference package" ]]; then
-    package="$(prompt_choice "Select a reference package" $(list_reference_packages))"
+    while IFS= read -r package_name; do
+      [[ -n "$package_name" ]] && available_packages+=("$package_name")
+    done < <(list_reference_packages)
+
+    if [[ ${#available_packages[@]} -eq 0 ]]; then
+      echo "No reference packages are available in $REFERENCES_DIR" >&2
+      exit 1
+    fi
+
+    package="$(prompt_choice "Select a reference package" "${available_packages[@]}")"
     wrapper="$(prompt_choice "Select a wrapper" "none" "copilot" "claude" "codex" "cursor")"
     echo "Install all skills in this package or choose specific skills?"
-    local choice
+    choice=""
     choice="$(prompt_choice "Install scope" "all" "specific")"
     if [[ "$choice" == "all" ]]; then
       install_all=true
@@ -205,7 +239,16 @@ if [[ ${#initial_args[@]} -eq 0 ]]; then
     fi
   else
     wrapper="$(prompt_choice "Select a wrapper target for the local skill installation" "none" "copilot" "claude" "codex" "cursor")"
-    local skill_name="$(prompt_choice "Select a local skill" $(list_local_skills))"
+    while IFS= read -r skill_name; do
+      [[ -n "$skill_name" ]] && available_skills+=("$skill_name")
+    done < <(list_local_skills)
+
+    if [[ ${#available_skills[@]} -eq 0 ]]; then
+      echo "No local skills are available in $SKILLS_DIR" >&2
+      exit 1
+    fi
+
+    skill_name="$(prompt_choice "Select a local skill" "${available_skills[@]}")"
     skills=("$skill_name")
     install_all=false
   fi
@@ -218,13 +261,13 @@ if [[ "$source" == "external reference package" || "$source" == "external" ]]; t
     exit 1
   fi
 
-  if [[ " ${REFERENCE_PACKAGES[*]} " != *" $package "* ]]; then
+  if ! array_contains "$package" "${REFERENCE_PACKAGES[@]}"; then
     echo "Unsupported reference package: $package" >&2
     echo "Valid packages: ${REFERENCE_PACKAGES[*]}" >&2
     exit 1
   fi
 
-  if [[ " ${WRAPPERS[*]} " != *" $wrapper "* ]]; then
+  if ! array_contains "$wrapper" "${WRAPPERS[@]}"; then
     echo "Unsupported wrapper: $wrapper" >&2
     echo "Valid wrappers: ${WRAPPERS[*]}" >&2
     exit 1
@@ -247,8 +290,13 @@ fi
 
 if [[ "$source" == "local workshop skill" || "$source" == "local" ]]; then
   if [[ "$install_all" == false && ${#skills[@]} -eq 0 ]]; then
-    if [[ -n "$(list_local_skills)" ]]; then
-      skills=("$(prompt_choice "Choose a local skill to install" $(list_local_skills))")
+    available_skills=()
+    while IFS= read -r skill_name; do
+      [[ -n "$skill_name" ]] && available_skills+=("$skill_name")
+    done < <(list_local_skills)
+
+    if [[ ${#available_skills[@]} -gt 0 ]]; then
+      skills=("$(prompt_choice "Choose a local skill to install" "${available_skills[@]}")")
     else
       echo "No local skills are available in $SKILLS_DIR" >&2
       exit 1
