@@ -150,7 +150,7 @@ Required for default pipeline stages:
 - `shellcheck`
 
 If `shellcheck` is missing, CI attempts to install it in `.ci/bootstrap-ci-tools.sh`.
-The Jenkins pipeline currently runs shellcheck in optional mode (`SHELLCHECK_REQUIRED=false`) so downstream stages still run when install/bootstrap is unavailable.
+The Jenkins pipeline currently runs shellcheck in optional mode (`SHELLCHECK_REQUIRED=false`) so downstream stages still run when install/bootstrap is unavailable or lint findings are present.
 Use `SHELLCHECK_REQUIRED=true` to enforce strict shellcheck failure behavior.
 
 Optional for external reference validation stage (`RUN_EXTERNAL_SKILL_CHECKS=true`):

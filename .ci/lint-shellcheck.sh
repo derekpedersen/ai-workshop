@@ -33,7 +33,19 @@ if [[ ${#shell_scripts[@]} -eq 0 ]]; then
 fi
 
 echo "Running shellcheck on ${#shell_scripts[@]} shell scripts"
+set +e
 shellcheck --severity=warning --format=checkstyle "${shell_scripts[@]}" >"$report_file"
+shellcheck_status=$?
+set -e
+
+if [[ "$shellcheck_status" -ne 0 ]]; then
+  if [[ "$required" == "true" ]]; then
+    echo "shellcheck reported issues (exit code: $shellcheck_status)." >&2
+    exit "$shellcheck_status"
+  fi
+
+  echo "shellcheck reported issues (exit code: $shellcheck_status) but optional mode is enabled; continuing." >&2
+fi
 
 echo "Shellcheck report written to: $report_file"
 
