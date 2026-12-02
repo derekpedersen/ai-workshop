@@ -5,8 +5,13 @@ ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
 if command -v shellcheck >/dev/null 2>&1; then
-  echo "shellcheck already available on PATH."
-  exit 0
+  if shellcheck --version >/dev/null 2>&1; then
+    shellcheck_version="$(shellcheck --version | grep '^version:' | head -n 1)"
+    echo "shellcheck already available: $shellcheck_version"
+    exit 0
+  fi
+
+  echo "shellcheck is on PATH but cannot execute successfully." >&2
 fi
 
 echo "shellcheck was not found on PATH. Attempting bootstrap install."
@@ -42,8 +47,13 @@ else
 fi
 
 if command -v shellcheck >/dev/null 2>&1; then
-  echo "shellcheck bootstrap install complete."
-  exit 0
+  if shellcheck --version >/dev/null 2>&1; then
+    shellcheck_version="$(shellcheck --version | grep '^version:' | head -n 1)"
+    echo "shellcheck bootstrap install complete: $shellcheck_version"
+    exit 0
+  fi
+
+  echo "shellcheck is on PATH but cannot execute successfully." >&2
 fi
 
 echo "shellcheck install command completed but shellcheck is still unavailable on PATH." >&2

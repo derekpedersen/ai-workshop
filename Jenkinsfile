@@ -1,20 +1,30 @@
 pipeline {
-  agent  {
+  agent {
     label 'build-jenkins-base'
   }
 
   options {
     disableConcurrentBuilds()
+    timestamps()
+    timeout(time: 20, unit: 'MINUTES')
+    buildDiscarder(logRotator(numToKeepStr: '20', artifactNumToKeepStr: '10'))
   }
 
   environment {
     CI = 'true'
+    CI_REPORTS_DIR = 'reports'
   }
 
   stages {
+    stage('Prepare') {
+      steps {
+        sh 'rm -rf reports && mkdir -p reports && chmod +x .ci/*.sh'
+      }
+    }
+
     stage('Bash Syntax') {
       steps {
-        sh 'chmod +x .ci/*.sh && .ci/lint-bash-syntax.sh'
+        sh '.ci/lint-bash-syntax.sh'
       }
     }
 
@@ -47,7 +57,9 @@ pipeline {
         expression { env.RUN_EXTERNAL_SKILL_CHECKS == 'true' }
       }
       steps {
-        sh '.ci/smoke-external-references.sh'
+        timeout(time: 5, unit: 'MINUTES') {
+          sh '.ci/smoke-external-references.sh'
+        }
       }
     }
   }

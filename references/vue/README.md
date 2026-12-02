@@ -1,57 +1,21 @@
 # Vue reference
 
-This directory holds the Vue-specific skill library reference for the workshop.
+This directory holds the Vue/frontend-specific reference package placeholder for the workshop.
 
-## Purpose
+## Status
 
-This repo is not for installing local machine tooling. Vue itself belongs in a separate project.
+No upstream Vue or frontend skill library is currently referenced.
 
-This package is for installing an upstream frontend/Vue skill library and then wiring it into the AI wrapper you are using.
+The package installer intentionally prints a placeholder message and exits without installing repository content or modifying the local machine.
 
-## Upstream source
+## Validation
 
-This workshop uses the Vue/frontend skills library from:
-
-- antfu/skills
-
-This is the real upstream frontend-focused skill repository for the workshop and follows the same install pattern as the Go reference.
-
-## Install the frontend/Vue skill pack
-
-Install everything:
+Run:
 
 ```bash
 ./install.sh
 ```
 
-Install only a specific skill if you have one selected from the upstream library:
+The wrappers in `wrappers/` delegate to this placeholder installer and may be used once a verified upstream library is selected.
 
-```bash
-./install.sh --skill vue-component-architecture
-./install.sh --skill frontend-state-management
-```
-
-## Optional wrapper scripts
-
-Use the wrapper for the AI client you are currently running:
-
-```bash
-./wrappers/copilot.sh
-./wrappers/claude.sh
-./wrappers/codex.sh
-./wrappers/cursor.sh
-```
-
-These wrappers are intentionally thin. They invoke the same upstream skill install without mixing the base library setup with assistant-specific logic.
-
-## Validation
-
-After installing, confirm the library is available:
-
-```bash
-npx skills list
-```
-
-## Notes
-
-This package follows the same model as the Go reference: install the upstream skill library here, and keep wrapper setup separate.
+Do not add a repository URL until it has been verified as an existing library intended for this workshop.

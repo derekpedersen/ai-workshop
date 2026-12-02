@@ -1,56 +1,21 @@
 # Python reference
 
-This directory holds the Python-specific skill library reference for the workshop.
+This directory holds the Python-specific reference package placeholder for the workshop.
 
-## Purpose
+## Status
 
-This repo is not for installing local machine toolchains. That belongs in a separate project.
+No upstream Python skill library is currently referenced.
 
-This reference package is for installing an upstream Python skill library and then wiring it into the AI wrapper you are using.
+The package installer intentionally prints a placeholder message and exits without installing repository content or modifying the local machine.
 
-## Upstream source
+## Validation
 
-This workshop uses the Python Skills library from:
-
-- Paldom/python-skills
-
-This is the real upstream Python-focused skill repository for the workshop and follows the same install pattern as the Go reference.
-
-## Install the Python skill pack
-
-Install everything:
+Run:
 
 ```bash
 ./install.sh
 ```
 
-Install only a specific skill if you have one selected from the upstream library:
+The wrappers in `wrappers/` delegate to this placeholder installer and may be used once a verified upstream library is selected.
 
-```bash
-./install.sh --skill python-project-layout
-./install.sh --skill python-testing
-```
-
-## Optional wrapper scripts
-
-Use the wrapper for the AI client you are currently running:
-
-```bash
-./wrappers/copilot.sh
-./wrappers/claude.sh
-./wrappers/codex.sh
-```
-
-These wrappers are intentionally thin. They invoke the same upstream skill install without mixing the base library setup with assistant-specific logic.
-
-## Validation
-
-After installing, confirm the library is available:
-
-```bash
-npx skills list
-```
-
-## Notes
-
-This package follows the same model as the Go reference: install the upstream skill library here, and keep wrapper setup separate.
+Do not add a repository URL until it has been verified as an existing library intended for this workshop.

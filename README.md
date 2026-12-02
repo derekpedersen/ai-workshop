@@ -129,46 +129,67 @@ This is a living workshop and a foundation for future AI-assisted development pa
 
 ## CI and validation
 
-This repository now includes a Jenkins pipeline defined in `Jenkinsfile`.
+The Jenkins pipeline is defined in `Jenkinsfile`. It validates shell scripts and lifecycle behavior without introducing a general-purpose build system.
 
-Because this project is script-first, CI focuses on shell quality and workflow behavior instead of build artifacts:
+Stages:
 
-- shell syntax validation
-- shellcheck bootstrap attempt for ephemeral Jenkins agents
-- shellcheck linting
-- workshop policy checks for script layout and wrapper delegation
-- local lifecycle smoke test (`install.sh` -> `list.sh` -> `uninstall.sh`)
-- optional external reference checks behind `RUN_EXTERNAL_SKILL_CHECKS=true`
+1. **Prepare** — clears old reports and makes repository automation scripts executable.
+2. **Bash Syntax** — runs `bash -n` across all repository shell scripts.
+3. **Bootstrap CI Tools** — installs ShellCheck when missing on supported Linux package managers.
+4. **ShellCheck** — runs warning-level linting and writes `reports/shellcheck-checkstyle.xml`.
+5. **Policy Validation** — verifies lifecycle entry points, package layout, wrapper delegation, executable scripts, and placeholder package rules.
+6. **Lifecycle Smoke Tests** — tests specific and all-skill install/list/uninstall flows in an isolated temporary target.
+7. **Optional External Checks** — runs only when `RUN_EXTERNAL_SKILL_CHECKS=true`.
 
-Pipeline helper scripts are intentionally stored in `.ci/` to indicate they are repository automation utilities, not workshop skill content.
+The pipeline disables concurrent builds, timestamps console output, keeps the most recent build metadata, and limits the overall build and external-check stages with timeouts. `reports/**/*` is archived and JUnit XML reports are published on every build.
+
+Pipeline helper scripts live in `.ci/` because they are repository automation utilities, not workshop skill content.
 
 ### Jenkins agent prerequisites
 
-Required for default pipeline stages:
+Required:
 
 - `bash`
-- `shellcheck`
+- `shellcheck`, or a supported package manager for `.ci/bootstrap-ci-tools.sh`
 
-If `shellcheck` is missing, CI attempts to install it in `.ci/bootstrap-ci-tools.sh`.
-The Jenkins pipeline enforces strict shellcheck behavior on all branches.
-Builds fail when shellcheck cannot be installed or when lint findings are present.
+Supported ShellCheck bootstrap package managers:
 
-Optional for external reference validation stage (`RUN_EXTERNAL_SKILL_CHECKS=true`):
+- `apk`
+- `apt-get`
+- `dnf`
+- `yum`
+
+ShellCheck is required by default. Builds fail when it cannot be installed or reports warning-level findings.
+
+Optional external checks require:
 
 - `node`
 - `npx`
 
-Run checks locally:
+External checks are disabled by default. Enable them for a Jenkins build with:
+
+```groovy
+environment {
+  RUN_EXTERNAL_SKILL_CHECKS = 'true'
+}
+```
+
+Python, Docker, and Vue are placeholder packages. External validation must preserve their no-upstream status and must not install or contact invented repositories.
+
+### Run CI locally
 
 ```bash
+rm -rf reports && mkdir -p reports
 .ci/lint-bash-syntax.sh
 .ci/lint-shellcheck.sh
 .ci/verify-workshop-policy.sh
 .ci/smoke-local-lifecycle.sh
 ```
 
-If you want to run the optional external check locally:
+Run optional external validation:
 
 ```bash
-.ci/smoke-external-references.sh
+RUN_EXTERNAL_SKILL_CHECKS=true .ci/smoke-external-references.sh
 ```
+
+The external script skips network/install activity unless the environment switch is enabled. CI report files are written to `reports/` and are safe to inspect or archive.

@@ -159,14 +159,8 @@ resolve_reference_url() {
     golang)
       printf '%s\n' "https://github.com/samber/cc-skills-golang"
       ;;
-    python)
-      printf '%s\n' "https://github.com/Paldom/python-skills"
-      ;;
-    docker)
-      printf '%s\n' "https://github.com/docker/skills"
-      ;;
-    vue)
-      printf '%s\n' "https://github.com/antfu/skills"
+    python|docker|vue)
+      return 1
       ;;
     *)
       return 1
