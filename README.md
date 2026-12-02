@@ -141,7 +141,7 @@ Stages:
 6. **Lifecycle Smoke Tests** — tests specific and all-skill install/list/uninstall flows in an isolated temporary target.
 7. **Optional External Checks** — runs only when `RUN_EXTERNAL_SKILL_CHECKS=true`.
 
-The pipeline disables concurrent builds, timestamps console output, keeps the most recent build metadata, and limits the overall build and external-check stages with timeouts. `reports/**/*` is archived and JUnit XML reports are published on every build.
+The pipeline disables concurrent builds, keeps the most recent build metadata, and limits the overall build and external-check stages with timeouts. `reports/**/*` is archived and JUnit XML reports are published on every build.
 
 Pipeline helper scripts live in `.ci/` because they are repository automation utilities, not workshop skill content.
 
