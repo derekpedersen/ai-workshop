@@ -126,3 +126,70 @@ The structure is intentionally modular so new capabilities can be added without 
 ## Current focus
 
 This is a living workshop and a foundation for future AI-assisted development patterns. The current structure is intended to grow into a practical library of reusable capabilities and team workflows.
+
+## CI and validation
+
+The Jenkins pipeline is defined in `Jenkinsfile`. It validates shell scripts and lifecycle behavior without introducing a general-purpose build system.
+
+Stages:
+
+1. **Prepare** — clears old reports and makes repository automation scripts executable.
+2. **Bash Syntax** — runs `bash -n` across all repository shell scripts.
+3. **Bootstrap CI Tools** — installs ShellCheck when missing on supported Linux package managers.
+4. **ShellCheck** — runs warning-level linting and writes `reports/shellcheck-checkstyle.xml`.
+5. **Policy Validation** — verifies lifecycle entry points, package layout, wrapper delegation, executable scripts, and placeholder package rules.
+6. **Lifecycle Smoke Tests** — tests specific and all-skill install/list/uninstall flows in an isolated temporary target.
+7. **Optional External Checks** — runs only when `RUN_EXTERNAL_SKILL_CHECKS=true`.
+
+The pipeline disables concurrent builds, keeps the most recent build metadata, and limits the overall build and external-check stages with timeouts. `reports/**/*` is archived and JUnit XML reports are published on every build.
+
+Pipeline helper scripts live in `.ci/` because they are repository automation utilities, not workshop skill content.
+
+### Jenkins agent prerequisites
+
+Required:
+
+- `bash`
+- `shellcheck`, or a supported package manager for `.ci/bootstrap-ci-tools.sh`
+
+Supported ShellCheck bootstrap package managers:
+
+- `apk`
+- `apt-get`
+- `dnf`
+- `yum`
+
+ShellCheck is required by default. Builds fail when it cannot be installed or reports warning-level findings.
+
+Optional external checks require:
+
+- `node`
+- `npx`
+
+External checks are disabled by default. Enable them for a Jenkins build with:
+
+```groovy
+environment {
+  RUN_EXTERNAL_SKILL_CHECKS = 'true'
+}
+```
+
+Python, Docker, and Vue are placeholder packages. External validation must preserve their no-upstream status and must not install or contact invented repositories.
+
+### Run CI locally
+
+```bash
+rm -rf reports && mkdir -p reports
+.ci/lint-bash-syntax.sh
+.ci/lint-shellcheck.sh
+.ci/verify-workshop-policy.sh
+.ci/smoke-local-lifecycle.sh
+```
+
+Run optional external validation:
+
+```bash
+RUN_EXTERNAL_SKILL_CHECKS=true .ci/smoke-external-references.sh
+```
+
+The external script skips network/install activity unless the environment switch is enabled. CI report files are written to `reports/` and are safe to inspect or archive.

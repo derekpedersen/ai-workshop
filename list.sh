@@ -64,7 +64,7 @@ list_local_skills() {
   fi
 
   if [[ -n "$(find "$target_dir" -mindepth 1 -maxdepth 1 -type d -print -quit 2>/dev/null)" ]]; then
-    find "$target_dir" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort
+    find "$target_dir" -mindepth 1 -maxdepth 1 -type d | sed 's|.*/||' | sort
   else
     echo "No local skills installed in $target_dir"
   fi
@@ -88,22 +88,16 @@ resolve_reference_url() {
   fi
 
   case "$selected_package" in
-    golang)
-      printf '%s\n' "https://github.com/samber/cc-skills-golang"
-      ;;
-    python)
-      printf '%s\n' "https://github.com/Paldom/python-skills"
-      ;;
-    docker)
-      printf '%s\n' "https://github.com/docker/skills"
-      ;;
-    vue)
-      printf '%s\n' "https://github.com/antfu/skills"
-      ;;
-    *)
-      return 1
-      ;;
-  esac
+      golang)
+        printf '%s\n' "https://github.com/samber/cc-skills-golang"
+        ;;
+      python|docker|vue)
+        return 1
+        ;;
+      *)
+        return 1
+        ;;
+    esac
 }
 
 list_external_skills() {

@@ -3,7 +3,6 @@ set -euo pipefail
 
 ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REFERENCES_DIR="$ROOT_DIR/references"
-SKILLS_DIR="$ROOT_DIR/skills"
 WORKSHOP_TARGET_DIR="${AI_WORKSHOP_TARGET_DIR:-$HOME/.ai-workshop}"
 WRAPPERS=(none copilot claude codex cursor)
 REFERENCE_PACKAGES=(golang python docker vue)
@@ -75,9 +74,21 @@ list_local_skills() {
   if [[ -d "$WORKSHOP_TARGET_DIR/skills" ]]; then
     while IFS= read -r skill; do
       names+=("$skill")
-    done < <(find "$WORKSHOP_TARGET_DIR/skills" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort)
+    done < <(find "$WORKSHOP_TARGET_DIR/skills" -mindepth 1 -maxdepth 1 -type d | sed 's|.*/||' | sort)
   fi
   printf '%s\n' "${names[@]}"
+}
+
+array_contains() {
+  local needle="$1"
+  shift
+  local item
+  for item in "$@"; do
+    if [[ "$item" == "$needle" ]]; then
+      return 0
+    fi
+  done
+  return 1
 }
 
 remove_local_skills() {
@@ -91,8 +102,13 @@ remove_local_skills() {
   elif [[ ${#skills[@]} -gt 0 ]]; then
     selected=("${skills[@]}")
   else
-    if [[ -n "$(list_local_skills)" ]]; then
-      selected+=("$(prompt_choice "Select a local skill to remove" $(list_local_skills))")
+    available_skills=()
+    while IFS= read -r skill; do
+      [[ -n "$skill" ]] && available_skills+=("$skill")
+    done < <(list_local_skills)
+
+    if [[ ${#available_skills[@]} -gt 0 ]]; then
+      selected+=("$(prompt_choice "Select a local skill to remove" "${available_skills[@]}")")
     else
       echo "No local skills are installed in $target_dir" >&2
       exit 1
@@ -143,14 +159,8 @@ resolve_reference_url() {
     golang)
       printf '%s\n' "https://github.com/samber/cc-skills-golang"
       ;;
-    python)
-      printf '%s\n' "https://github.com/Paldom/python-skills"
-      ;;
-    docker)
-      printf '%s\n' "https://github.com/docker/skills"
-      ;;
-    vue)
-      printf '%s\n' "https://github.com/antfu/skills"
+    python|docker|vue)
+      return 1
       ;;
     *)
       return 1
@@ -233,13 +243,25 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [[ ${#initial_args[@]} -eq 0 ]]; then
+  available_packages=()
+  available_skills=()
+
   echo "AI Workshop uninstall selector"
   source="$(prompt_choice "Choose an uninstall source" "external reference package" "local workshop skill")"
 
   if [[ "$source" == "external reference package" ]]; then
-    package="$(prompt_choice "Select a reference package" $(list_reference_packages))"
+    while IFS= read -r package_name; do
+      [[ -n "$package_name" ]] && available_packages+=("$package_name")
+    done < <(list_reference_packages)
+
+    if [[ ${#available_packages[@]} -eq 0 ]]; then
+      echo "No reference packages are available in $REFERENCES_DIR" >&2
+      exit 1
+    fi
+
+    package="$(prompt_choice "Select a reference package" "${available_packages[@]}")"
     wrapper="$(prompt_choice "Select a wrapper context" "none" "copilot" "claude" "codex" "cursor")"
-    local choice
+    choice=""
     choice="$(prompt_choice "Uninstall scope" "all" "specific")"
     if [[ "$choice" == "all" ]]; then
       install_all=true
@@ -250,7 +272,16 @@ if [[ ${#initial_args[@]} -eq 0 ]]; then
     fi
   else
     wrapper="$(prompt_choice "Select a wrapper target context" "none" "copilot" "claude" "codex" "cursor")"
-    local skill_name="$(prompt_choice "Select a local skill to remove" $(list_local_skills))"
+    while IFS= read -r skill_name; do
+      [[ -n "$skill_name" ]] && available_skills+=("$skill_name")
+    done < <(list_local_skills)
+
+    if [[ ${#available_skills[@]} -eq 0 ]]; then
+      echo "No local skills are installed in $WORKSHOP_TARGET_DIR/skills" >&2
+      exit 1
+    fi
+
+    skill_name="$(prompt_choice "Select a local skill to remove" "${available_skills[@]}")"
     skills=("$skill_name")
     install_all=false
   fi
@@ -263,13 +294,13 @@ if [[ "$source" == "external reference package" || "$source" == "external" ]]; t
     exit 1
   fi
 
-  if [[ " ${REFERENCE_PACKAGES[*]} " != *" $package "* ]]; then
+  if ! array_contains "$package" "${REFERENCE_PACKAGES[@]}"; then
     echo "Unsupported reference package: $package" >&2
     echo "Valid packages: ${REFERENCE_PACKAGES[*]}" >&2
     exit 1
   fi
 
-  if [[ " ${WRAPPERS[*]} " != *" $wrapper "* ]]; then
+  if ! array_contains "$wrapper" "${WRAPPERS[@]}"; then
     echo "Unsupported wrapper: $wrapper" >&2
     echo "Valid wrappers: ${WRAPPERS[*]}" >&2
     exit 1
@@ -292,8 +323,13 @@ fi
 
 if [[ "$source" == "local workshop skill" || "$source" == "local" ]]; then
   if [[ "$install_all" == false && ${#skills[@]} -eq 0 ]]; then
-    if [[ -n "$(list_local_skills)" ]]; then
-      skills=("$(prompt_choice "Choose a local skill to remove" $(list_local_skills))")
+    available_skills=()
+    while IFS= read -r skill_name; do
+      [[ -n "$skill_name" ]] && available_skills+=("$skill_name")
+    done < <(list_local_skills)
+
+    if [[ ${#available_skills[@]} -gt 0 ]]; then
+      skills=("$(prompt_choice "Choose a local skill to remove" "${available_skills[@]}")")
     else
       echo "No local skills are installed in $WORKSHOP_TARGET_DIR/skills" >&2
       exit 1
