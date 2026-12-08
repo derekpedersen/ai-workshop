@@ -79,8 +79,8 @@ def validate_manifest(agents):
         instructions = validate_path(agent["instructionsFile"], f"instructionsFile for {agent_id}")
         if agent["adapterFile"] != f".github/agents/{agent_id}.agent.md":
             raise ValueError(f"adapterFile does not match id for {agent_id}")
-        if agent["instructionsFile"] != f"agents/local/{agent_id}/README.md":
-            raise ValueError(f"instructionsFile must be under agents/local/{agent_id}: {agent['instructionsFile']}")
+        if agent["instructionsFile"] != f"agents/{agent_id}/README.md":
+            raise ValueError(f"instructionsFile must be under agents/{agent_id}: {agent['instructionsFile']}")
         if not adapter.is_file():
             raise ValueError(f"missing adapter file for {agent_id}: {agent['adapterFile']}")
         if not instructions.is_file():

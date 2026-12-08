@@ -98,13 +98,13 @@ agent_project="$tmp_root/agent-project"
 mkdir -p "$agent_project"
 if ./install.sh --source local --agent local-code-review --project-dir "$agent_project" >/dev/null &&
   [[ -f "$agent_project/.github/agents/reviewer.agent.md" ]] &&
-  [[ -f "$agent_project/agents/local/reviewer/README.md" ]] &&
+  [[ -f "$agent_project/agents/reviewer/README.md" ]] &&
    [[ -d "$agent_project/skills/code-review" ]] &&
    agent_list_output="$(./list.sh --source agents --project-dir "$agent_project")" &&
   grep -q "reviewer" <<<"$agent_list_output" &&
   ./uninstall.sh --source local --agent reviewer --project-dir "$agent_project" >/dev/null &&
   [[ ! -e "$agent_project/.github/agents/reviewer.agent.md" ]] &&
-  [[ ! -e "$agent_project/agents/local/reviewer/README.md" ]] &&
+  [[ ! -e "$agent_project/agents/reviewer/README.md" ]] &&
    [[ ! -e "$agent_project/skills/code-review" ]] &&
    [[ ! -e "$agent_project/.ai-workshop/installed-agents" ]]; then
   pass "Specific agent install/list/uninstall lifecycle"
@@ -116,19 +116,19 @@ all_agents_project="$tmp_root/all-agents-project"
 mkdir -p "$all_agents_project"
 if ./install.sh --source local --all-agents --project-dir "$all_agents_project" >/dev/null &&
   [[ -f "$all_agents_project/.github/agents/developer.agent.md" ]] &&
-  [[ -f "$all_agents_project/agents/local/developer/README.md" ]] &&
+  [[ -f "$all_agents_project/agents/developer/README.md" ]] &&
   [[ -f "$all_agents_project/.github/agents/reviewer.agent.md" ]] &&
-  [[ -f "$all_agents_project/agents/local/reviewer/README.md" ]] &&
+  [[ -f "$all_agents_project/agents/reviewer/README.md" ]] &&
   [[ -f "$all_agents_project/.github/agents/test-validator.agent.md" ]] &&
-  [[ -f "$all_agents_project/agents/local/test-validator/README.md" ]] &&
+  [[ -f "$all_agents_project/agents/test-validator/README.md" ]] &&
    [[ -d "$all_agents_project/skills/testing" ]] &&
    ./uninstall.sh --source local --all-agents --project-dir "$all_agents_project" >/dev/null &&
   [[ ! -e "$all_agents_project/.github/agents/developer.agent.md" ]] &&
-  [[ ! -e "$all_agents_project/agents/local/developer/README.md" ]] &&
+  [[ ! -e "$all_agents_project/agents/developer/README.md" ]] &&
   [[ ! -e "$all_agents_project/.github/agents/reviewer.agent.md" ]] &&
-  [[ ! -e "$all_agents_project/agents/local/reviewer/README.md" ]] &&
+  [[ ! -e "$all_agents_project/agents/reviewer/README.md" ]] &&
   [[ ! -e "$all_agents_project/.github/agents/test-validator.agent.md" ]] &&
-  [[ ! -e "$all_agents_project/agents/local/test-validator/README.md" ]] &&
+  [[ ! -e "$all_agents_project/agents/test-validator/README.md" ]] &&
    [[ ! -e "$all_agents_project/skills/testing" ]]; then
   pass "All-agents install/uninstall lifecycle"
 else
@@ -139,12 +139,12 @@ validator_project="$tmp_root/validator-project"
 mkdir -p "$validator_project"
 if ./install.sh --source local --agent test-validator --project-dir "$validator_project" >/dev/null &&
   [[ -f "$validator_project/.github/agents/test-validator.agent.md" ]] &&
-  [[ -f "$validator_project/agents/local/test-validator/README.md" ]] &&
+  [[ -f "$validator_project/agents/test-validator/README.md" ]] &&
    [[ -d "$validator_project/skills/testing" ]] &&
   ./list.sh --source agents --project-dir "$validator_project" | grep -q "test-validator" &&
   ./uninstall.sh --source local --agent test-validator --project-dir "$validator_project" >/dev/null &&
   [[ ! -e "$validator_project/.github/agents/test-validator.agent.md" ]] &&
-  [[ ! -e "$validator_project/agents/local/test-validator/README.md" ]] &&
+  [[ ! -e "$validator_project/agents/test-validator/README.md" ]] &&
    [[ ! -e "$validator_project/skills/testing" ]]; then
   pass "Test validator install/list/uninstall lifecycle"
 else
@@ -157,9 +157,9 @@ if ./install.sh --source local --agent developer --project-dir "$developer_proje
   [[ -f "$developer_project/.github/agents/developer.agent.md" ]] &&
   [[ -f "$developer_project/.github/agents/reviewer.agent.md" ]] &&
   [[ -f "$developer_project/.github/agents/test-validator.agent.md" ]] &&
-  [[ -f "$developer_project/agents/local/developer/README.md" ]] &&
-  [[ -f "$developer_project/agents/local/reviewer/README.md" ]] &&
-  [[ -f "$developer_project/agents/local/test-validator/README.md" ]] &&
+  [[ -f "$developer_project/agents/developer/README.md" ]] &&
+   [[ -f "$developer_project/agents/reviewer/README.md" ]] &&
+   [[ -f "$developer_project/agents/test-validator/README.md" ]] &&
    [[ -d "$developer_project/skills/code-review" ]] &&
    [[ -d "$developer_project/skills/testing" ]] &&
   ./list.sh --source agents --project-dir "$developer_project" | grep -qx "developer" &&
@@ -232,10 +232,10 @@ modified_project="$tmp_root/modified-agent-project"
 mkdir -p "$modified_project"
 if ./install.sh --source local --agent reviewer --project-dir "$modified_project" >/dev/null &&
   printf '\nuser change\n' >> "$modified_project/.github/agents/reviewer.agent.md" &&
-  printf '\nuser instructions change\n' >> "$modified_project/agents/local/reviewer/README.md" &&
+  printf '\nuser instructions change\n' >> "$modified_project/agents/reviewer/README.md" &&
   ./uninstall.sh --source local --agent reviewer --project-dir "$modified_project" >/dev/null 2>&1 &&
   grep -q "user change" "$modified_project/.github/agents/reviewer.agent.md" &&
-  grep -q "user instructions change" "$modified_project/agents/local/reviewer/README.md" &&
+  grep -q "user instructions change" "$modified_project/agents/reviewer/README.md" &&
    [[ ! -e "$modified_project/skills/code-review" ]]; then
   pass "Uninstall preserves modified agent files"
 else

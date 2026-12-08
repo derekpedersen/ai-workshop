@@ -6,4 +6,4 @@ tools: [read, search, execute]
 user-invocable: true
 ---
 
-Before doing any validation work, read `agents/local/test-validator/README.md` in full and follow it as the canonical role guidance. Do not begin if that file is missing or unreadable; ask the user to reinstall the agent package.
+Before doing any validation work, read `agents/test-validator/README.md` in full and follow it as the canonical role guidance. Do not begin if that file is missing or unreadable; ask the user to reinstall the agent package.

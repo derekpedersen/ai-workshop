@@ -26,11 +26,9 @@ ai-workshop/
 ├── agents/
 │   ├── manifest.json
 │   ├── manifest.py
-│   └── local/
-│       ├── reviewer/README.md
-│       ├── test-validator/README.md
-│       └── developer/README.md
-│   ├── developer/README.md
+│   ├── reviewer/README.md
+│   ├── test-validator/README.md
+│   └── developer/README.md
 │   ├── product-manager/
 │   ├── architect/
 │
@@ -135,7 +133,7 @@ Install it into another existing project with:
 ./install.sh --source local --agent reviewer --project-dir /path/to/project
 ```
 
-The installer copies the Copilot adapter into `.github/agents/`, the canonical role guidance into `agents/local/reviewer/README.md`, and its skill into `skills/code-review/`. It refuses to overwrite different files at any destination. Agent installation requires Python 3 to parse `agents/manifest.json`.
+The installer copies the Copilot adapter into `.github/agents/`, the canonical role guidance into `agents/reviewer/README.md`, and its skill into `skills/code-review/`. It refuses to overwrite different files at any destination. Agent installation requires Python 3 to parse `agents/manifest.json`.
 
 Projects installed with the old `local-*` IDs may still contain prefixed adapters and package directories. The new installer detects those legacy paths and refuses to create duplicate Copilot entries; back up and remove or reconcile the old files before installing the new IDs. Old IDs remain accepted as install aliases when no legacy files are present.
 
@@ -152,7 +150,7 @@ Uninstall removes only unchanged files that this installer created; it preserves
 
 The [Local Test Validator](.github/agents/test-validator.agent.md) runs only validation commands declared by the project's CI or documented workflow. To use it, open Copilot Chat, select **Local Test Validator**, and ask: `Run the project's local validation checks before I push`.
 
-It loads its canonical role guidance from `agents/local/test-validator/README.md`, then records each command, exit status, warnings, and coverage status in `.ai-workshop/validation/validation_<short-sha>.md`. It returns a short summary in chat. It does not install dependencies, edit source files, or run network-dependent checks. Missing tools are reported as blocked rather than installed. For this workshop it mirrors the local Jenkins checks: Bash syntax, ShellCheck, policy validation, and lifecycle smoke tests. It skips tool bootstrap and optional external checks.
+It loads its canonical role guidance from `agents/test-validator/README.md`, then records each command, exit status, warnings, and coverage status in `.ai-workshop/validation/validation_<short-sha>.md`. It returns a short summary in chat. It does not install dependencies, edit source files, or run network-dependent checks. Missing tools are reported as blocked rather than installed. For this workshop it mirrors the local Jenkins checks: Bash syntax, ShellCheck, policy validation, and lifecycle smoke tests. It skips tool bootstrap and optional external checks.
 
 This repository does not currently collect code coverage or define a coverage threshold, so the validator reports coverage as **NOT CONFIGURED**. Coverage becomes a gate only after the project configures a coverage tool and threshold. Test commands may create their documented build or test artifacts; command execution is constrained by instructions, not a technical sandbox.
 
@@ -162,7 +160,7 @@ Install the validator into another project with:
 ./install.sh --source local --agent test-validator --project-dir /path/to/project
 ```
 
-The installer also copies its canonical role guidance into `agents/local/test-validator/README.md` and testing guidance into `skills/testing/`. Use `./uninstall.sh --source local --agent test-validator --project-dir /path/to/project` to remove unchanged workshop-installed files.
+The installer also copies its canonical role guidance into `agents/test-validator/README.md` and testing guidance into `skills/testing/`. Use `./uninstall.sh --source local --agent test-validator --project-dir /path/to/project` to remove unchanged workshop-installed files.
 
 ### Use the Copilot developer
 
@@ -176,7 +174,7 @@ Install the developer and both required helper agents into another project with:
 
 The installer resolves helper dependencies automatically. Uninstalling the developer releases its dependency references and removes unchanged helpers only when no other installed agent still needs them. Directly installed or customized helper files are preserved.
 
-Agent install metadata lives in [`agents/manifest.json`](agents/manifest.json), which declares each agent's ID, category, display name, harness, adapter, canonical README, skills, helper dependencies, and legacy aliases/paths. `agents/manifest.py` validates and queries it using Python's standard JSON parser. Install, list, and uninstall use this registry; CI checks entries and dependency cycles. New local agents belong under `agents/local/<id>/` and add a flat `.github/agents/<id>.agent.md` adapter plus one JSON record.
+Agent install metadata lives in [`agents/manifest.json`](agents/manifest.json), which declares each agent's ID, category, display name, harness, adapter, canonical README, skills, helper dependencies, and legacy aliases/paths. `agents/manifest.py` validates and queries it using Python's standard JSON parser. Install, list, and uninstall use this registry; CI checks entries and dependency cycles. New agent packages belong under `agents/<id>/` and add a flat `.github/agents/<id>.agent.md` adapter plus one JSON record.
 
 ## Workflows
 

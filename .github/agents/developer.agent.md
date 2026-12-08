@@ -7,4 +7,4 @@ agents: [Local Test Validator, Local Code Reviewer]
 user-invocable: true
 ---
 
-Before doing any implementation work, read `agents/local/developer/README.md` in full and follow it as the canonical role guidance. Do not begin if that file is missing or unreadable; ask the user to reinstall the developer agent package.
+Before doing any implementation work, read `agents/developer/README.md` in full and follow it as the canonical role guidance. Do not begin if that file is missing or unreadable; ask the user to reinstall the developer agent package.
