@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 WORKSHOP_TARGET_DIR="${AI_WORKSHOP_TARGET_DIR:-$HOME/.ai-workshop}"
 REFERENCES_DIR="$ROOT_DIR/references"
-AGENTS_MANIFEST="$ROOT_DIR/agents/manifest.tsv"
+AGENT_MANIFEST_TOOL="$ROOT_DIR/agents/manifest.py"
 REFERENCE_PACKAGES=(golang python docker vue)
 
 target_source="all"
@@ -29,6 +29,7 @@ Options:
       Optional filter for an external reference package when listing external installs.
   --project-dir <path>
       Existing project to inspect for installed workspace agents.
+      Agent listing requires Python 3 to parse agents/manifest.json.
   --help
       Show this help text.
 
@@ -52,7 +53,10 @@ prompt_choice() {
   done
 
   while true; do
-    read -r choice
+    if ! read -r choice; then
+      echo "Input ended while waiting for a selection." >&2
+      return 1
+    fi
     if [[ "$choice" =~ ^[0-9]+$ ]] && (( choice >= 1 && choice <= ${#options[@]} )); then
       echo "${options[$((choice - 1))]}"
       return 0
@@ -77,17 +81,20 @@ list_local_skills() {
 
 list_project_agents() {
   local agent_dir="$project_dir/.github/agents"
-  local manifest_agent harness agent_file instructions_file required_skills target_file target_instructions skill
-  local package_present package_complete count=0
-  local agent_skills=()
+  local agent_id target_file target_instructions target_skill skill legacy_path
+  local package_present package_complete legacy_present count=0
+  local agent_skills=() legacy_paths=()
 
-  while IFS=$'\t' read -r manifest_agent harness agent_file instructions_file required_skills || [[ -n "$manifest_agent" ]]; do
-    [[ -z "$manifest_agent" || "$manifest_agent" == \#* ]] && continue
-    [[ "$harness" == "vscode-copilot" ]] || continue
-    target_file="$agent_dir/${agent_file##*/}"
-    target_instructions="$project_dir/$instructions_file"
+  while IFS= read -r agent_id; do
+    [[ -n "$agent_id" ]] || continue
+    if ! resolve_agent "$agent_id"; then
+      continue
+    fi
+    target_file="$project_dir/$AGENT_FILE"
+    target_instructions="$project_dir/$AGENT_INSTRUCTIONS_FILE"
     package_present=false
     package_complete=true
+    legacy_present=false
 
     if [[ -f "$target_file" || -f "$target_instructions" ]]; then
       package_present=true
@@ -97,30 +104,64 @@ list_project_agents() {
     fi
 
     agent_skills=()
-    if [[ "$required_skills" != "-" ]]; then
-      IFS=',' read -r -a agent_skills <<< "$required_skills"
+    if [[ "$AGENT_SKILLS" != "-" ]]; then
+      IFS=',' read -r -a agent_skills <<< "$AGENT_SKILLS"
     fi
     for skill in "${agent_skills[@]}"; do
-      if [[ -d "$project_dir/skills/$skill" ]]; then
+      target_skill="$project_dir/skills/$skill"
+      if [[ -d "$target_skill" ]]; then
         package_present=true
       else
         package_complete=false
       fi
     done
 
+    legacy_paths=()
+    if [[ "$AGENT_LEGACY_PATHS" != "-" ]]; then
+      IFS=',' read -r -a legacy_paths <<< "$AGENT_LEGACY_PATHS"
+    fi
+    for legacy_path in "${legacy_paths[@]}"; do
+      if [[ -e "$project_dir/$legacy_path" ]]; then
+        legacy_present=true
+        package_present=true
+      fi
+    done
+
     if [[ "$package_present" == true ]]; then
-      if [[ "$package_complete" == true ]]; then
-        printf '%s\n' "$manifest_agent"
+      if [[ "$legacy_present" == true ]]; then
+        printf '%s (legacy install; migrate before reinstalling)\n' "$agent_id"
+      elif [[ "$package_complete" == true ]]; then
+        printf '%s\n' "$agent_id"
       else
-        printf '%s (incomplete package)\n' "$manifest_agent"
+        printf '%s (incomplete package)\n' "$agent_id"
       fi
       count=$((count + 1))
     fi
-  done < "$AGENTS_MANIFEST"
+  done < <(list_local_agents)
 
   if [[ "$count" -eq 0 ]]; then
     echo "No registered workspace agents installed in $agent_dir"
   fi
+}
+
+manifest_cli() {
+  if ! command -v python3 >/dev/null 2>&1; then
+    echo "Python 3 is required to read agents/manifest.json." >&2
+    return 1
+  fi
+  python3 "$AGENT_MANIFEST_TOOL" "$@"
+}
+
+list_local_agents() {
+  manifest_cli list
+}
+
+resolve_agent() {
+  local record
+  if ! record="$(manifest_cli get "$1")"; then
+    return 1
+  fi
+  IFS=$'\t' read -r AGENT_ID AGENT_DISPLAY_NAME AGENT_HARNESS AGENT_FILE AGENT_INSTRUCTIONS_FILE AGENT_SKILLS AGENT_REQUIRED_AGENTS AGENT_ALIASES AGENT_LEGACY_PATHS <<< "$record"
 }
 
 resolve_reference_url() {

@@ -1,3 +1,0 @@
-# id	harness	adapter_file	instructions_file	required_skills
-local-code-review	vscode-copilot	.github/agents/local-code-review.agent.md	agents/local-code-review/README.md	code-review
-local-test-validator	vscode-copilot	.github/agents/local-test-validator.agent.md	agents/local-test-validator/README.md	testing

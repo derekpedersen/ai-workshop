@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "agents": [
+    {
+      "id": "reviewer",
+      "category": "local",
+      "displayName": "Local Code Reviewer",
+      "harness": "vscode-copilot",
+      "adapterFile": ".github/agents/reviewer.agent.md",
+      "instructionsFile": "agents/local/reviewer/README.md",
+      "requiredSkills": ["code-review"],
+      "requiredAgents": [],
+      "aliases": ["local-code-review"],
+      "legacyPaths": [
+        ".github/agents/local-code-review.agent.md",
+        "agents/local-code-review/README.md"
+      ]
+    },
+    {
+      "id": "test-validator",
+      "category": "local",
+      "displayName": "Local Test Validator",
+      "harness": "vscode-copilot",
+      "adapterFile": ".github/agents/test-validator.agent.md",
+      "instructionsFile": "agents/local/test-validator/README.md",
+      "requiredSkills": ["testing"],
+      "requiredAgents": [],
+      "aliases": ["local-test-validator"],
+      "legacyPaths": [
+        ".github/agents/local-test-validator.agent.md",
+        "agents/local-test-validator/README.md"
+      ]
+    },
+    {
+      "id": "developer",
+      "category": "local",
+      "displayName": "Local Developer",
+      "harness": "vscode-copilot",
+      "adapterFile": ".github/agents/developer.agent.md",
+      "instructionsFile": "agents/local/developer/README.md",
+      "requiredSkills": [],
+      "requiredAgents": ["test-validator", "reviewer"],
+      "aliases": ["local-developer"],
+      "legacyPaths": [
+        ".github/agents/local-developer.agent.md",
+        "agents/developer/README.md"
+      ]
+    }
+  ]
+}

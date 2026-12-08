@@ -19,18 +19,20 @@ ai-workshop/
 │
 ├── .github/
 │   └── agents/
-│       ├── local-code-review.agent.md
-│       └── local-test-validator.agent.md
+│       ├── reviewer.agent.md
+│       ├── test-validator.agent.md
+│       └── developer.agent.md
 │
 ├── agents/
-│   ├── manifest.tsv
-│   ├── local-code-review/
-│   │   └── README.md
-│   ├── local-test-validator/
-│   │   └── README.md
+│   ├── manifest.json
+│   ├── manifest.py
+│   └── local/
+│       ├── reviewer/README.md
+│       ├── test-validator/README.md
+│       └── developer/README.md
+│   ├── developer/README.md
 │   ├── product-manager/
 │   ├── architect/
-│   └── developer/
 │
 ├── workflows/
 │   ├── new-project/
@@ -115,9 +117,9 @@ The `agents/` section contains role-based assistants that coordinate and apply s
 
 Each agent is intended to represent a specific perspective or execution role in the software lifecycle.
 
-### Use the local Copilot code reviewer
+### Use the Copilot reviewer
 
-The [Local Code Reviewer](.github/agents/local-code-review.agent.md) is a VS Code workspace agent. To use it in this repository:
+The [Local Code Reviewer](.github/agents/reviewer.agent.md) is a VS Code workspace agent. To use it in this repository:
 
 1. Open the repository folder in VS Code and open Copilot Chat.
 2. Select **Local Code Reviewer** from the agent selector.
@@ -125,42 +127,56 @@ The [Local Code Reviewer](.github/agents/local-code-review.agent.md) is a VS Cod
 
 The reviewer inspects committed branch changes and local staged, unstaged, and untracked changes using local Git refs; it does not fetch. Specify the target branch if it cannot infer the right one. It writes its findings once to `.ai-workshop/reviews/review_<short-sha>.md` and returns a short summary in chat. The report includes prioritized findings with impacts and proposed solutions, plus a disposition: **Changes recommended**, **Follow-ups suggested**, **No blockers found**, or **Unable to assess**. This is a pre-PR signal, not formal approval; tests are not run. It does not edit source files. It has command execution for Git inspection and report creation; instructions restrict it to those operations, but this is not a technical sandbox.
 
-Review reports are left in the project and may appear as untracked files. The reviewer ignores `.ai-workshop/reviews/` on later runs. Add that path to the project's `.gitignore` if you do not want to commit reports.
+Review and validation reports are left in the project and may appear as untracked files. The reviewer ignores both `.ai-workshop/reviews/` and `.ai-workshop/validation/` on later runs. Add those paths to the project's `.gitignore` if you do not want to commit reports.
 
 Install it into another existing project with:
 
 ```bash
-./install.sh --source local --agent local-code-review --project-dir /path/to/project
+./install.sh --source local --agent reviewer --project-dir /path/to/project
 ```
 
-The installer copies the Copilot adapter into `.github/agents/`, the canonical role guidance into `agents/local-code-review/README.md`, and its skill into `skills/code-review/`. It refuses to overwrite different files at any destination. To inspect or remove workshop-installed agents:
+The installer copies the Copilot adapter into `.github/agents/`, the canonical role guidance into `agents/local/reviewer/README.md`, and its skill into `skills/code-review/`. It refuses to overwrite different files at any destination. Agent installation requires Python 3 to parse `agents/manifest.json`.
 
-Projects installed before the adapter/package split may have the old full instructions in `.github/agents/` and no canonical README. The installer will report a conflict rather than overwrite that file; back it up and reconcile or remove it manually before reinstalling.
+Projects installed with the old `local-*` IDs may still contain prefixed adapters and package directories. The new installer detects those legacy paths and refuses to create duplicate Copilot entries; back up and remove or reconcile the old files before installing the new IDs. Old IDs remain accepted as install aliases when no legacy files are present.
+
+To inspect or remove workshop-installed agents:
 
 ```bash
 ./list.sh --source agents --project-dir /path/to/project
-./uninstall.sh --source local --agent local-code-review --project-dir /path/to/project
+./uninstall.sh --source local --agent reviewer --project-dir /path/to/project
 ```
 
 Uninstall removes only unchanged files that this installer created; it preserves files modified after installation. With no arguments, the lifecycle scripts prompt interactively. Arguments select headless mode. The agent and its review guidance are copied snapshots, so rerun the install in each project to pick up workshop updates; conflicting customized files must be reconciled manually.
 
-### Use the local Copilot test validator
+### Use the Copilot test validator
 
-The [Local Test Validator](.github/agents/local-test-validator.agent.md) runs only validation commands declared by the project's CI or documented workflow. To use it, open Copilot Chat, select **Local Test Validator**, and ask: `Run the project's local validation checks before I push`.
+The [Local Test Validator](.github/agents/test-validator.agent.md) runs only validation commands declared by the project's CI or documented workflow. To use it, open Copilot Chat, select **Local Test Validator**, and ask: `Run the project's local validation checks before I push`.
 
-It loads its canonical role guidance from `agents/local-test-validator/README.md`, then records each command, exit status, warnings, and coverage status in `.ai-workshop/validation/validation_<short-sha>.md`. It returns a short summary in chat. It does not install dependencies, edit source files, or run network-dependent checks. Missing tools are reported as blocked rather than installed. For this workshop it mirrors the local Jenkins checks: Bash syntax, ShellCheck, policy validation, and lifecycle smoke tests. It skips tool bootstrap and optional external checks.
+It loads its canonical role guidance from `agents/local/test-validator/README.md`, then records each command, exit status, warnings, and coverage status in `.ai-workshop/validation/validation_<short-sha>.md`. It returns a short summary in chat. It does not install dependencies, edit source files, or run network-dependent checks. Missing tools are reported as blocked rather than installed. For this workshop it mirrors the local Jenkins checks: Bash syntax, ShellCheck, policy validation, and lifecycle smoke tests. It skips tool bootstrap and optional external checks.
 
 This repository does not currently collect code coverage or define a coverage threshold, so the validator reports coverage as **NOT CONFIGURED**. Coverage becomes a gate only after the project configures a coverage tool and threshold. Test commands may create their documented build or test artifacts; command execution is constrained by instructions, not a technical sandbox.
 
 Install the validator into another project with:
 
 ```bash
-./install.sh --source local --agent local-test-validator --project-dir /path/to/project
+./install.sh --source local --agent test-validator --project-dir /path/to/project
 ```
 
-The installer also copies its canonical role guidance into `agents/local-test-validator/README.md` and testing guidance into `skills/testing/`. Use `./uninstall.sh --source local --agent local-test-validator --project-dir /path/to/project` to remove unchanged workshop-installed files. Install both workspace agents with `--all-agents`.
+The installer also copies its canonical role guidance into `agents/local/test-validator/README.md` and testing guidance into `skills/testing/`. Use `./uninstall.sh --source local --agent test-validator --project-dir /path/to/project` to remove unchanged workshop-installed files.
 
-Agent install metadata lives in [`agents/manifest.tsv`](agents/manifest.tsv), which declares each agent's supported harness, Copilot adapter, canonical README, and required skills. Install, list, and uninstall read this registry, and CI verifies its entries. New agents should add a package README, a runtime adapter, and a registry record rather than hardcoding dependencies into lifecycle scripts.
+### Use the Copilot developer
+
+The [Local Developer](.github/agents/developer.agent.md) implements a feature or bug fix, then delegates completion checks to **Local Test Validator** followed by **Local Code Reviewer**. It runs those checks once the change is coherent, not after every small edit; if a check finds an in-scope issue, it fixes it and revalidates the final change. The two helpers return separate reports, which the developer links in its final summary.
+
+Install the developer and both required helper agents into another project with:
+
+```bash
+./install.sh --source local --agent developer --project-dir /path/to/project
+```
+
+The installer resolves helper dependencies automatically. Uninstalling the developer releases its dependency references and removes unchanged helpers only when no other installed agent still needs them. Directly installed or customized helper files are preserved.
+
+Agent install metadata lives in [`agents/manifest.json`](agents/manifest.json), which declares each agent's ID, category, display name, harness, adapter, canonical README, skills, helper dependencies, and legacy aliases/paths. `agents/manifest.py` validates and queries it using Python's standard JSON parser. Install, list, and uninstall use this registry; CI checks entries and dependency cycles. New local agents belong under `agents/local/<id>/` and add a flat `.github/agents/<id>.agent.md` adapter plus one JSON record.
 
 ## Workflows
 
@@ -202,7 +218,7 @@ Stages:
 2. **Bash Syntax** — runs `bash -n` across all repository shell scripts.
 3. **Bootstrap CI Tools** — installs ShellCheck when missing on supported Linux package managers.
 4. **ShellCheck** — runs warning-level linting and writes `reports/shellcheck-checkstyle.xml`.
-5. **Policy Validation** — verifies lifecycle entry points, package layout, wrapper delegation, executable scripts, and placeholder package rules.
+5. **Policy Validation** — validates the JSON agent manifest and dependency graph, then checks lifecycle entry points, package layout, wrapper delegation, executable scripts, and placeholder package rules.
 6. **Lifecycle Smoke Tests** — tests specific and all-skill install/list/uninstall flows in an isolated temporary target.
 7. **Optional External Checks** — runs only when `RUN_EXTERNAL_SKILL_CHECKS=true`.
 
@@ -215,6 +231,7 @@ Pipeline helper scripts live in `.ci/` because they are repository automation ut
 Required:
 
 - `bash`
+- `python3` for JSON agent-manifest validation and lifecycle operations
 - `shellcheck`, or a supported package manager for `.ci/bootstrap-ci-tools.sh`
 
 Supported ShellCheck bootstrap package managers:

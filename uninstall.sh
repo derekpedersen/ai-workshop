@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REFERENCES_DIR="$ROOT_DIR/references"
-AGENTS_MANIFEST="$ROOT_DIR/agents/manifest.tsv"
+AGENT_MANIFEST_TOOL="$ROOT_DIR/agents/manifest.py"
 SKILLS_DIR="$ROOT_DIR/skills"
 WORKSHOP_TARGET_DIR="${AI_WORKSHOP_TARGET_DIR:-$HOME/.ai-workshop}"
 WRAPPERS=(none copilot claude codex cursor)
@@ -17,7 +17,8 @@ Usage:
   ./uninstall.sh --source external --package python --wrapper copilot --skill python-project-layout
   ./uninstall.sh --source local --skill testing
   ./uninstall.sh --source local --skill project-planning --wrapper claude
-  ./uninstall.sh --source local --agent local-code-review --project-dir /path/to/project
+  ./uninstall.sh --source local --agent reviewer --project-dir /path/to/project
+  ./uninstall.sh --source local --agent developer --project-dir /path/to/project
   ./uninstall.sh --source local --all-agents --project-dir /path/to/project
 
 Options:
@@ -30,11 +31,12 @@ Options:
   --skill <name>
       One skill to remove. Repeat to remove multiple skills.
   --agent <name>
-      Remove a local Copilot workspace agent installed by this workshop.
+      Remove a local Copilot workspace agent and release its dependencies.
   --all-agents
       Remove all unchanged local Copilot workspace agents installed by this workshop.
   --project-dir <path>
       Existing project containing the installed agents. Required with --agent.
+      Agent removal requires Python 3 to read agents/manifest.json.
   --all
       Remove all available skills for the selected source.
   --help
@@ -60,7 +62,10 @@ prompt_choice() {
   done
 
   while true; do
-    read -r choice
+    if ! read -r choice; then
+      echo "Input ended while waiting for a selection." >&2
+      return 1
+    fi
     if [[ "$choice" =~ ^[0-9]+$ ]] && (( choice >= 1 && choice <= ${#options[@]} )); then
       echo "${options[$((choice - 1))]}"
       return 0
@@ -78,6 +83,14 @@ list_reference_packages() {
   done
   printf '%s\n' "${names[@]}"
 }
+
+  manifest_cli() {
+    if ! command -v python3 >/dev/null 2>&1; then
+      echo "Python 3 is required to read agents/manifest.json." >&2
+      return 1
+    fi
+    python3 "$AGENT_MANIFEST_TOOL" "$@"
+  }
 
 list_local_skills() {
   local names=()
@@ -103,6 +116,12 @@ list_managed_agents() {
         *.instructions)
           agent_name="${marker_name%.instructions}"
           ;;
+        *.direct)
+          agent_name="${marker_name%.direct}"
+          ;;
+        *.required-by.*)
+          agent_name="${marker_name%%.required-by.*}"
+          ;;
         *.skill)
           agent_name="${marker_name%.skill}"
           ;;
@@ -114,6 +133,11 @@ list_managed_agents() {
           ;;
       esac
       if ! array_contains "$agent_name" "${managed_agents[@]}"; then
+        if resolve_agent "$agent_name"; then
+          agent_name="$AGENT_ID"
+        fi
+      fi
+      if ! array_contains "$agent_name" "${managed_agents[@]}"; then
         managed_agents+=("$agent_name")
       fi
     done < <(find "$marker_dir" -mindepth 1 -maxdepth 1 -type f | sort)
@@ -122,144 +146,264 @@ list_managed_agents() {
 }
 
 list_local_agents() {
-  while IFS=$'\t' read -r agent _ || [[ -n "$agent" ]]; do
-    [[ -z "$agent" || "$agent" == \#* ]] && continue
-    printf '%s\n' "$agent"
-  done < "$AGENTS_MANIFEST"
+  manifest_cli list
 }
 
 resolve_agent() {
   local requested_agent="$1"
-  local manifest_agent
+  local record
+  AGENT_ID=""
+  AGENT_DISPLAY_NAME=""
   AGENT_HARNESS=""
   AGENT_FILE=""
   AGENT_INSTRUCTIONS_FILE=""
   AGENT_SKILLS=""
+  AGENT_REQUIRED_AGENTS=""
+  AGENT_ALIASES=""
+  AGENT_LEGACY_PATHS=""
 
-  while IFS=$'\t' read -r manifest_agent AGENT_HARNESS AGENT_FILE AGENT_INSTRUCTIONS_FILE AGENT_SKILLS || [[ -n "$manifest_agent" ]]; do
-    [[ -z "$manifest_agent" || "$manifest_agent" == \#* ]] && continue
-    if [[ "$manifest_agent" == "$requested_agent" ]]; then
-      return 0
-    fi
-  done < "$AGENTS_MANIFEST"
+  if ! record="$(manifest_cli get "$requested_agent")"; then
+    return 1
+  fi
+  IFS=$'\t' read -r AGENT_ID AGENT_DISPLAY_NAME AGENT_HARNESS AGENT_FILE AGENT_INSTRUCTIONS_FILE AGENT_SKILLS AGENT_REQUIRED_AGENTS AGENT_ALIASES AGENT_LEGACY_PATHS <<< "$record"
 
-  AGENT_HARNESS=""
-  AGENT_FILE=""
-  AGENT_INSTRUCTIONS_FILE=""
-  AGENT_SKILLS=""
-  return 1
+  [[ -n "$AGENT_ID" ]]
 }
 
-remove_local_agents() {
-  local project_dir="$1"
-  shift
-  local selected=("$@")
+collect_agent_closure() {
+  local queue=("$@")
+  local processed=()
+  local dependencies=()
+  local agent dependency index=0
   local available_agents=()
-  local agent skill marker_dir agent_marker instructions_marker legacy_skill_marker skill_marker
-  local source_agent source_instructions source_skill target_agent target_instructions target_skill
-  local found_managed=false
-  local required_skills=()
-  local legacy_marker_supported=false
+  AGENT_CLOSURE=()
 
   while IFS= read -r agent_name; do
     [[ -n "$agent_name" ]] && available_agents+=("$agent_name")
   done < <(list_local_agents)
 
-  if [[ ${#selected[@]} -eq 0 ]]; then
-    echo "No local agents selected for removal." >&2
+  while (( index < ${#queue[@]} )); do
+    agent="${queue[$index]}"
+    index=$((index + 1))
+    if array_contains "$agent" "${processed[@]}"; then
+      continue
+    fi
+    if ! array_contains "$agent" "${available_agents[@]}" || ! resolve_agent "$agent"; then
+      echo "Unknown required agent: $agent" >&2
+      return 1
+    fi
+    processed+=("$agent")
+    AGENT_CLOSURE+=("$agent")
+    dependencies=()
+    if [[ "$AGENT_REQUIRED_AGENTS" != "-" ]]; then
+      IFS=',' read -r -a dependencies <<< "$AGENT_REQUIRED_AGENTS"
+    fi
+    for dependency in "${dependencies[@]}"; do
+      queue+=("$dependency")
+    done
+  done
+}
+
+agent_has_external_references() {
+  local marker_dir="$1"
+  local agent="$2"
+  shift 2
+  local selected_roots=("$@")
+  local marker_path marker_name owner
+
+  while IFS= read -r marker_path; do
+    marker_name="${marker_path##*/}"
+    owner="${marker_name#*.required-by.}"
+    if [[ "$owner" == "$marker_name" ]]; then
+      continue
+    fi
+    if ! array_contains "$owner" "${selected_roots[@]}"; then
+      return 0
+    fi
+  done < <(find "$marker_dir" -mindepth 1 -maxdepth 1 -type f -name "$agent.required-by.*" 2>/dev/null)
+
+  return 1
+}
+
+agent_has_references() {
+  local marker_dir="$1"
+  local agent="$2"
+  [[ -f "$marker_dir/$agent.direct" ]] ||
+    [[ -n "$(find "$marker_dir" -mindepth 1 -maxdepth 1 -type f -name "$agent.required-by.*" -print -quit 2>/dev/null)" ]]
+}
+
+remove_agent_components() {
+  local project_dir="$1"
+  local agent="$2"
+  local marker_dir="$project_dir/.ai-workshop/installed-agents"
+  local agent_marker="$marker_dir/$agent.agent"
+  local instructions_marker="$marker_dir/$agent.instructions"
+  local legacy_skill_marker="$marker_dir/$agent.skill"
+  local source_agent source_instructions source_skill target_agent target_instructions target_skill
+  local skill
+  local required_skills=()
+  local legacy_marker_supported=false
+
+  if agent_has_references "$marker_dir" "$agent"; then
+    printf 'Preserving required agent package: %s\n' "$agent"
+    return 0
+  fi
+  if ! resolve_agent "$agent"; then
     return 1
   fi
 
-  marker_dir="$project_dir/.ai-workshop/installed-agents"
-  for agent in "${selected[@]}"; do
-    if ! array_contains "$agent" "${available_agents[@]}" || ! resolve_agent "$agent"; then
-      echo "Unsupported local agent: $agent" >&2
+  source_agent="$ROOT_DIR/$AGENT_FILE"
+  source_instructions="$ROOT_DIR/$AGENT_INSTRUCTIONS_FILE"
+  target_agent="$project_dir/.github/agents/${AGENT_FILE##*/}"
+  target_instructions="$project_dir/$AGENT_INSTRUCTIONS_FILE"
+  if [[ "$AGENT_SKILLS" != "-" ]]; then
+    IFS=',' read -r -a required_skills <<< "$AGENT_SKILLS"
+  fi
+  if [[ ${#required_skills[@]} -eq 1 && -f "$legacy_skill_marker" ]]; then
+    legacy_marker_supported=true
+  fi
+
+  if [[ -f "$agent_marker" ]]; then
+    if [[ ! -e "$target_agent" ]]; then
+      rm -f "$agent_marker"
+    elif [[ -f "$source_agent" ]] && cmp -s "$source_agent" "$target_agent"; then
+      rm -f "$target_agent" "$agent_marker"
+      rmdir "$project_dir/.github/agents" "$project_dir/.github" 2>/dev/null || true
+      printf 'Removed local agent: %s\n' "$target_agent"
+    else
+      echo "Preserving changed agent file: $target_agent" >&2
+    fi
+  fi
+
+  if [[ -f "$instructions_marker" ]]; then
+    if [[ ! -e "$target_instructions" ]]; then
+      rm -f "$instructions_marker"
+    elif [[ -f "$source_instructions" ]] && cmp -s "$source_instructions" "$target_instructions"; then
+      rm -f "$target_instructions" "$instructions_marker"
+      rmdir "${target_instructions%/*}" "$project_dir/agents" 2>/dev/null || true
+      printf 'Removed canonical agent instructions: %s\n' "$target_instructions"
+    else
+      echo "Preserving changed agent instructions: $target_instructions" >&2
+    fi
+  fi
+
+  for skill in "${required_skills[@]}"; do
+    local skill_marker="$marker_dir/$agent.skill-$skill"
+    if [[ ! -f "$skill_marker" && "$legacy_marker_supported" != true ]]; then
+      continue
+    fi
+    source_skill="$SKILLS_DIR/$skill"
+    target_skill="$project_dir/skills/$skill"
+    if [[ ! -e "$target_skill" ]]; then
+      rm -f "$skill_marker"
+      if [[ "$legacy_marker_supported" == true ]]; then
+        rm -f "$legacy_skill_marker"
+      fi
+    elif [[ -d "$source_skill" ]] && diff -qr "$source_skill" "$target_skill" >/dev/null 2>&1; then
+      rm -rf "$target_skill"
+      rm -f "$skill_marker"
+      if [[ "$legacy_marker_supported" == true ]]; then
+        rm -f "$legacy_skill_marker"
+      fi
+      rmdir "$project_dir/skills" 2>/dev/null || true
+      printf 'Removed required skill: %s\n' "$target_skill"
+    else
+      echo "Preserving changed skill directory: $target_skill" >&2
+    fi
+  done
+}
+
+remove_local_agents() {
+  local project_dir="$1"
+  shift
+  local selected_roots=("$@")
+  local marker_dir="$project_dir/.ai-workshop/installed-agents"
+  local root candidate marker_path
+  local available_agents=()
+  local normalized_roots=()
+  local candidates=()
+  local found_managed=false
+  local has_current_markers legacy_present legacy_path
+  local legacy_paths=()
+
+  if [[ ${#selected_roots[@]} -eq 0 ]]; then
+    echo "No local agents selected for removal." >&2
+    return 1
+  fi
+  while IFS= read -r agent_name; do
+    [[ -n "$agent_name" ]] && available_agents+=("$agent_name")
+  done < <(list_local_agents)
+
+  for root in "${selected_roots[@]}"; do
+    if ! resolve_agent "$root"; then
+      echo "Unsupported local agent: $root" >&2
       return 1
     fi
-
-    if [[ "$AGENT_HARNESS" != "vscode-copilot" ]]; then
-      echo "Unsupported agent harness for $agent: $AGENT_HARNESS" >&2
+    root="$AGENT_ID"
+    if ! array_contains "$root" "${available_agents[@]}"; then
+      echo "Unsupported local agent: $root" >&2
       return 1
     fi
+    normalized_roots+=("$root")
+  done
+  selected_roots=("${normalized_roots[@]}")
 
-    agent_marker="$marker_dir/$agent.agent"
-    instructions_marker="$marker_dir/$agent.instructions"
-    legacy_skill_marker="$marker_dir/$agent.skill"
-    source_agent="$ROOT_DIR/$AGENT_FILE"
-    source_instructions="$ROOT_DIR/$AGENT_INSTRUCTIONS_FILE"
-    target_agent="$project_dir/.github/agents/${AGENT_FILE##*/}"
-    target_instructions="$project_dir/$AGENT_INSTRUCTIONS_FILE"
-    required_skills=()
-    if [[ "$AGENT_SKILLS" != "-" ]]; then
-      IFS=',' read -r -a required_skills <<< "$AGENT_SKILLS"
+  for root in "${selected_roots[@]}"; do
+    if ! resolve_agent "$root"; then
+      echo "Unsupported local agent: $root" >&2
+      return 1
     fi
-
-    if [[ -f "$agent_marker" ]]; then
+    has_current_markers=false
+    if [[ -n "$(find "$marker_dir" -mindepth 1 -maxdepth 1 -type f \( -name "$root.*" -o -name "*.$root" \) -print -quit 2>/dev/null)" ]]; then
+      has_current_markers=true
       found_managed=true
-      if [[ ! -e "$target_agent" ]]; then
-        rm -f "$agent_marker"
-      elif [[ -f "$source_agent" ]] && cmp -s "$source_agent" "$target_agent"; then
-        rm -f "$target_agent" "$agent_marker"
-        rmdir "$project_dir/.github/agents" "$project_dir/.github" 2>/dev/null || true
-        printf 'Removed local agent: %s\n' "$target_agent"
-      else
-        echo "Preserving changed agent file: $target_agent" >&2
-      fi
     fi
-
-    if [[ -f "$instructions_marker" ]]; then
-      found_managed=true
-      if [[ ! -e "$target_instructions" ]]; then
-        rm -f "$instructions_marker"
-      elif [[ -f "$source_instructions" ]] && cmp -s "$source_instructions" "$target_instructions"; then
-        rm -f "$target_instructions" "$instructions_marker"
-        rmdir "${target_instructions%/*}" "$project_dir/agents" 2>/dev/null || true
-        printf 'Removed canonical agent instructions: %s\n' "$target_instructions"
-      else
-        echo "Preserving changed agent instructions: $target_instructions" >&2
-      fi
+    legacy_present=false
+    legacy_paths=()
+    if [[ "$AGENT_LEGACY_PATHS" != "-" ]]; then
+      IFS=',' read -r -a legacy_paths <<< "$AGENT_LEGACY_PATHS"
     fi
-
-    legacy_marker_supported=false
-    if [[ ${#required_skills[@]} -eq 1 && -f "$legacy_skill_marker" ]]; then
-      legacy_marker_supported=true
-    fi
-
-    for skill in "${required_skills[@]}"; do
-      skill_marker="$marker_dir/$agent.skill-$skill"
-      if [[ ! -f "$skill_marker" && "$legacy_marker_supported" != true ]]; then
-        continue
-      fi
-
-      found_managed=true
-      source_skill="$SKILLS_DIR/$skill"
-      target_skill="$project_dir/skills/$skill"
-      if [[ ! -e "$target_skill" ]]; then
-        rm -f "$skill_marker"
-        if [[ "$legacy_marker_supported" == true ]]; then
-          rm -f "$legacy_skill_marker"
-        fi
-      elif [[ -d "$source_skill" ]] && diff -qr "$source_skill" "$target_skill" >/dev/null 2>&1; then
-        rm -rf "$target_skill"
-        rm -f "$skill_marker"
-        if [[ "$legacy_marker_supported" == true ]]; then
-          rm -f "$legacy_skill_marker"
-        fi
-        rmdir "$project_dir/skills" 2>/dev/null || true
-        printf 'Removed required skill: %s\n' "$target_skill"
-      else
-        echo "Preserving changed skill directory: $target_skill" >&2
+    for legacy_path in "${legacy_paths[@]}"; do
+      if [[ -e "$project_dir/$legacy_path" ]]; then
+        legacy_present=true
+        echo "Legacy agent file detected at $project_dir/$legacy_path; back it up and remove or reconcile it manually." >&2
       fi
     done
-
-    if [[ ! -f "$agent_marker" && ! -f "$instructions_marker" && -z "$(find "$marker_dir" -mindepth 1 -maxdepth 1 -type f -name "$agent.skill*" -print -quit 2>/dev/null)" ]]; then
-      rmdir "$marker_dir" "$project_dir/.ai-workshop" 2>/dev/null || true
+    if [[ "$legacy_present" == true && "$has_current_markers" == false ]]; then
+      return 1
     fi
+    rm -f "$marker_dir/$root.direct"
   done
 
   if [[ "$found_managed" == false ]]; then
     echo "No workshop-managed installation found for the selected agent(s) in $project_dir." >&2
     return 1
+  fi
+
+  for root in "${selected_roots[@]}"; do
+    if agent_has_external_references "$marker_dir" "$root" "${selected_roots[@]}"; then
+      printf 'Preserving %s because another installed agent still requires it.\n' "$root"
+      continue
+    fi
+    if ! collect_agent_closure "$root"; then
+      return 1
+    fi
+    for candidate in "${AGENT_CLOSURE[@]}"; do
+      if ! array_contains "$candidate" "${candidates[@]}"; then
+        candidates+=("$candidate")
+      fi
+      if [[ "$candidate" != "$root" ]]; then
+        rm -f "$marker_dir/$candidate.required-by.$root"
+      fi
+    done
+  done
+
+  for candidate in "${candidates[@]}"; do
+    remove_agent_components "$project_dir" "$candidate"
+  done
+
+  if [[ -d "$marker_dir" ]] && [[ -z "$(find "$marker_dir" -mindepth 1 -maxdepth 1 -type f -print -quit)" ]]; then
+    rmdir "$marker_dir" "$project_dir/.ai-workshop" 2>/dev/null || true
   fi
 }
 

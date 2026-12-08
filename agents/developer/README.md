@@ -1,11 +1,3 @@
 # Developer Agent
 
-This agent focuses on implementation, delivery execution, and engineering craftsmanship.
-
-## Responsibilities
-
-- build and iterate on features
-- apply appropriate skills and conventions
-- review implementation quality
-- maintain technical consistency
-- support execution from design to completion
+The Copilot-ready Local Developer role is packaged at [agents/local/developer/README.md](../local/developer/README.md). The package manifest and runtime adapter live in `agents/manifest.json` and `.github/agents/developer.agent.md`.
