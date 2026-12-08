@@ -36,7 +36,7 @@ Options:
   --all-agents
       Install all local Copilot workspace agents.
   --project-dir <path>
-      Existing project where agent files should be installed. Required with --agent.
+      Existing project where agent files should be installed (default: current directory).
   Agent management requires Python 3 for reading agents/manifest.json.
   --all
       Install all available skills for the selected source.
@@ -45,7 +45,7 @@ Options:
 
 Interactive mode:
   If no arguments are supplied, the installer prompts for the source and local content
-  type, then asks for a package, skill, agent, or project directory as needed.
+  type, then asks for a package, skill, or agent as needed.
 EOF
 }
 
@@ -516,8 +516,6 @@ if [[ ${#initial_args[@]} -eq 0 ]]; then
       fi
 
       agents+=("$(prompt_choice "Select a local Copilot agent" "${available_agents[@]}")")
-      echo "Enter the existing project directory where the agent should be installed:"
-      read -r project_dir
     fi
   fi
 fi
@@ -567,9 +565,7 @@ if [[ "$source" == "local workshop skill" || "$source" == "local workshop conten
   fi
 
   if [[ ( ${#agents[@]} -gt 0 || "$install_all_agents" == true ) && -z "$project_dir" ]]; then
-    echo "--project-dir is required when installing agents." >&2
-    show_help >&2
-    exit 1
+    project_dir="."
   fi
 
   if [[ -n "$project_dir" ]]; then

@@ -33,10 +33,13 @@ write_report() {
   if [[ "$failures" -eq 0 ]]; then
     cat >"$junit_file" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="local-lifecycle-smoke" tests="13" failures="0">
+<testsuite name="local-lifecycle-smoke" tests="16" failures="0">
   <testcase classname="ci.smoke" name="specific skill lifecycle"/>
   <testcase classname="ci.smoke" name="all skills lifecycle"/>
   <testcase classname="ci.smoke" name="specific agent lifecycle"/>
+  <testcase classname="ci.smoke" name="default agent project directory"/>
+  <testcase classname="ci.smoke" name="default all agents project directory"/>
+  <testcase classname="ci.smoke" name="interactive default project directory"/>
   <testcase classname="ci.smoke" name="test validator lifecycle"/>
   <testcase classname="ci.smoke" name="developer dependency lifecycle"/>
   <testcase classname="ci.smoke" name="shared dependency retention"/>
@@ -59,7 +62,7 @@ EOF
     done
     cat >"$junit_file" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="local-lifecycle-smoke" tests="13" failures="${failures}">
+<testsuite name="local-lifecycle-smoke" tests="16" failures="${failures}">
 ${failure_xml}</testsuite>
 EOF
   fi
@@ -110,6 +113,36 @@ if ./install.sh --source local --agent local-code-review --project-dir "$agent_p
   pass "Specific agent install/list/uninstall lifecycle"
 else
   fail "Specific agent lifecycle failed"
+fi
+
+default_project="$tmp_root/default-project"
+mkdir -p "$default_project"
+if (cd "$default_project" && "$ROOT_DIR/install.sh" --source local --agent reviewer >/dev/null) &&
+   [[ -f "$default_project/.github/agents/reviewer.agent.md" ]] &&
+   [[ -f "$default_project/skills/code-review/README.md" ]]; then
+  pass "Agent install defaults to the current directory"
+else
+  fail "Agent install did not default to the current directory"
+fi
+
+default_all_project="$tmp_root/default-all-project"
+mkdir -p "$default_all_project"
+if (cd "$default_all_project" && "$ROOT_DIR/install.sh" --source local --all-agents >/dev/null) &&
+   [[ -f "$default_all_project/.github/agents/developer.agent.md" ]] &&
+   [[ -f "$default_all_project/.github/agents/reviewer.agent.md" ]] &&
+   [[ -f "$default_all_project/.github/agents/test-validator.agent.md" ]]; then
+  pass "All-agents install defaults to the current directory"
+else
+  fail "All-agents install did not default to the current directory"
+fi
+
+interactive_project="$tmp_root/interactive-project"
+mkdir -p "$interactive_project"
+if (cd "$interactive_project" && printf '2\n2\n1\n' | "$ROOT_DIR/install.sh" >/dev/null 2>&1) &&
+   [[ -n "$(find "$interactive_project/.github/agents" -name '*.agent.md' -print -quit 2>/dev/null)" ]]; then
+  pass "Interactive agent install defaults to the current directory"
+else
+  fail "Interactive agent install did not default to the current directory"
 fi
 
 all_agents_project="$tmp_root/all-agents-project"

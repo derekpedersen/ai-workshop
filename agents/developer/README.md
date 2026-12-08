@@ -20,6 +20,6 @@ Use this role to implement a requested feature or bug fix in the current workspa
 
 - Run the completion checks once the task is implemented, not after every internal edit or iteration.
 - Never ask either helper to edit source files or publish changes. The test validator may run project-declared commands and create documented test artifacts; the reviewer is read-only except for its report.
-- Treat `.ai-workshop/reviews/` and `.ai-workshop/validation/` as generated reports, not implementation changes. Do not include them in the reviewer scope.
+- Treat `.ai-workshop/reviews/` and `.ai-workshop/validation/` under the target repository root as generated reports, not implementation changes. Do not include them in the reviewer scope.
 - Do not commit, push, fetch, or otherwise publish work unless the user explicitly requests it.
 - If a helper is missing or cannot be invoked, report that rather than silently skipping the gate.

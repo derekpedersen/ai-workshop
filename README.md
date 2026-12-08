@@ -123,7 +123,7 @@ The [Code Reviewer](.github/agents/reviewer.agent.md) is a VS Code workspace age
 2. Select **Code Reviewer** from the agent selector.
 3. Ask it to review your branch against the pull request target, for example: `Review my changes against origin/main before I push`.
 
-The reviewer inspects committed branch changes and local staged, unstaged, and untracked changes using local Git refs; it does not fetch. Specify the target branch if it cannot infer the right one. It writes its findings once to `.ai-workshop/reviews/review_<short-sha>.md` and returns a short summary in chat. The report includes prioritized findings with impacts and proposed solutions, plus a disposition: **Changes recommended**, **Follow-ups suggested**, **No blockers found**, or **Unable to assess**. This is a pre-PR signal, not formal approval; tests are not run. It does not edit source files. It has command execution for Git inspection and report creation; instructions restrict it to those operations, but this is not a technical sandbox.
+The reviewer inspects committed branch changes and local staged, unstaged, and untracked changes using local Git refs; it does not fetch. Specify the target branch if it cannot infer the right one. It writes its findings relative to the target repository root at `.ai-workshop/reviews/review_<short-sha>.md` and returns a short summary in chat. The report includes prioritized findings with impacts and proposed solutions, plus a disposition: **Changes recommended**, **Follow-ups suggested**, **No blockers found**, or **Unable to assess**. This is a pre-PR signal, not formal approval; tests are not run. It does not edit source files. It has command execution for Git inspection and report creation; instructions restrict it to those operations, but this is not a technical sandbox.
 
 Review and validation reports are left in the project and may appear as untracked files. The reviewer ignores both `.ai-workshop/reviews/` and `.ai-workshop/validation/` on later runs. Add those paths to the project's `.gitignore` if you do not want to commit reports.
 
@@ -133,7 +133,7 @@ Install it into another existing project with:
 ./install.sh --source local --agent reviewer --project-dir /path/to/project
 ```
 
-The installer copies the Copilot adapter into `.github/agents/`, the canonical role guidance into `agents/reviewer/README.md`, and its skill into `skills/code-review/`. It refuses to overwrite different files at any destination. Agent installation requires Python 3 to parse `agents/manifest.json`.
+The installer copies the Copilot adapter into `.github/agents/`, the canonical role guidance into `agents/reviewer/README.md`, and its skill into `skills/code-review/`. Omit `--project-dir` to install into the current directory, which is treated as the project root. It refuses to overwrite different files at any destination. Agent installation requires Python 3 to parse `agents/manifest.json`.
 
 Projects installed with the old `local-*` IDs may still contain prefixed adapters and package directories. The new installer detects those legacy paths and refuses to create duplicate Copilot entries; back up and remove or reconcile the old files before installing the new IDs. Old IDs remain accepted as install aliases when no legacy files are present.
 
@@ -150,7 +150,7 @@ Uninstall removes only unchanged files that this installer created; it preserves
 
 The [Test Validator](.github/agents/test-validator.agent.md) runs only validation commands declared by the project's CI or documented workflow. To use it, open Copilot Chat, select **Test Validator**, and ask: `Run the project's local validation checks before I push`.
 
-It loads its canonical role guidance from `agents/test-validator/README.md`, then records each command, exit status, warnings, and coverage status in `.ai-workshop/validation/validation_<short-sha>.md`. It returns a short summary in chat. It does not install dependencies, edit source files, or run network-dependent checks. Missing tools are reported as blocked rather than installed. For this workshop it mirrors the local Jenkins checks: Bash syntax, ShellCheck, policy validation, and lifecycle smoke tests. It skips tool bootstrap and optional external checks.
+It loads its canonical role guidance from `agents/test-validator/README.md`, then records each command, exit status, warnings, and coverage status relative to the target repository root in `.ai-workshop/validation/validation_<short-sha>.md`. It returns a short summary in chat. It does not install dependencies, edit source files, or run network-dependent checks. Missing tools are reported as blocked rather than installed. For this workshop it mirrors the local Jenkins checks: Bash syntax, ShellCheck, policy validation, and lifecycle smoke tests. It skips tool bootstrap and optional external checks.
 
 This repository does not currently collect code coverage or define a coverage threshold, so the validator reports coverage as **NOT CONFIGURED**. Coverage becomes a gate only after the project configures a coverage tool and threshold. Test commands may create their documented build or test artifacts; command execution is constrained by instructions, not a technical sandbox.
 
