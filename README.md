@@ -113,7 +113,9 @@ The [Local Code Reviewer](.github/agents/local-code-review.agent.md) is a VS Cod
 2. Select **Local Code Reviewer** from the agent selector.
 3. Ask it to review your branch against the pull request target, for example: `Review my changes against origin/main before I push`.
 
-The reviewer inspects committed branch changes and local staged, unstaged, and untracked changes using local Git refs; it does not fetch. Specify the target branch if it cannot infer the right one. It does not edit files or run tests. It has command execution for Git inspection and is instructed to use only read-only Git commands; these instructions are not a technical sandbox.
+The reviewer inspects committed branch changes and local staged, unstaged, and untracked changes using local Git refs; it does not fetch. Specify the target branch if it cannot infer the right one. It writes its findings once to `.ai-workshop/reviews/review_<short-sha>.md` and returns a short summary in chat. The report includes prioritized findings with impacts and proposed solutions, plus a disposition: **Changes recommended**, **Follow-ups suggested**, **No blockers found**, or **Unable to assess**. This is a pre-PR signal, not formal approval; tests are not run. It does not edit source files. It has command execution for Git inspection and report creation; instructions restrict it to those operations, but this is not a technical sandbox.
+
+Review reports are left in the project and may appear as untracked files. The reviewer ignores `.ai-workshop/reviews/` on later runs. Add that path to the project's `.gitignore` if you do not want to commit reports.
 
 Install it into another existing project with:
 

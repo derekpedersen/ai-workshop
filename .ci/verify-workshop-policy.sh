@@ -49,10 +49,12 @@ if [[ ! -f "$reviewer_agent" ]]; then
   fail "Missing Copilot workspace reviewer agent: $reviewer_agent"
 elif ! grep -q '^name: Local Code Reviewer$' "$reviewer_agent" ||
      ! grep -q 'tools: \[read, search, execute\]' "$reviewer_agent" ||
-     ! grep -q 'skills/code-review/README.md' "$reviewer_agent"; then
-  fail "Copilot reviewer agent is missing required identity, tools, or review guidance: $reviewer_agent"
+     ! grep -q 'skills/code-review/README.md' "$reviewer_agent" ||
+     ! grep -q 'This report is the only file you may create or edit' "$reviewer_agent" ||
+     ! grep -q '.ai-workshop/reviews/review_<short-head-sha>.md' "$reviewer_agent"; then
+  fail "Copilot reviewer agent is missing required identity, tools, review guidance, or report boundary: $reviewer_agent"
 else
-  pass "Copilot reviewer agent and review guidance are present"
+  pass "Copilot reviewer agent, review guidance, and report boundary are present"
 fi
 
 for automation in .ci/*.sh; do
