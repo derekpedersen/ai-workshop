@@ -33,7 +33,7 @@ write_report() {
   if [[ "$failures" -eq 0 ]]; then
     cat >"$junit_file" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="local-lifecycle-smoke" tests="16" failures="0">
+<testsuite name="local-lifecycle-smoke" tests="21" failures="0">
   <testcase classname="ci.smoke" name="specific skill lifecycle"/>
   <testcase classname="ci.smoke" name="all skills lifecycle"/>
   <testcase classname="ci.smoke" name="specific agent lifecycle"/>
@@ -49,6 +49,11 @@ write_report() {
   <testcase classname="ci.smoke" name="canonical instructions conflict safety"/>
   <testcase classname="ci.smoke" name="modified agent preservation"/>
   <testcase classname="ci.smoke" name="headless argument validation"/>
+  <testcase classname="ci.smoke" name="headless option errors"/>
+  <testcase classname="ci.smoke" name="external assistant and project targeting"/>
+  <testcase classname="ci.smoke" name="external base installation"/>
+  <testcase classname="ci.smoke" name="interactive external specific skill"/>
+  <testcase classname="ci.smoke" name="interactive all agents"/>
   <testcase classname="ci.smoke" name="isolated target cleanup"/>
 </testsuite>
 EOF
@@ -62,7 +67,7 @@ EOF
     done
     cat >"$junit_file" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="local-lifecycle-smoke" tests="16" failures="${failures}">
+<testsuite name="local-lifecycle-smoke" tests="21" failures="${failures}">
 ${failure_xml}</testsuite>
 EOF
   fi
@@ -75,7 +80,7 @@ export AI_WORKSHOP_TARGET_DIR="$tmp_root/workshop-target"
 mkdir -p "$AI_WORKSHOP_TARGET_DIR"
 
 skill_name="testing"
-if ./install.sh --source local --skill "$skill_name" >/dev/null &&
+if ./install.sh --skill "$skill_name" >/dev/null &&
    [[ -d "$AI_WORKSHOP_TARGET_DIR/skills/$skill_name" ]] &&
    list_output="$(./list.sh --source local)" && grep -q "$skill_name" <<<"$list_output" &&
    ./uninstall.sh --source local --skill "$skill_name" >/dev/null &&
@@ -117,7 +122,7 @@ fi
 
 default_project="$tmp_root/default-project"
 mkdir -p "$default_project"
-if (cd "$default_project" && "$ROOT_DIR/install.sh" --source local --agent reviewer >/dev/null) &&
+if (cd "$default_project" && "$ROOT_DIR/install.sh" --agent reviewer >/dev/null) &&
    [[ -f "$default_project/.github/agents/reviewer.agent.md" ]] &&
    [[ -f "$default_project/skills/code-review/README.md" ]]; then
   pass "Agent install defaults to the current directory"
@@ -279,6 +284,56 @@ if ./install.sh --source invalid >/dev/null 2>&1; then
   fail "Invalid install source unexpectedly succeeded"
 else
   pass "Invalid install source rejected"
+fi
+
+if ! ./install.sh --source local </dev/null >/dev/null 2>&1 &&
+   ! ./install.sh --agent </dev/null >/dev/null 2>&1 &&
+   ! ./install.sh --package golang --agent reviewer </dev/null >/dev/null 2>&1 &&
+   ! ./install.sh --skill testing --all </dev/null >/dev/null 2>&1; then
+  pass "Invalid headless options are rejected without prompting"
+else
+  fail "Invalid headless options were accepted"
+fi
+
+npx() {
+  [[ "$*" == "$EXPECTED_NPX_ARGS" && "$(pwd -P)" == "$EXPECTED_NPX_DIR" ]]
+}
+export -f npx
+external_project="$tmp_root/external-project"
+mkdir -p "$external_project"
+export EXPECTED_NPX_DIR="$(cd "$external_project" && pwd -P)"
+export EXPECTED_NPX_ARGS='--yes skills add https://github.com/samber/cc-skills-golang --skill * --agent github-copilot --yes'
+if ./install.sh --package golang --wrapper copilot --all --project-dir "$external_project" >/dev/null; then
+  pass "External install targets the requested project and assistant"
+else
+  fail "External install did not target the requested project and assistant"
+fi
+
+export EXPECTED_NPX_ARGS='--yes skills add https://github.com/samber/cc-skills-golang --all'
+if ./install.sh --package golang --all --project-dir "$external_project" >/dev/null; then
+  pass "External base install delegates all skills to all assistants"
+else
+  fail "External base install did not delegate all skills"
+fi
+
+export EXPECTED_NPX_DIR="$(pwd -P)"
+export EXPECTED_NPX_ARGS='--yes skills add https://github.com/samber/cc-skills-golang --skill golang-testing --agent github-copilot --yes'
+if printf '1\n1\n2\n2\ngolang-testing\n' | ./install.sh >/dev/null 2>&1; then
+  pass "Interactive external install selects one skill"
+else
+  fail "Interactive external install did not select one skill"
+fi
+
+interactive_all_project="$tmp_root/interactive-all-project"
+mkdir -p "$interactive_all_project"
+all_agents_choice="$(($(python3 "$ROOT_DIR/agents/manifest.py" list | wc -l) + 1))"
+if (cd "$interactive_all_project" && printf '2\n2\n%s\n' "$all_agents_choice" | "$ROOT_DIR/install.sh" >/dev/null 2>&1) &&
+   [[ -f "$interactive_all_project/.github/agents/developer.agent.md" ]] &&
+   [[ -f "$interactive_all_project/.github/agents/reviewer.agent.md" ]] &&
+   [[ -f "$interactive_all_project/.github/agents/test-validator.agent.md" ]]; then
+  pass "Interactive install can select all agents"
+else
+  fail "Interactive install did not select all agents"
 fi
 
 if [[ -d "$AI_WORKSHOP_TARGET_DIR" ]]; then

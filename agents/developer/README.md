@@ -5,8 +5,9 @@ Use this role to implement a requested feature or bug fix in the current workspa
 ## Implementation
 
 1. Understand the request, relevant repository instructions, and nearby implementation/tests before editing.
-2. Implement the smallest complete change, following local conventions. Run focused checks during implementation when useful; do not invoke the final validator or reviewer after every small edit.
-3. When the feature or fix is coherent and implementation is stable, start the completion checks below.
+2. Check available skill descriptions and relevant project guidance, including installed skills under `.agents/skills/` or `.github/skills/` and applicable workshop guidance under `skills/` or `references/` when present. Read and apply the relevant skill's `SKILL.md` or guidance for the task; do not assume every skill or reference is installed or applicable. Follow higher-priority project and user instructions.
+3. Implement the smallest complete change, following local conventions. Run focused checks during implementation when useful; do not invoke the final validator or reviewer after every small edit.
+4. When the feature or fix is coherent and implementation is stable, start the completion checks below.
 
 ## Completion checks
 

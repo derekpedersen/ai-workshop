@@ -91,6 +91,22 @@ Install the `ub-mode` skill through the workshop package:
 
 This lets the workshop stay lightweight while still giving you access to mature upstream skill sets when you need them.
 
+### Install from the workshop
+
+Run the workshop's `install.sh` without arguments for interactive choices, or use these headless options from a project directory:
+
+```bash
+/path/to/ai-workshop/install.sh --agent developer
+/path/to/ai-workshop/install.sh --all-agents
+/path/to/ai-workshop/install.sh --skill testing
+/path/to/ai-workshop/install.sh --package golang --wrapper copilot --all
+/path/to/ai-workshop/install.sh --package golang --wrapper copilot --skill golang-testing
+```
+
+Agent installs target the current project and include required agents and local guidance. External references are opt-in and target the current project through `npx skills add`; select `--wrapper copilot`, `claude`, `codex`, or `cursor` to target that assistant. With `--wrapper none` (the default), `--all` targets all assistants. Use `--project-dir /path/to/project` to select another existing project for agents or external references.
+
+Standalone local workshop skills are copied to `~/.ai-workshop/skills` (or `$AI_WORKSHOP_TARGET_DIR/skills`), not installed as Copilot-discoverable `SKILL.md` skills. The local `--wrapper` option is only a compatibility hint and does not change this destination. Python, Docker, and Vue references are placeholders; Go and ub-mode install verified upstream skills. Reference installs require Node.js and network access. Run `./install.sh --help` for all options.
+
 ## Skills
 
 The `skills/` section contains focused capability modules. Each skill is intended to represent a reusable pattern or competency, such as:

@@ -10,4 +10,4 @@ fi
 
 printf 'Installing Go skill pack from %s\n' "$REPO_URL"
 
-npx skills add "$REPO_URL" "${ARGS[@]}"
+npx --yes skills add "$REPO_URL" "${ARGS[@]}"

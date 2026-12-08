@@ -10,4 +10,4 @@ fi
 
 printf 'Installing ub-mode skill from %s\n' "$REPO_URL"
 
-npx skills add "$REPO_URL" "${ARGS[@]}"
+npx --yes skills add "$REPO_URL" "${ARGS[@]}"
