@@ -1,5 +1,5 @@
 ---
-name: Local Code Reviewer
+name: Code Reviewer
 description: "Use before pushing a branch or opening a pull request to inspect local Git changes and review them. Reads its canonical role guidance and writes one findings report."
 argument-hint: "Review my changes against <base-branch> before I push"
 tools: [read, search, execute]

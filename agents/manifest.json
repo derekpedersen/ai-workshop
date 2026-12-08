@@ -4,7 +4,7 @@
     {
       "id": "reviewer",
       "category": "local",
-      "displayName": "Local Code Reviewer",
+      "displayName": "Code Reviewer",
       "harness": "vscode-copilot",
       "adapterFile": ".github/agents/reviewer.agent.md",
       "instructionsFile": "agents/reviewer/README.md",
@@ -20,7 +20,7 @@
     {
       "id": "test-validator",
       "category": "local",
-      "displayName": "Local Test Validator",
+      "displayName": "Test Validator",
       "harness": "vscode-copilot",
       "adapterFile": ".github/agents/test-validator.agent.md",
       "instructionsFile": "agents/test-validator/README.md",
@@ -36,7 +36,7 @@
     {
       "id": "developer",
       "category": "local",
-      "displayName": "Local Developer",
+      "displayName": "Developer",
       "harness": "vscode-copilot",
       "adapterFile": ".github/agents/developer.agent.md",
       "instructionsFile": "agents/developer/README.md",

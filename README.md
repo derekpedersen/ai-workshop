@@ -117,10 +117,10 @@ Each agent is intended to represent a specific perspective or execution role in 
 
 ### Use the Copilot reviewer
 
-The [Local Code Reviewer](.github/agents/reviewer.agent.md) is a VS Code workspace agent. To use it in this repository:
+The [Code Reviewer](.github/agents/reviewer.agent.md) is a VS Code workspace agent. To use it in this repository:
 
 1. Open the repository folder in VS Code and open Copilot Chat.
-2. Select **Local Code Reviewer** from the agent selector.
+2. Select **Code Reviewer** from the agent selector.
 3. Ask it to review your branch against the pull request target, for example: `Review my changes against origin/main before I push`.
 
 The reviewer inspects committed branch changes and local staged, unstaged, and untracked changes using local Git refs; it does not fetch. Specify the target branch if it cannot infer the right one. It writes its findings once to `.ai-workshop/reviews/review_<short-sha>.md` and returns a short summary in chat. The report includes prioritized findings with impacts and proposed solutions, plus a disposition: **Changes recommended**, **Follow-ups suggested**, **No blockers found**, or **Unable to assess**. This is a pre-PR signal, not formal approval; tests are not run. It does not edit source files. It has command execution for Git inspection and report creation; instructions restrict it to those operations, but this is not a technical sandbox.
@@ -148,7 +148,7 @@ Uninstall removes only unchanged files that this installer created; it preserves
 
 ### Use the Copilot test validator
 
-The [Local Test Validator](.github/agents/test-validator.agent.md) runs only validation commands declared by the project's CI or documented workflow. To use it, open Copilot Chat, select **Local Test Validator**, and ask: `Run the project's local validation checks before I push`.
+The [Test Validator](.github/agents/test-validator.agent.md) runs only validation commands declared by the project's CI or documented workflow. To use it, open Copilot Chat, select **Test Validator**, and ask: `Run the project's local validation checks before I push`.
 
 It loads its canonical role guidance from `agents/test-validator/README.md`, then records each command, exit status, warnings, and coverage status in `.ai-workshop/validation/validation_<short-sha>.md`. It returns a short summary in chat. It does not install dependencies, edit source files, or run network-dependent checks. Missing tools are reported as blocked rather than installed. For this workshop it mirrors the local Jenkins checks: Bash syntax, ShellCheck, policy validation, and lifecycle smoke tests. It skips tool bootstrap and optional external checks.
 
@@ -164,7 +164,7 @@ The installer also copies its canonical role guidance into `agents/test-validato
 
 ### Use the Copilot developer
 
-The [Local Developer](.github/agents/developer.agent.md) implements a feature or bug fix, then delegates completion checks to **Local Test Validator** followed by **Local Code Reviewer**. It runs those checks once the change is coherent, not after every small edit; if a check finds an in-scope issue, it fixes it and revalidates the final change. The two helpers return separate reports, which the developer links in its final summary.
+The [Developer](.github/agents/developer.agent.md) implements a feature or bug fix, then delegates completion checks to **Test Validator** followed by **Code Reviewer**. It runs those checks once the change is coherent, not after every small edit; if a check finds an in-scope issue, it fixes it and revalidates the final change. The two helpers return separate reports, which the developer links in its final summary.
 
 Install the developer and both required helper agents into another project with:
 

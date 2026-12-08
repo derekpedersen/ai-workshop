@@ -1,5 +1,5 @@
 ---
-name: Local Test Validator
+name: Test Validator
 description: "Use before pushing to run project-declared tests, lint, policy, and coverage checks. Reads its canonical role guidance and reports validation results."
 argument-hint: "Run the project's local validation checks before I push"
 tools: [read, search, execute]

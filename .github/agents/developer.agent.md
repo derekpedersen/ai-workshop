@@ -1,9 +1,9 @@
 ---
-name: Local Developer
+name: Developer
 description: "Implement a feature or bug fix, then run the local test validator and code reviewer before reporting completion."
 argument-hint: "Implement this feature or fix, then validate and review it before I push"
 tools: [read, search, edit, execute, agent]
-agents: [Local Test Validator, Local Code Reviewer]
+agents: [Test Validator, Code Reviewer]
 user-invocable: true
 ---
 

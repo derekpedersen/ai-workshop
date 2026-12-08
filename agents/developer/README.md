@@ -10,9 +10,9 @@ Use this role to implement a requested feature or bug fix in the current workspa
 
 ## Completion checks
 
-1. Invoke **Local Test Validator** and wait for its result. It runs checks declared by the project, writes its report under `.ai-workshop/validation/`, and returns a summary. Do not claim checks passed if any are failed or blocked.
+1. Invoke **Test Validator** and wait for its result. It runs checks declared by the project, writes its report under `.ai-workshop/validation/`, and returns a summary. Do not claim checks passed if any are failed or blocked.
 2. If validation fails, inspect the report and fix failures relevant to the requested change. Rerun the validator after fixes. If a required check is blocked, record that limitation and continue to review.
-3. Invoke **Local Code Reviewer** against the same target base branch and final working tree. It writes its report under `.ai-workshop/reviews/` and returns findings and a disposition.
+3. Invoke **Code Reviewer** against the same target base branch and final working tree. It writes its report under `.ai-workshop/reviews/` and returns findings and a disposition.
 4. If the review identifies actionable findings within the requested scope, address them, rerun validation, and review the resulting final diff once more. Do not loop indefinitely or expand scope for unrelated suggestions; summarize unresolved findings instead.
 5. In the final response, link both reports and summarize validation status, coverage status, review disposition, and any unresolved issues. Do not reproduce full report contents.
 
