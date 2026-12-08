@@ -33,9 +33,13 @@ write_report() {
   if [[ "$failures" -eq 0 ]]; then
     cat >"$junit_file" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="local-lifecycle-smoke" tests="4" failures="0">
+<testsuite name="local-lifecycle-smoke" tests="8" failures="0">
   <testcase classname="ci.smoke" name="specific skill lifecycle"/>
   <testcase classname="ci.smoke" name="all skills lifecycle"/>
+  <testcase classname="ci.smoke" name="specific agent lifecycle"/>
+  <testcase classname="ci.smoke" name="all agents lifecycle"/>
+  <testcase classname="ci.smoke" name="agent conflict safety"/>
+  <testcase classname="ci.smoke" name="modified agent preservation"/>
   <testcase classname="ci.smoke" name="headless argument validation"/>
   <testcase classname="ci.smoke" name="isolated target cleanup"/>
 </testsuite>
@@ -50,7 +54,7 @@ EOF
     done
     cat >"$junit_file" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="local-lifecycle-smoke" tests="4" failures="${failures}">
+<testsuite name="local-lifecycle-smoke" tests="8" failures="${failures}">
 ${failure_xml}</testsuite>
 EOF
   fi
@@ -83,6 +87,57 @@ if ./install.sh --source local --all >/dev/null &&
   pass "All-skills install/list/uninstall lifecycle"
 else
   fail "All-skills lifecycle failed"
+fi
+
+agent_project="$tmp_root/agent-project"
+mkdir -p "$agent_project"
+if ./install.sh --source local --agent local-code-review --project-dir "$agent_project" >/dev/null &&
+   [[ -f "$agent_project/.github/agents/local-code-review.agent.md" ]] &&
+   [[ -d "$agent_project/skills/code-review" ]] &&
+   agent_list_output="$(./list.sh --source agents --project-dir "$agent_project")" &&
+   grep -q "local-code-review" <<<"$agent_list_output" &&
+   ./uninstall.sh --source local --agent local-code-review --project-dir "$agent_project" >/dev/null &&
+   [[ ! -e "$agent_project/.github/agents/local-code-review.agent.md" ]] &&
+   [[ ! -e "$agent_project/skills/code-review" ]] &&
+   [[ ! -e "$agent_project/.ai-workshop/installed-agents" ]]; then
+  pass "Specific agent install/list/uninstall lifecycle"
+else
+  fail "Specific agent lifecycle failed"
+fi
+
+all_agents_project="$tmp_root/all-agents-project"
+mkdir -p "$all_agents_project"
+if ./install.sh --source local --all-agents --project-dir "$all_agents_project" >/dev/null &&
+   [[ -f "$all_agents_project/.github/agents/local-code-review.agent.md" ]] &&
+   ./uninstall.sh --source local --all-agents --project-dir "$all_agents_project" >/dev/null &&
+   [[ ! -e "$all_agents_project/.github/agents/local-code-review.agent.md" ]]; then
+  pass "All-agents install/uninstall lifecycle"
+else
+  fail "All-agents lifecycle failed"
+fi
+
+conflict_project="$tmp_root/conflict-project"
+mkdir -p "$conflict_project/.github/agents"
+printf '%s\n' "user-owned agent" > "$conflict_project/.github/agents/local-code-review.agent.md"
+if ./install.sh --source local --agent local-code-review --project-dir "$conflict_project" >/dev/null 2>&1; then
+  fail "Agent install unexpectedly replaced a conflicting project file"
+elif grep -q "user-owned agent" "$conflict_project/.github/agents/local-code-review.agent.md" &&
+     [[ ! -e "$conflict_project/skills/code-review" ]]; then
+  pass "Agent install conflict preserves existing project files"
+else
+  fail "Agent install conflict changed project contents"
+fi
+
+modified_project="$tmp_root/modified-agent-project"
+mkdir -p "$modified_project"
+if ./install.sh --source local --agent local-code-review --project-dir "$modified_project" >/dev/null &&
+   printf '\nuser change\n' >> "$modified_project/.github/agents/local-code-review.agent.md" &&
+   ./uninstall.sh --source local --agent local-code-review --project-dir "$modified_project" >/dev/null 2>&1 &&
+   grep -q "user change" "$modified_project/.github/agents/local-code-review.agent.md" &&
+   [[ ! -e "$modified_project/skills/code-review" ]]; then
+  pass "Uninstall preserves modified agent files"
+else
+  fail "Uninstall did not preserve modified agent files"
 fi
 
 if ./install.sh --source invalid >/dev/null 2>&1; then

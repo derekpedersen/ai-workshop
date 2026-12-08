@@ -8,6 +8,7 @@ REFERENCE_PACKAGES=(golang python docker vue)
 
 target_source="all"
 package=""
+project_dir=""
 initial_args=("$@")
 
 show_help() {
@@ -18,12 +19,15 @@ Usage:
   ./list.sh --source local
   ./list.sh --source external
   ./list.sh --source external --package golang
+  ./list.sh --source agents --project-dir /path/to/project
 
 Options:
-  --source <all|local|external>
-      Show the installed local skill set, the installed external skill set, or both.
+  --source <all|local|external|agents>
+      Show installed local skills, external skills, workspace agents, or all skills.
   --package <name>
       Optional filter for an external reference package when listing external installs.
+  --project-dir <path>
+      Existing project to inspect for installed workspace agents.
   --help
       Show this help text.
 
@@ -40,9 +44,9 @@ prompt_choice() {
   local choice
   local index=1
 
-  echo "$prompt"
+  echo "$prompt" >&2
   for option in "${options[@]}"; do
-    printf '  %s) %s\n' "$index" "$option"
+    printf '  %s) %s\n' "$index" "$option" >&2
     index=$((index + 1))
   done
 
@@ -67,6 +71,20 @@ list_local_skills() {
     find "$target_dir" -mindepth 1 -maxdepth 1 -type d | sed 's|.*/||' | sort
   else
     echo "No local skills installed in $target_dir"
+  fi
+}
+
+list_project_agents() {
+  local agent_dir="$project_dir/.github/agents"
+  if [[ ! -d "$agent_dir" ]]; then
+    echo "No workspace agents installed in $agent_dir"
+    return 0
+  fi
+
+  if [[ -n "$(find "$agent_dir" -mindepth 1 -maxdepth 1 -type f -name '*.agent.md' -print -quit 2>/dev/null)" ]]; then
+    find "$agent_dir" -mindepth 1 -maxdepth 1 -type f -name '*.agent.md' | sed 's|.*/||; s|\.agent\.md$||' | sort
+  else
+    echo "No workspace agents installed in $agent_dir"
   fi
 }
 
@@ -137,6 +155,10 @@ while [[ $# -gt 0 ]]; do
       package="$2"
       shift 2
       ;;
+    --project-dir)
+      project_dir="$2"
+      shift 2
+      ;;
     -h|--help)
       show_help
       exit 0
@@ -150,7 +172,19 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [[ ${#initial_args[@]} -eq 0 ]]; then
-  target_source="$(prompt_choice "Choose a list source" "all" "local" "external")"
+  target_source="$(prompt_choice "Choose a list source" "all" "local" "external" "agents")"
+  if [[ "$target_source" == "agents" ]]; then
+    echo "Enter the existing project directory to inspect:"
+    read -r project_dir
+  fi
+fi
+
+if [[ "$target_source" == "agents" || -n "$project_dir" ]]; then
+  if [[ -z "$project_dir" || ! -d "$project_dir" ]]; then
+    echo "An existing --project-dir is required to list workspace agents." >&2
+    exit 1
+  fi
+  project_dir="$(cd "$project_dir" && pwd -P)"
 fi
 
 case "$target_source" in
@@ -160,14 +194,28 @@ case "$target_source" in
     echo
     echo "== External skill inventory =="
     list_external_skills
+    if [[ -n "$project_dir" ]]; then
+      echo
+      echo "== Project workspace agents =="
+      list_project_agents
+    fi
     ;;
   local)
     echo "== Local workshop skills =="
     list_local_skills
+    if [[ -n "$project_dir" ]]; then
+      echo
+      echo "== Project workspace agents =="
+      list_project_agents
+    fi
     ;;
   external)
     echo "== External skill inventory =="
     list_external_skills
+    ;;
+  agents)
+    echo "== Project workspace agents: $project_dir =="
+    list_project_agents
     ;;
   *)
     echo "Unsupported source: $target_source" >&2

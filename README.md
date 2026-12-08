@@ -105,6 +105,31 @@ The `agents/` section contains role-based assistants that coordinate and apply s
 
 Each agent is intended to represent a specific perspective or execution role in the software lifecycle.
 
+### Use the local Copilot code reviewer
+
+The [Local Code Reviewer](.github/agents/local-code-review.agent.md) is a VS Code workspace agent. To use it in this repository:
+
+1. Open the repository folder in VS Code and open Copilot Chat.
+2. Select **Local Code Reviewer** from the agent selector.
+3. Ask it to review your branch against the pull request target, for example: `Review my changes against origin/main before I push`.
+
+The reviewer inspects committed branch changes and local staged, unstaged, and untracked changes using local Git refs; it does not fetch. Specify the target branch if it cannot infer the right one. It does not edit files or run tests. It has command execution for Git inspection and is instructed to use only read-only Git commands; these instructions are not a technical sandbox.
+
+Install it into another existing project with:
+
+```bash
+./install.sh --source local --agent local-code-review --project-dir /path/to/project
+```
+
+The installer copies the agent into `.github/agents/` and its review guidance into `skills/code-review/`. It refuses to overwrite different files already at either destination. To inspect or remove workshop-installed agents:
+
+```bash
+./list.sh --source agents --project-dir /path/to/project
+./uninstall.sh --source local --agent local-code-review --project-dir /path/to/project
+```
+
+Uninstall removes only unchanged files that this installer created; it preserves files modified after installation. With no arguments, the lifecycle scripts prompt interactively. Arguments select headless mode. The agent and its review guidance are copied snapshots, so rerun the install in each project to pick up workshop updates; conflicting customized files must be reconciled manually.
+
 ## Workflows
 
 The `workflows/` section captures end-to-end delivery patterns such as:

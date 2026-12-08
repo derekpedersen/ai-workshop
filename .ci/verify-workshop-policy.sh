@@ -44,6 +44,17 @@ for script in "${required_root_scripts[@]}"; do
   fi
 done
 
+reviewer_agent=".github/agents/local-code-review.agent.md"
+if [[ ! -f "$reviewer_agent" ]]; then
+  fail "Missing Copilot workspace reviewer agent: $reviewer_agent"
+elif ! grep -q '^name: Local Code Reviewer$' "$reviewer_agent" ||
+     ! grep -q 'tools: \[read, search, execute\]' "$reviewer_agent" ||
+     ! grep -q 'skills/code-review/README.md' "$reviewer_agent"; then
+  fail "Copilot reviewer agent is missing required identity, tools, or review guidance: $reviewer_agent"
+else
+  pass "Copilot reviewer agent and review guidance are present"
+fi
+
 for automation in .ci/*.sh; do
   [[ -f "$automation" ]] || continue
   if [[ ! -x "$automation" ]]; then
