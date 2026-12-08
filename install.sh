@@ -6,7 +6,7 @@ REFERENCES_DIR="$ROOT_DIR/references"
 SKILLS_DIR="$ROOT_DIR/skills"
 WORKSHOP_TARGET_DIR="${AI_WORKSHOP_TARGET_DIR:-$HOME/.ai-workshop}"
 WRAPPERS=(none copilot claude codex cursor)
-REFERENCE_PACKAGES=(golang python docker vue)
+REFERENCE_PACKAGES=(golang ub-mode python docker vue)
 
 show_help() {
   cat <<'EOF'
@@ -21,7 +21,7 @@ Options:
   --source <external|local>
       Choose whether to install an external reference package or local workshop skills.
   --package <name>
-      External reference package to install: golang, python, docker, vue.
+      External reference package to install: golang, ub-mode, python, docker, vue.
   --wrapper <name>
       Wrapper target: none, copilot, claude, codex, cursor.
   --skill <name>

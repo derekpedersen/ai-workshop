@@ -48,6 +48,8 @@ This repository acts as the central workshop hub for organizing, curating, and a
 
 For Go-focused capabilities, this workshop uses [samber/cc-skills-golang](https://github.com/samber/cc-skills-golang/) as a primary upstream source of reusable skills. The repository can be used as a central installation point for Go knowledge, while this workshop adds custom workflow orchestration, role-based agents, and project-specific patterns.
 
+For general engineering practice, the workshop also references [unclebob/ub-mode](https://github.com/unclebob/ub-mode), a standalone agent skill that applies disciplined development principles when changing code. It stays an opt-in external reference rather than a global workshop instruction.
+
 Example install patterns:
 
 ```bash
@@ -69,6 +71,12 @@ npx skills add https://github.com/samber/cc-skills-golang --all
 # install only a specific skill needed for a task
 npx skills add https://github.com/samber/cc-skills-golang --skill golang-project-layout
 npx skills add https://github.com/samber/cc-skills-golang --skill golang-testing
+```
+
+Install the `ub-mode` skill through the workshop package:
+
+```bash
+./install.sh --source external --package ub-mode --wrapper claude --all
 ```
 
 This lets the workshop stay lightweight while still giving you access to mature upstream skill sets when you need them.

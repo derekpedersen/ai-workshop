@@ -19,6 +19,11 @@ This workshop is designed to act as a central hub for reusable skills, while sti
 - [samber/cc-skills-golang](https://github.com/samber/cc-skills-golang/) — curated Go-focused skill library covering project setup, testing, architecture, docs, security, and more.
 - [golang reference package](golang/README.md) — local workshop guide and scripts for installing the upstream Go skill library and related setup flows.
 
+### Engineering practice
+
+- [Uncle Bob's ub-mode](https://github.com/unclebob/ub-mode) — a standalone agent skill for disciplined software changes, including TDD, root-cause fixes, refactoring, and engineering practice.
+- [ub-mode reference package](ub-mode/README.md) — workshop installer and assistant wrappers for the upstream skill.
+
 ### Tool-specific reference packages
 
 - [Python reference](python/README.md) — placeholder package; no upstream Python skill library is currently referenced.

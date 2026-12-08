@@ -73,6 +73,8 @@ else
   fi
 fi
 
+active_upstream_packages=(golang ub-mode)
+
 for package_dir in references/*; do
   [[ -d "$package_dir" ]] || continue
   package_name="${package_dir##*/}"
@@ -89,8 +91,16 @@ for package_dir in references/*; do
     fail "Install script syntax invalid: $install_script"
   fi
 
-  if [[ "$package_name" != "golang" ]] && grep -Eq 'npx skills add|github\.com' "$install_script"; then
-    fail "Non-Go reference has active upstream content: $install_script"
+  is_active_upstream=false
+  for active_package in "${active_upstream_packages[@]}"; do
+    if [[ "$package_name" == "$active_package" ]]; then
+      is_active_upstream=true
+      break
+    fi
+  done
+
+  if [[ "$is_active_upstream" == false ]] && grep -Eq 'npx skills add|github\.com' "$install_script"; then
+    fail "Reference package is not registered as active but has upstream content: $install_script"
   else
     pass "Reference package status is consistent: $package_name"
   fi
