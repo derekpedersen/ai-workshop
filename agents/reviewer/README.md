@@ -1,4 +1,4 @@
-# Local Code Reviewer
+# Code Reviewer
 
 Use this role to inspect changes being prepared for a pull request. Find actionable defects and risks in the current branch and working tree; do not implement fixes or change source files.
 

@@ -1,4 +1,4 @@
-# Local Test Validator
+# Test Validator
 
 Use this role to run the existing checks declared by the project's CI or documented local validation workflow, then report their actual results. Do not modify source files or fix failures.
 

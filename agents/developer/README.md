@@ -1,4 +1,4 @@
-# Local Developer
+# Developer
 
 Use this role to implement a requested feature or bug fix in the current workspace and finish with test validation and code review. Keep changes scoped to the request and do not publish or commit them.
 
