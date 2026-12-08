@@ -33,10 +33,11 @@ write_report() {
   if [[ "$failures" -eq 0 ]]; then
     cat >"$junit_file" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="local-lifecycle-smoke" tests="8" failures="0">
+<testsuite name="local-lifecycle-smoke" tests="9" failures="0">
   <testcase classname="ci.smoke" name="specific skill lifecycle"/>
   <testcase classname="ci.smoke" name="all skills lifecycle"/>
   <testcase classname="ci.smoke" name="specific agent lifecycle"/>
+  <testcase classname="ci.smoke" name="test validator lifecycle"/>
   <testcase classname="ci.smoke" name="all agents lifecycle"/>
   <testcase classname="ci.smoke" name="agent conflict safety"/>
   <testcase classname="ci.smoke" name="modified agent preservation"/>
@@ -54,7 +55,7 @@ EOF
     done
     cat >"$junit_file" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="local-lifecycle-smoke" tests="8" failures="${failures}">
+<testsuite name="local-lifecycle-smoke" tests="9" failures="${failures}">
 ${failure_xml}</testsuite>
 EOF
   fi
@@ -109,11 +110,29 @@ all_agents_project="$tmp_root/all-agents-project"
 mkdir -p "$all_agents_project"
 if ./install.sh --source local --all-agents --project-dir "$all_agents_project" >/dev/null &&
    [[ -f "$all_agents_project/.github/agents/local-code-review.agent.md" ]] &&
+   [[ -f "$all_agents_project/.github/agents/local-test-validator.agent.md" ]] &&
+   [[ -d "$all_agents_project/skills/testing" ]] &&
    ./uninstall.sh --source local --all-agents --project-dir "$all_agents_project" >/dev/null &&
-   [[ ! -e "$all_agents_project/.github/agents/local-code-review.agent.md" ]]; then
+   [[ ! -e "$all_agents_project/.github/agents/local-code-review.agent.md" ]] &&
+   [[ ! -e "$all_agents_project/.github/agents/local-test-validator.agent.md" ]] &&
+   [[ ! -e "$all_agents_project/skills/testing" ]]; then
   pass "All-agents install/uninstall lifecycle"
 else
   fail "All-agents lifecycle failed"
+fi
+
+validator_project="$tmp_root/validator-project"
+mkdir -p "$validator_project"
+if ./install.sh --source local --agent local-test-validator --project-dir "$validator_project" >/dev/null &&
+   [[ -f "$validator_project/.github/agents/local-test-validator.agent.md" ]] &&
+   [[ -d "$validator_project/skills/testing" ]] &&
+   ./list.sh --source agents --project-dir "$validator_project" | grep -q "local-test-validator" &&
+   ./uninstall.sh --source local --agent local-test-validator --project-dir "$validator_project" >/dev/null &&
+   [[ ! -e "$validator_project/.github/agents/local-test-validator.agent.md" ]] &&
+   [[ ! -e "$validator_project/skills/testing" ]]; then
+  pass "Test validator install/list/uninstall lifecycle"
+else
+  fail "Test validator lifecycle failed"
 fi
 
 conflict_project="$tmp_root/conflict-project"

@@ -57,6 +57,65 @@ else
   pass "Copilot reviewer agent, review guidance, and report boundary are present"
 fi
 
+validator_agent=".github/agents/local-test-validator.agent.md"
+if [[ ! -f "$validator_agent" ]]; then
+  fail "Missing Copilot test validator agent: $validator_agent"
+elif ! grep -q '^name: Local Test Validator$' "$validator_agent" ||
+     ! grep -q 'tools: \[read, search, execute\]' "$validator_agent" ||
+     ! grep -q 'skills/testing/README.md' "$validator_agent" ||
+     ! grep -q 'NOT CONFIGURED' "$validator_agent" ||
+     ! grep -q '.ai-workshop/validation/validation_<short-head-sha>.md' "$validator_agent"; then
+  fail "Copilot test validator is missing required identity, tools, testing guidance, coverage status, or report boundary: $validator_agent"
+else
+  pass "Copilot test validator, testing guidance, and validation report contract are present"
+fi
+
+agents_manifest="agents/manifest.tsv"
+if [[ ! -f "$agents_manifest" ]]; then
+  fail "Missing agent manifest: $agents_manifest"
+else
+  manifest_agent_ids=()
+  while IFS=$'\t' read -r agent_id harness agent_file required_skills || [[ -n "$agent_id" ]]; do
+    [[ -z "$agent_id" || "$agent_id" == \#* ]] && continue
+
+    if [[ " ${manifest_agent_ids[*]} " == *" $agent_id "* ]]; then
+      fail "Duplicate agent id in manifest: $agent_id"
+      continue
+    fi
+    manifest_agent_ids+=("$agent_id")
+
+    if [[ "$harness" != "vscode-copilot" ]]; then
+      fail "Unsupported agent harness in manifest for $agent_id: $harness"
+    fi
+    if [[ "$agent_file" != ".github/agents/$agent_id.agent.md" || ! -f "$agent_file" ]]; then
+      fail "Manifest agent file is missing or does not match id $agent_id: $agent_file"
+    fi
+
+    if [[ "$required_skills" != "-" ]]; then
+      IFS=',' read -r -a manifest_skills <<< "$required_skills"
+      for manifest_skill in "${manifest_skills[@]}"; do
+        if [[ ! -d "skills/$manifest_skill" ]]; then
+          fail "Manifest skill is missing for $agent_id: $manifest_skill"
+        fi
+      done
+    fi
+  done < "$agents_manifest"
+
+  if [[ ${#manifest_agent_ids[@]} -eq 0 ]]; then
+    fail "Agent manifest contains no agent entries: $agents_manifest"
+  else
+    pass "Agent manifest entries reference supported runtimes, agent files, and skills"
+  fi
+
+  while IFS= read -r agent_file; do
+    agent_id="${agent_file##*/}"
+    agent_id="${agent_id%.agent.md}"
+    if [[ " ${manifest_agent_ids[*]} " != *" $agent_id "* ]]; then
+      fail "Copilot agent file is not registered in $agents_manifest: $agent_file"
+    fi
+  done < <(find .github/agents -mindepth 1 -maxdepth 1 -type f -name '*.agent.md' | sort)
+fi
+
 for automation in .ci/*.sh; do
   [[ -f "$automation" ]] || continue
   if [[ ! -x "$automation" ]]; then

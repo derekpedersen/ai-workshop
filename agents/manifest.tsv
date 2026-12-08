@@ -1,0 +1,3 @@
+# id	harness	agent_file	required_skills
+local-code-review	vscode-copilot	.github/agents/local-code-review.agent.md	code-review
+local-test-validator	vscode-copilot	.github/agents/local-test-validator.agent.md	testing

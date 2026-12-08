@@ -17,7 +17,13 @@ ai-workshop/
 │   ├── code-review/
 │   └── testing/
 │
+├── .github/
+│   └── agents/
+│       ├── local-code-review.agent.md
+│       └── local-test-validator.agent.md
+│
 ├── agents/
+│   ├── manifest.tsv
 │   ├── product-manager/
 │   ├── architect/
 │   └── developer/
@@ -131,6 +137,24 @@ The installer copies the agent into `.github/agents/` and its review guidance in
 ```
 
 Uninstall removes only unchanged files that this installer created; it preserves files modified after installation. With no arguments, the lifecycle scripts prompt interactively. Arguments select headless mode. The agent and its review guidance are copied snapshots, so rerun the install in each project to pick up workshop updates; conflicting customized files must be reconciled manually.
+
+### Use the local Copilot test validator
+
+The [Local Test Validator](.github/agents/local-test-validator.agent.md) runs only validation commands declared by the project's CI or documented workflow. To use it, open Copilot Chat, select **Local Test Validator**, and ask: `Run the project's local validation checks before I push`.
+
+It records each command, exit status, warnings, and coverage status in `.ai-workshop/validation/validation_<short-sha>.md`, then returns a short summary in chat. It does not install dependencies, edit source files, or run network-dependent checks. Missing tools are reported as blocked rather than installed. For this workshop it mirrors the local Jenkins checks: Bash syntax, ShellCheck, policy validation, and lifecycle smoke tests. It skips tool bootstrap and optional external checks.
+
+This repository does not currently collect code coverage or define a coverage threshold, so the validator reports coverage as **NOT CONFIGURED**. Coverage becomes a gate only after the project configures a coverage tool and threshold. Test commands may create their documented build or test artifacts; command execution is constrained by instructions, not a technical sandbox.
+
+Install the validator into another project with:
+
+```bash
+./install.sh --source local --agent local-test-validator --project-dir /path/to/project
+```
+
+Its testing guidance is copied into `skills/testing/`. Use `./uninstall.sh --source local --agent local-test-validator --project-dir /path/to/project` to remove unchanged workshop-installed files. Install both workspace agents with `--all-agents`.
+
+Agent install metadata lives in [`agents/manifest.tsv`](agents/manifest.tsv), which declares each agent's supported harness, source file, and required skills. Install, list, and uninstall read this registry, and CI verifies its entries. New Copilot agents should add a registry record rather than hardcoding dependencies into lifecycle scripts.
 
 ## Workflows
 

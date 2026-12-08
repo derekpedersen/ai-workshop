@@ -5,6 +5,7 @@ ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REFERENCES_DIR="$ROOT_DIR/references"
 SKILLS_DIR="$ROOT_DIR/skills"
 AGENTS_DIR="$ROOT_DIR/.github/agents"
+AGENTS_MANIFEST="$ROOT_DIR/agents/manifest.tsv"
 WORKSHOP_TARGET_DIR="${AI_WORKSHOP_TARGET_DIR:-$HOME/.ai-workshop}"
 WRAPPERS=(none copilot claude codex cursor)
 REFERENCE_PACKAGES=(golang ub-mode python docker vue)
@@ -90,9 +91,30 @@ list_local_skills() {
 }
 
 list_local_agents() {
-  if [[ -d "$AGENTS_DIR" ]]; then
-    find "$AGENTS_DIR" -mindepth 1 -maxdepth 1 -type f -name '*.agent.md' | sed 's|.*/||; s|\.agent\.md$||' | sort
-  fi
+  while IFS=$'\t' read -r agent harness agent_file required_skills || [[ -n "$agent" ]]; do
+    [[ -z "$agent" || "$agent" == \#* ]] && continue
+    printf '%s\n' "$agent"
+  done < "$AGENTS_MANIFEST"
+}
+
+resolve_agent() {
+  local requested_agent="$1"
+  local manifest_agent
+  AGENT_HARNESS=""
+  AGENT_FILE=""
+  AGENT_SKILLS=""
+
+  while IFS=$'\t' read -r manifest_agent AGENT_HARNESS AGENT_FILE AGENT_SKILLS || [[ -n "$manifest_agent" ]]; do
+    [[ -z "$manifest_agent" || "$manifest_agent" == \#* ]] && continue
+    if [[ "$manifest_agent" == "$requested_agent" ]]; then
+      return 0
+    fi
+  done < "$AGENTS_MANIFEST"
+
+  AGENT_HARNESS=""
+  AGENT_FILE=""
+  AGENT_SKILLS=""
+  return 1
 }
 
 array_contains() {
@@ -149,24 +171,15 @@ install_local_skills() {
   done
 }
 
-agent_required_skill() {
-  case "$1" in
-    local-code-review)
-      printf '%s\n' "code-review"
-      ;;
-    *)
-      printf '%s\n' ""
-      ;;
-  esac
-}
-
 install_local_agents() {
   local project_dir="$1"
   shift
   local selected=("$@")
   local available_agents=()
-  local agent source_agent target_agent skill source_skill target_skill
-  local install_agent install_skill marker_dir
+  local agent source_agent target_agent target_agent_name skill source_skill target_skill
+  local install_agent marker_dir
+  local required_skills=()
+  local skills_to_install=()
 
   while IFS= read -r agent_name; do
     [[ -n "$agent_name" ]] && available_agents+=("$agent_name")
@@ -178,31 +191,24 @@ install_local_agents() {
   fi
 
   for agent in "${selected[@]}"; do
-    if ! array_contains "$agent" "${available_agents[@]}"; then
+    if ! array_contains "$agent" "${available_agents[@]}" || ! resolve_agent "$agent"; then
       echo "Unsupported local agent: $agent" >&2
       return 1
     fi
 
-    source_agent="$AGENTS_DIR/$agent.agent.md"
-    if [[ ! -f "$source_agent" ]]; then
-      echo "Local agent not found: $agent" >&2
+    if [[ "$AGENT_HARNESS" != "vscode-copilot" ]]; then
+      echo "Unsupported agent harness for $agent: $AGENT_HARNESS" >&2
       return 1
     fi
 
-    skill="$(agent_required_skill "$agent")"
-    source_skill=""
-    target_skill=""
-    install_skill=false
-    if [[ -n "$skill" ]]; then
-      source_skill="$SKILLS_DIR/$skill"
-      target_skill="$project_dir/skills/$skill"
-      if [[ ! -d "$source_skill" ]]; then
-        echo "Required local skill not found for agent $agent: $skill" >&2
-        return 1
-      fi
+    source_agent="$ROOT_DIR/$AGENT_FILE"
+    if [[ ! -f "$source_agent" ]]; then
+      echo "Local agent file not found for $agent: $AGENT_FILE" >&2
+      return 1
     fi
 
-    target_agent="$project_dir/.github/agents/$agent.agent.md"
+    target_agent_name="${AGENT_FILE##*/}"
+    target_agent="$project_dir/.github/agents/$target_agent_name"
     install_agent=false
     if [[ -e "$target_agent" ]]; then
       if ! cmp -s "$source_agent" "$target_agent"; then
@@ -213,16 +219,27 @@ install_local_agents() {
       install_agent=true
     fi
 
-    if [[ -n "$skill" ]]; then
+    required_skills=()
+    skills_to_install=()
+    if [[ "$AGENT_SKILLS" != "-" ]]; then
+      IFS=',' read -r -a required_skills <<< "$AGENT_SKILLS"
+    fi
+    for skill in "${required_skills[@]}"; do
+      source_skill="$SKILLS_DIR/$skill"
+      target_skill="$project_dir/skills/$skill"
+      if [[ ! -d "$source_skill" ]]; then
+        echo "Required local skill not found for agent $agent: $skill" >&2
+        return 1
+      fi
       if [[ -e "$target_skill" ]]; then
         if ! diff -qr "$source_skill" "$target_skill" >/dev/null 2>&1; then
           echo "Skill install conflict: $target_skill already exists and differs from the workshop version." >&2
           return 1
         fi
       else
-        install_skill=true
+        skills_to_install+=("$skill")
       fi
-    fi
+    done
 
     marker_dir="$project_dir/.ai-workshop/installed-agents"
     if [[ "$install_agent" == true ]]; then
@@ -234,14 +251,17 @@ install_local_agents() {
       printf 'Local agent already matches workshop version: %s\n' "$target_agent"
     fi
 
-    if [[ "$install_skill" == true ]]; then
-      mkdir -p "$project_dir/skills" "$marker_dir"
-      cp -R "$source_skill" "$project_dir/skills/"
-      : > "$marker_dir/$agent.skill"
-      printf 'Installed required skill: %s -> %s\n' "$skill" "$target_skill"
-    elif [[ -n "$skill" ]]; then
-      printf 'Required skill already matches workshop version: %s\n' "$target_skill"
-    fi
+    for skill in "${required_skills[@]}"; do
+      target_skill="$project_dir/skills/$skill"
+      if array_contains "$skill" "${skills_to_install[@]}"; then
+        mkdir -p "$project_dir/skills" "$marker_dir"
+        cp -R "$SKILLS_DIR/$skill" "$project_dir/skills/"
+        : > "$marker_dir/$agent.skill-$skill"
+        printf 'Installed required skill: %s -> %s\n' "$skill" "$target_skill"
+      else
+        printf 'Required skill already matches workshop version: %s\n' "$target_skill"
+      fi
+    done
   done
 }
 

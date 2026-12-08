@@ -4,6 +4,7 @@ set -euo pipefail
 ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 WORKSHOP_TARGET_DIR="${AI_WORKSHOP_TARGET_DIR:-$HOME/.ai-workshop}"
 REFERENCES_DIR="$ROOT_DIR/references"
+AGENTS_MANIFEST="$ROOT_DIR/agents/manifest.tsv"
 REFERENCE_PACKAGES=(golang python docker vue)
 
 target_source="all"
@@ -76,15 +77,20 @@ list_local_skills() {
 
 list_project_agents() {
   local agent_dir="$project_dir/.github/agents"
-  if [[ ! -d "$agent_dir" ]]; then
-    echo "No workspace agents installed in $agent_dir"
-    return 0
-  fi
+  local manifest_agent harness agent_file required_skills target_file count=0
 
-  if [[ -n "$(find "$agent_dir" -mindepth 1 -maxdepth 1 -type f -name '*.agent.md' -print -quit 2>/dev/null)" ]]; then
-    find "$agent_dir" -mindepth 1 -maxdepth 1 -type f -name '*.agent.md' | sed 's|.*/||; s|\.agent\.md$||' | sort
-  else
-    echo "No workspace agents installed in $agent_dir"
+  while IFS=$'\t' read -r manifest_agent harness agent_file required_skills || [[ -n "$manifest_agent" ]]; do
+    [[ -z "$manifest_agent" || "$manifest_agent" == \#* ]] && continue
+    [[ "$harness" == "vscode-copilot" ]] || continue
+    target_file="$agent_dir/${agent_file##*/}"
+    if [[ -f "$target_file" ]]; then
+      printf '%s\n' "$manifest_agent"
+      count=$((count + 1))
+    fi
+  done < "$AGENTS_MANIFEST"
+
+  if [[ "$count" -eq 0 ]]; then
+    echo "No registered workspace agents installed in $agent_dir"
   fi
 }
 

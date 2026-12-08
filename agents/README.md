@@ -12,4 +12,10 @@ Agents should stay focused on roles, responsibilities, and system boundaries whi
 
 ## Copilot workspace agents
 
-Runnable VS Code Copilot workspace agents live in `.github/agents/` as `*.agent.md` files. The [Local Code Reviewer](../.github/agents/local-code-review.agent.md) discovers local branch and working-tree changes, then writes one findings report under `.ai-workshop/reviews/`. It does not edit source files and is instructed not to run mutating Git commands or publish changes; it uses the code-review skill as its source of review criteria. Install it into a project with `./install.sh --source local --agent local-code-review --project-dir /path/to/project`; see the root README for listing and uninstalling.
+Runnable VS Code Copilot workspace agents live in `.github/agents/` as `*.agent.md` files.
+Their install metadata is maintained in [manifest.tsv](manifest.tsv): each record declares the agent ID, supported harness, source file, and required skill directories. The install, list, and uninstall scripts use this registry; CI checks that every agent file and skill is registered and present. Add a manifest record when adding an agent instead of adding another per-agent mapping to the lifecycle scripts. The current installer supports the `vscode-copilot` harness.
+
+- [Local Code Reviewer](../.github/agents/local-code-review.agent.md) reviews local changes and writes findings under `.ai-workshop/reviews/`. It uses the code-review skill and does not edit source files.
+- [Local Test Validator](../.github/agents/local-test-validator.agent.md) runs project-declared validation commands and writes results under `.ai-workshop/validation/`. It uses the testing skill and does not edit source files.
+
+Install either with `./install.sh --source local --agent <name> --project-dir /path/to/project`, or both with `./install.sh --source local --all-agents --project-dir /path/to/project`. See the root README for usage, safety boundaries, listing, and uninstall instructions.
