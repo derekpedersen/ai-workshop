@@ -33,7 +33,7 @@ write_report() {
   if [[ "$failures" -eq 0 ]]; then
     cat >"$junit_file" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="local-lifecycle-smoke" tests="21" failures="0">
+<testsuite name="local-lifecycle-smoke" tests="25" failures="0">
   <testcase classname="ci.smoke" name="specific skill lifecycle"/>
   <testcase classname="ci.smoke" name="all skills lifecycle"/>
   <testcase classname="ci.smoke" name="specific agent lifecycle"/>
@@ -55,6 +55,10 @@ write_report() {
   <testcase classname="ci.smoke" name="interactive external specific skill"/>
   <testcase classname="ci.smoke" name="interactive all agents"/>
   <testcase classname="ci.smoke" name="isolated target cleanup"/>
+  <testcase classname="ci.smoke" name="agent generation and drift detection"/>
+  <testcase classname="ci.smoke" name="missing helper detection"/>
+  <testcase classname="ci.smoke" name="legacy thin adapter preservation"/>
+  <testcase classname="ci.smoke" name="automatic agent directory discovery"/>
 </testsuite>
 EOF
   else
@@ -67,7 +71,7 @@ EOF
     done
     cat >"$junit_file" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="local-lifecycle-smoke" tests="21" failures="${failures}">
+<testsuite name="local-lifecycle-smoke" tests="25" failures="${failures}">
 ${failure_xml}</testsuite>
 EOF
   fi
@@ -78,6 +82,62 @@ tmp_root="$(mktemp -d)"
 trap 'rm -rf "$tmp_root"' EXIT
 export AI_WORKSHOP_TARGET_DIR="$tmp_root/workshop-target"
 mkdir -p "$AI_WORKSHOP_TARGET_DIR"
+
+generator_project="$tmp_root/generator-project"
+mkdir -p "$generator_project/.github"
+cp -R agents skills "$generator_project/"
+cp -R .github/agents "$generator_project/.github/"
+if python3 "$generator_project/agents/manifest.py" generate --check >/dev/null &&
+   printf '\nGeneration test guidance\n' >> "$generator_project/skills/testing/README.md" &&
+   ! python3 "$generator_project/agents/manifest.py" generate --check >/dev/null 2>&1 &&
+   rm "$generator_project/.github/agents/developer.agent.md" &&
+   python3 "$generator_project/agents/manifest.py" generate >/dev/null &&
+   python3 "$generator_project/agents/manifest.py" validate >/dev/null &&
+   grep -q 'Generation test guidance' "$generator_project/.github/agents/test-validator.agent.md" &&
+   [[ -f "$generator_project/.github/agents/developer.agent.md" ]]; then
+  pass "Agent generation detects source drift and recreates missing artifacts"
+else
+  fail "Agent generation or drift detection failed"
+fi
+
+discovered_project="$tmp_root/discovered-project"
+mkdir -p "$generator_project/agents/sample-role" "$discovered_project"
+cp install.sh list.sh uninstall.sh "$generator_project/"
+printf '# Sample Role\n\nUse this role for discovery tests.\n' > "$generator_project/agents/sample-role/README.md"
+if ! python3 "$generator_project/agents/manifest.py" generate --check >/dev/null 2>&1 &&
+   python3 "$generator_project/agents/manifest.py" generate >/dev/null &&
+   python3 "$generator_project/agents/manifest.py" validate >/dev/null &&
+   grep -q 'Use this role for discovery tests.' "$generator_project/.github/agents/sample-role.agent.md" &&
+   "$generator_project/install.sh" --agent sample-role --project-dir "$discovered_project" >/dev/null &&
+   "$generator_project/list.sh" --source agents --project-dir "$discovered_project" | grep -qx 'sample-role' &&
+   "$generator_project/uninstall.sh" --source local --agent sample-role --project-dir "$discovered_project" >/dev/null &&
+   [[ ! -e "$discovered_project/.github/agents/sample-role.agent.md" ]]; then
+  pass "New role directories generate and support the agent lifecycle"
+else
+  fail "Automatic role discovery or lifecycle failed"
+fi
+
+missing_helper_project="$tmp_root/missing-helper-project"
+mkdir -p "$missing_helper_project/.github/agents"
+cp .github/agents/developer.agent.md "$missing_helper_project/.github/agents/"
+if ./list.sh --source agents --project-dir "$missing_helper_project" | grep -q 'developer (incomplete package)'; then
+  pass "Agent listing detects missing helper agents"
+else
+  fail "Agent listing did not detect missing helper agents"
+fi
+
+thin_adapter_project="$tmp_root/thin-adapter-project"
+mkdir -p "$thin_adapter_project/.github/agents" "$thin_adapter_project/agents/reviewer"
+printf '%s\n' 'Read agents/reviewer/README.md' > "$thin_adapter_project/.github/agents/reviewer.agent.md"
+printf '%s\n' 'Existing role guidance' > "$thin_adapter_project/agents/reviewer/README.md"
+if ./list.sh --source agents --project-dir "$thin_adapter_project" | grep -q 'reviewer (legacy install;' &&
+   ! ./install.sh --source local --agent reviewer --project-dir "$thin_adapter_project" >/dev/null 2>&1 &&
+   grep -q 'Existing role guidance' "$thin_adapter_project/agents/reviewer/README.md" &&
+   grep -q 'Read agents/reviewer/README.md' "$thin_adapter_project/.github/agents/reviewer.agent.md"; then
+  pass "Legacy thin adapters are reported and preserved"
+else
+  fail "Legacy thin adapter detection or preservation failed"
+fi
 
 skill_name="testing"
 if ./install.sh --skill "$skill_name" >/dev/null &&
@@ -106,8 +166,8 @@ agent_project="$tmp_root/agent-project"
 mkdir -p "$agent_project"
 if ./install.sh --source local --agent local-code-review --project-dir "$agent_project" >/dev/null &&
   [[ -f "$agent_project/.github/agents/reviewer.agent.md" ]] &&
-  [[ -f "$agent_project/agents/reviewer/README.md" ]] &&
-   [[ -d "$agent_project/skills/code-review" ]] &&
+  [[ ! -e "$agent_project/agents" && ! -e "$agent_project/skills" ]] &&
+  grep -q '^# Code Review' "$agent_project/.github/agents/reviewer.agent.md" &&
    agent_list_output="$(./list.sh --source agents --project-dir "$agent_project")" &&
   grep -q "reviewer" <<<"$agent_list_output" &&
   ./uninstall.sh --source local --agent reviewer --project-dir "$agent_project" >/dev/null &&
@@ -124,7 +184,7 @@ default_project="$tmp_root/default-project"
 mkdir -p "$default_project"
 if (cd "$default_project" && "$ROOT_DIR/install.sh" --agent reviewer >/dev/null) &&
    [[ -f "$default_project/.github/agents/reviewer.agent.md" ]] &&
-   [[ -f "$default_project/skills/code-review/README.md" ]]; then
+  [[ ! -e "$default_project/skills" ]]; then
   pass "Agent install defaults to the current directory"
 else
   fail "Agent install did not default to the current directory"
@@ -153,15 +213,16 @@ fi
 all_agents_project="$tmp_root/all-agents-project"
 mkdir -p "$all_agents_project"
 if ./install.sh --source local --all-agents --project-dir "$all_agents_project" >/dev/null &&
+  [[ -f "$all_agents_project/.github/agents/architect.agent.md" ]] &&
+  [[ -f "$all_agents_project/.github/agents/product-manager.agent.md" ]] &&
   [[ -f "$all_agents_project/.github/agents/developer.agent.md" ]] &&
-  [[ -f "$all_agents_project/agents/developer/README.md" ]] &&
   [[ -f "$all_agents_project/.github/agents/reviewer.agent.md" ]] &&
-  [[ -f "$all_agents_project/agents/reviewer/README.md" ]] &&
   [[ -f "$all_agents_project/.github/agents/test-validator.agent.md" ]] &&
-  [[ -f "$all_agents_project/agents/test-validator/README.md" ]] &&
-   [[ -d "$all_agents_project/skills/testing" ]] &&
+  [[ ! -e "$all_agents_project/agents" && ! -e "$all_agents_project/skills" ]] &&
    ./uninstall.sh --source local --all-agents --project-dir "$all_agents_project" >/dev/null &&
   [[ ! -e "$all_agents_project/.github/agents/developer.agent.md" ]] &&
+  [[ ! -e "$all_agents_project/.github/agents/architect.agent.md" ]] &&
+  [[ ! -e "$all_agents_project/.github/agents/product-manager.agent.md" ]] &&
   [[ ! -e "$all_agents_project/agents/developer/README.md" ]] &&
   [[ ! -e "$all_agents_project/.github/agents/reviewer.agent.md" ]] &&
   [[ ! -e "$all_agents_project/agents/reviewer/README.md" ]] &&
@@ -177,8 +238,8 @@ validator_project="$tmp_root/validator-project"
 mkdir -p "$validator_project"
 if ./install.sh --source local --agent test-validator --project-dir "$validator_project" >/dev/null &&
   [[ -f "$validator_project/.github/agents/test-validator.agent.md" ]] &&
-  [[ -f "$validator_project/agents/test-validator/README.md" ]] &&
-   [[ -d "$validator_project/skills/testing" ]] &&
+  [[ ! -e "$validator_project/agents" && ! -e "$validator_project/skills" ]] &&
+  grep -q '^# Testing' "$validator_project/.github/agents/test-validator.agent.md" &&
   ./list.sh --source agents --project-dir "$validator_project" | grep -q "test-validator" &&
   ./uninstall.sh --source local --agent test-validator --project-dir "$validator_project" >/dev/null &&
   [[ ! -e "$validator_project/.github/agents/test-validator.agent.md" ]] &&
@@ -195,11 +256,8 @@ if ./install.sh --source local --agent developer --project-dir "$developer_proje
   [[ -f "$developer_project/.github/agents/developer.agent.md" ]] &&
   [[ -f "$developer_project/.github/agents/reviewer.agent.md" ]] &&
   [[ -f "$developer_project/.github/agents/test-validator.agent.md" ]] &&
-  [[ -f "$developer_project/agents/developer/README.md" ]] &&
-   [[ -f "$developer_project/agents/reviewer/README.md" ]] &&
-   [[ -f "$developer_project/agents/test-validator/README.md" ]] &&
-   [[ -d "$developer_project/skills/code-review" ]] &&
-   [[ -d "$developer_project/skills/testing" ]] &&
+  [[ ! -e "$developer_project/agents" && ! -e "$developer_project/skills" ]] &&
+  grep -q '^## Completion checks' "$developer_project/.github/agents/developer.agent.md" &&
   ./list.sh --source agents --project-dir "$developer_project" | grep -qx "developer" &&
   ./uninstall.sh --source local --agent developer --project-dir "$developer_project" >/dev/null &&
   [[ ! -e "$developer_project/.github/agents/developer.agent.md" ]] &&
@@ -218,7 +276,6 @@ if ./install.sh --source local --agent reviewer --project-dir "$shared_dependenc
   ./install.sh --source local --agent developer --project-dir "$shared_dependency_project" >/dev/null &&
   ./uninstall.sh --source local --agent developer --project-dir "$shared_dependency_project" >/dev/null &&
   [[ -f "$shared_dependency_project/.github/agents/reviewer.agent.md" ]] &&
-   [[ -d "$shared_dependency_project/skills/code-review" ]] &&
   [[ ! -e "$shared_dependency_project/.github/agents/test-validator.agent.md" ]] &&
   [[ ! -e "$shared_dependency_project/.github/agents/developer.agent.md" ]] &&
    [[ ! -e "$shared_dependency_project/skills/testing" ]] &&
@@ -270,10 +327,8 @@ modified_project="$tmp_root/modified-agent-project"
 mkdir -p "$modified_project"
 if ./install.sh --source local --agent reviewer --project-dir "$modified_project" >/dev/null &&
   printf '\nuser change\n' >> "$modified_project/.github/agents/reviewer.agent.md" &&
-  printf '\nuser instructions change\n' >> "$modified_project/agents/reviewer/README.md" &&
   ./uninstall.sh --source local --agent reviewer --project-dir "$modified_project" >/dev/null 2>&1 &&
   grep -q "user change" "$modified_project/.github/agents/reviewer.agent.md" &&
-  grep -q "user instructions change" "$modified_project/agents/reviewer/README.md" &&
    [[ ! -e "$modified_project/skills/code-review" ]]; then
   pass "Uninstall preserves modified agent files"
 else

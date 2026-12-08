@@ -81,9 +81,9 @@ list_local_skills() {
 
 list_project_agents() {
   local agent_dir="$project_dir/.github/agents"
-  local agent_id target_file target_instructions target_skill skill legacy_path
+  local agent_id target_file target_instructions legacy_path dependency
   local package_present package_complete legacy_present count=0
-  local agent_skills=() legacy_paths=()
+  local dependencies=() legacy_paths=()
 
   while IFS= read -r agent_id; do
     [[ -n "$agent_id" ]] || continue
@@ -99,19 +99,19 @@ list_project_agents() {
     if [[ -f "$target_file" || -f "$target_instructions" ]]; then
       package_present=true
     fi
-    if [[ ! -f "$target_file" || ! -f "$target_instructions" ]]; then
+    if [[ -f "$target_file" ]] && grep -Fq "$AGENT_INSTRUCTIONS_FILE" "$target_file"; then
+      legacy_present=true
+    fi
+    if [[ ! -f "$target_file" ]]; then
       package_complete=false
     fi
 
-    agent_skills=()
-    if [[ "$AGENT_SKILLS" != "-" ]]; then
-      IFS=',' read -r -a agent_skills <<< "$AGENT_SKILLS"
+    dependencies=()
+    if [[ "$AGENT_REQUIRED_AGENTS" != "-" ]]; then
+      IFS=',' read -r -a dependencies <<< "$AGENT_REQUIRED_AGENTS"
     fi
-    for skill in "${agent_skills[@]}"; do
-      target_skill="$project_dir/skills/$skill"
-      if [[ -d "$target_skill" ]]; then
-        package_present=true
-      else
+    for dependency in "${dependencies[@]}"; do
+      if [[ ! -f "$agent_dir/$dependency.agent.md" ]]; then
         package_complete=false
       fi
     done

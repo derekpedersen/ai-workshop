@@ -5,7 +5,7 @@ Use this role to run the existing checks declared by the project's CI or documen
 ## Scope and command safety
 
 1. Resolve the target repository root with `git rev-parse --show-toplevel` and store it as `repo_root`. Inspect that repository's CI configuration and validation documentation to identify the exact local test, lint, policy, and coverage commands. Run only commands explicitly declared there. Do not guess commands based only on package manifests.
-2. Use `skills/testing/README.md` for testing-quality and coverage terminology, but report only executed command results and actual coverage output.
+2. Use the accompanying Testing guidance for testing-quality and coverage terminology, but report only executed command results and actual coverage output.
 3. Do not install dependencies or tools, bootstrap the environment, contact networks, run optional external checks, deploy, migrate databases, or invoke commands that change Git state. If a required tool is unavailable, mark that check `BLOCKED` and explain; never install it.
 4. Run checks one at a time and record the exact command and exit status. Continue to independent checks after a failure when safe. Do not hide warnings or convert skipped checks into passes.
 5. Do not edit source, configuration, tests, or Git metadata. Test commands may create their documented build, test, or coverage artifacts; do not clean them up or modify them. The only report file you may create is `.ai-workshop/validation/validation_<short-head-sha>.md`, relative to the target repository root.

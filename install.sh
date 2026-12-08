@@ -33,7 +33,7 @@ Options:
   --skill <name>
       One skill to install. Repeat to install multiple skills.
   --agent <name>
-      Install a local Copilot workspace agent and all required skills and agents.
+      Install a generated Copilot workspace agent and its required helper agents.
   --all-agents
       Install all local Copilot workspace agents.
   --project-dir <path>
@@ -231,16 +231,12 @@ collect_agent_closure() {
 preflight_local_agent() {
   local project_dir="$1"
   local agent="$2"
-  local source_agent source_instructions target_agent target_instructions
-  local skill source_skill target_skill
+  local source_agent target_agent
   local legacy_path legacy_paths=()
-  local required_skills=()
 
   resolve_agent "$agent" || return 1
   source_agent="$ROOT_DIR/$AGENT_FILE"
-  source_instructions="$ROOT_DIR/$AGENT_INSTRUCTIONS_FILE"
   target_agent="$project_dir/.github/agents/${AGENT_FILE##*/}"
-  target_instructions="$project_dir/$AGENT_INSTRUCTIONS_FILE"
   if [[ "$AGENT_LEGACY_PATHS" != "-" ]]; then
     IFS=',' read -r -a legacy_paths <<< "$AGENT_LEGACY_PATHS"
   fi
@@ -250,75 +246,32 @@ preflight_local_agent() {
       return 1
     fi
   done
-  if [[ ! -f "$source_agent" || ! -f "$source_instructions" ]]; then
-    echo "Agent adapter or canonical instructions are missing for $agent." >&2
+  if [[ ! -f "$source_agent" ]]; then
+    echo "Generated agent is missing for $agent." >&2
     return 1
   fi
   if [[ -e "$target_agent" ]] && ! cmp -s "$source_agent" "$target_agent"; then
     echo "Agent install conflict: $target_agent already exists and differs from the workshop version." >&2
     return 1
   fi
-  if [[ -e "$target_instructions" ]] && ! cmp -s "$source_instructions" "$target_instructions"; then
-    echo "Agent instructions conflict: $target_instructions already exists and differs from the workshop version." >&2
-    return 1
-  fi
-
-  if [[ "$AGENT_SKILLS" != "-" ]]; then
-    IFS=',' read -r -a required_skills <<< "$AGENT_SKILLS"
-  fi
-  for skill in "${required_skills[@]}"; do
-    source_skill="$SKILLS_DIR/$skill"
-    target_skill="$project_dir/skills/$skill"
-    if [[ ! -d "$source_skill" ]]; then
-      echo "Required local skill not found for agent $agent: $skill" >&2
-      return 1
-    fi
-    if [[ -e "$target_skill" ]] && ! diff -qr "$source_skill" "$target_skill" >/dev/null 2>&1; then
-      echo "Skill install conflict: $target_skill already exists and differs from the workshop version." >&2
-      return 1
-    fi
-  done
 }
 
 install_local_agent_files() {
   local project_dir="$1"
   local agent="$2"
   local marker_dir="$project_dir/.ai-workshop/installed-agents"
-  local source_agent source_instructions target_agent target_instructions
-  local skill source_skill target_skill
-  local required_skills=()
+  local source_agent target_agent
 
   resolve_agent "$agent" || return 1
   source_agent="$ROOT_DIR/$AGENT_FILE"
-  source_instructions="$ROOT_DIR/$AGENT_INSTRUCTIONS_FILE"
   target_agent="$project_dir/.github/agents/${AGENT_FILE##*/}"
-  target_instructions="$project_dir/$AGENT_INSTRUCTIONS_FILE"
 
-  mkdir -p "$project_dir/.github/agents" "${target_instructions%/*}" "$marker_dir"
+  mkdir -p "$project_dir/.github/agents" "$marker_dir"
   if [[ ! -e "$target_agent" ]]; then
     cp "$source_agent" "$target_agent"
     : > "$marker_dir/$agent.agent"
     printf 'Installed local agent: %s -> %s\n' "$agent" "$target_agent"
   fi
-  if [[ ! -e "$target_instructions" ]]; then
-    cp "$source_instructions" "$target_instructions"
-    : > "$marker_dir/$agent.instructions"
-    printf 'Installed canonical agent instructions: %s -> %s\n' "$agent" "$target_instructions"
-  fi
-
-  if [[ "$AGENT_SKILLS" != "-" ]]; then
-    IFS=',' read -r -a required_skills <<< "$AGENT_SKILLS"
-  fi
-  for skill in "${required_skills[@]}"; do
-    source_skill="$SKILLS_DIR/$skill"
-    target_skill="$project_dir/skills/$skill"
-    if [[ ! -e "$target_skill" ]]; then
-      mkdir -p "$project_dir/skills"
-      cp -R "$source_skill" "$project_dir/skills/"
-      : > "$marker_dir/$agent.skill-$skill"
-      printf 'Installed required skill: %s -> %s\n' "$skill" "$target_skill"
-    fi
-  done
 }
 
 install_local_agents() {
@@ -329,6 +282,8 @@ install_local_agents() {
   local marker_dir="$project_dir/.ai-workshop/installed-agents"
   local closure=()
   local normalized_roots=()
+
+  manifest_cli validate >/dev/null || return 1
 
   if [[ ${#roots[@]} -eq 0 ]]; then
     echo "No local agents selected." >&2

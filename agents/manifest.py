@@ -21,6 +21,36 @@ def load_manifest():
     agents = data.get("agents")
     if not isinstance(agents, list) or not agents:
         raise ValueError("manifest must contain a non-empty agents array")
+    registered_ids = {
+        agent["id"] for agent in agents
+        if isinstance(agent, dict) and isinstance(agent.get("id"), str)
+    }
+    for role_dir in sorted((ROOT_DIR / "agents").iterdir()):
+        role_file = role_dir / "README.md"
+        if not role_dir.is_dir() or not role_file.is_file() or role_dir.name in registered_ids:
+            continue
+        if not AGENT_ID_PATTERN.fullmatch(role_dir.name):
+            raise ValueError(f"invalid agent directory name: {role_dir.name}")
+        role_text = role_file.read_text(encoding="utf-8")
+        description = next(
+            (line.strip() for line in role_text.splitlines() if line.strip() and not line.startswith("#")),
+            f"Use for {role_dir.name} tasks.",
+        )
+        agents.append({
+            "id": role_dir.name,
+            "category": "local",
+            "displayName": role_dir.name.replace("-", " ").title(),
+            "description": description,
+            "argumentHint": "Describe the task",
+            "tools": None,
+            "harness": "vscode-copilot",
+            "adapterFile": f".github/agents/{role_dir.name}.agent.md",
+            "instructionsFile": f"agents/{role_dir.name}/README.md",
+            "requiredSkills": [],
+            "requiredAgents": [],
+            "aliases": [],
+            "legacyPaths": [],
+        })
     return agents
 
 
@@ -46,6 +76,9 @@ def validate_manifest(agents):
             "id",
             "category",
             "displayName",
+            "description",
+            "argumentHint",
+            "tools",
             "harness",
             "adapterFile",
             "instructionsFile",
@@ -74,29 +107,31 @@ def validate_manifest(agents):
             raise ValueError(f"unsupported agent harness for {agent_id}: {agent['harness']}")
         if not isinstance(agent["displayName"], str) or not agent["displayName"].strip():
             raise ValueError(f"missing displayName for {agent_id}")
+        for field in ("description", "argumentHint"):
+            if not isinstance(agent[field], str) or not agent[field].strip():
+                raise ValueError(f"missing {field} for {agent_id}")
+        if agent["tools"] is not None and (
+            not isinstance(agent["tools"], list)
+            or any(not isinstance(tool, str) or not tool.strip() for tool in agent["tools"])
+        ):
+            raise ValueError(f"invalid tools for {agent_id}")
 
-        adapter = validate_path(agent["adapterFile"], f"adapterFile for {agent_id}")
+        validate_path(agent["adapterFile"], f"adapterFile for {agent_id}")
         instructions = validate_path(agent["instructionsFile"], f"instructionsFile for {agent_id}")
         if agent["adapterFile"] != f".github/agents/{agent_id}.agent.md":
             raise ValueError(f"adapterFile does not match id for {agent_id}")
         if agent["instructionsFile"] != f"agents/{agent_id}/README.md":
             raise ValueError(f"instructionsFile must be under agents/{agent_id}: {agent['instructionsFile']}")
-        if not adapter.is_file():
-            raise ValueError(f"missing adapter file for {agent_id}: {agent['adapterFile']}")
         if not instructions.is_file():
             raise ValueError(f"missing instructions file for {agent_id}: {agent['instructionsFile']}")
-        adapter_text = adapter.read_text(encoding="utf-8")
-        if f"name: {agent['displayName']}" not in adapter_text:
-            raise ValueError(f"adapter display name does not match manifest for {agent_id}")
-        if agent["instructionsFile"] not in adapter_text:
-            raise ValueError(f"adapter does not load canonical instructions for {agent_id}")
 
         for field in ("requiredSkills", "requiredAgents", "aliases", "legacyPaths"):
             if not isinstance(agent[field], list):
                 raise ValueError(f"{field} for {agent_id} must be an array")
 
         for skill in agent["requiredSkills"]:
-            if not isinstance(skill, str) or not (ROOT_DIR / "skills" / skill).is_dir():
+            if (not isinstance(skill, str) or not AGENT_ID_PATTERN.fullmatch(skill)
+                    or not (ROOT_DIR / "skills" / skill / "README.md").is_file()):
                 raise ValueError(f"missing required skill for {agent_id}: {skill!r}")
 
         for alias in agent["aliases"]:
@@ -148,6 +183,38 @@ def resolve_agent(agents, identifier):
     raise ValueError(f"unknown agent id or alias: {identifier}")
 
 
+def render_agent(agent, agents):
+    by_id = {entry["id"]: entry for entry in agents}
+    header = [
+        "---",
+        f"name: {json.dumps(agent['displayName'])}",
+        f"description: {json.dumps(agent['description'])}",
+        f"argument-hint: {json.dumps(agent['argumentHint'])}",
+    ]
+    if agent["tools"] is not None:
+        header.append(f"tools: {json.dumps(agent['tools'])}")
+    if agent["requiredAgents"]:
+        header.append(f"agents: {json.dumps([by_id[item]['displayName'] for item in agent['requiredAgents']])}")
+    header.extend(["user-invocable: true", "---"])
+    guidance = (ROOT_DIR / agent["instructionsFile"]).read_text(encoding="utf-8").strip()
+    sections = ["\n".join(header), guidance]
+    for skill in agent["requiredSkills"]:
+        skill_dir = ROOT_DIR / "skills" / skill
+        skill_files = [skill_dir / "README.md"] + sorted((skill_dir / "references").glob("*.md"))
+        for skill_file in skill_files:
+            content = skill_file.read_text(encoding="utf-8").strip()
+            content = re.sub(r"\[([^\]]+)\]\((?!https?://)[^)]+\)", r"\1", content)
+            sections.append(content)
+    return "\n\n".join(sections) + "\n"
+
+
+def check_agents(agents):
+    for agent in agents:
+        adapter = ROOT_DIR / agent["adapterFile"]
+        if not adapter.is_file() or adapter.read_text(encoding="utf-8") != render_agent(agent, agents):
+            raise ValueError(f"generated agent is missing or stale: {agent['adapterFile']}; run python3 agents/manifest.py generate")
+
+
 def record_fields(agent):
     def joined(field):
         return ",".join(agent[field]) if agent[field] else "-"
@@ -175,16 +242,33 @@ def main():
     subparsers.add_parser("list", help="list canonical agent IDs")
     get_parser = subparsers.add_parser("get", help="print an agent record by ID or alias")
     get_parser.add_argument("identifier")
+    render_parser = subparsers.add_parser("render", help="render a standalone agent")
+    render_parser.add_argument("identifier")
+    generate_parser = subparsers.add_parser("generate", help="generate or check standalone agents")
+    generate_parser.add_argument("--check", action="store_true", help="check generated agents without writing")
     args = parser.parse_args()
 
     try:
         agents = load_manifest()
         validate_manifest(agents)
         if args.command == "validate":
+            check_agents(agents)
             print(f"Agent manifest valid ({len(agents)} agents).")
         elif args.command == "list":
             for agent in agents:
                 print(agent["id"])
+        elif args.command == "render":
+            print(render_agent(resolve_agent(agents, args.identifier), agents), end="")
+        elif args.command == "generate":
+            if args.check:
+                check_agents(agents)
+                print(f"Generated agents are current ({len(agents)} agents).")
+            else:
+                for agent in agents:
+                    adapter = ROOT_DIR / agent["adapterFile"]
+                    adapter.parent.mkdir(parents=True, exist_ok=True)
+                    adapter.write_text(render_agent(agent, agents), encoding="utf-8")
+                    print(f"Generated {agent['adapterFile']}")
         else:
             print(record_fields(resolve_agent(agents, args.identifier)))
     except (OSError, json.JSONDecodeError, ValueError) as error:
