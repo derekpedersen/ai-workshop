@@ -33,7 +33,7 @@ write_report() {
   if [[ "$failures" -eq 0 ]]; then
     cat >"$junit_file" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="local-lifecycle-smoke" tests="25" failures="0">
+<testsuite name="local-lifecycle-smoke" tests="30" failures="0">
   <testcase classname="ci.smoke" name="specific skill lifecycle"/>
   <testcase classname="ci.smoke" name="all skills lifecycle"/>
   <testcase classname="ci.smoke" name="specific agent lifecycle"/>
@@ -59,6 +59,11 @@ write_report() {
   <testcase classname="ci.smoke" name="missing helper detection"/>
   <testcase classname="ci.smoke" name="legacy thin adapter preservation"/>
   <testcase classname="ci.smoke" name="automatic agent directory discovery"/>
+  <testcase classname="ci.smoke" name="all role artifacts generated"/>
+  <testcase classname="ci.smoke" name="architect alias lifecycle"/>
+  <testcase classname="ci.smoke" name="legacy architect preservation"/>
+  <testcase classname="ci.smoke" name="product manager architect lifecycle"/>
+  <testcase classname="ci.smoke" name="shared architect retention"/>
 </testsuite>
 EOF
   else
@@ -71,7 +76,7 @@ EOF
     done
     cat >"$junit_file" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="local-lifecycle-smoke" tests="25" failures="${failures}">
+<testsuite name="local-lifecycle-smoke" tests="30" failures="${failures}">
 ${failure_xml}</testsuite>
 EOF
   fi
@@ -117,10 +122,61 @@ else
   fail "Automatic role discovery or lifecycle failed"
 fi
 
+role_artifacts_complete=true
+for role_readme in agents/*/README.md; do
+  role_dir="${role_readme%/README.md}"
+  role_id="${role_dir##*/}"
+  if [[ ! -f ".github/agents/$role_id.agent.md" ]]; then
+    role_artifacts_complete=false
+  fi
+done
+if [[ "$role_artifacts_complete" == true ]] && python3 agents/manifest.py generate --check >/dev/null; then
+  pass "Every role has a current generated agent"
+else
+  fail "A role is missing its generated agent"
+fi
+
+architect_project="$tmp_root/architect-project"
+mkdir -p "$architect_project"
+if ./install.sh --source local --agent architect --project-dir "$architect_project" >/dev/null &&
+   [[ -f "$architect_project/.github/agents/solutions-architect.agent.md" ]] &&
+   [[ ! -e "$architect_project/.github/agents/architect.agent.md" && ! -e "$architect_project/skills" ]] &&
+   grep -q '^# Requirements Discovery' "$architect_project/.github/agents/solutions-architect.agent.md" &&
+   grep -q '^# Architecture Design' "$architect_project/.github/agents/solutions-architect.agent.md" &&
+   grep -q 'Do not ask generic openers' "$architect_project/.github/agents/solutions-architect.agent.md" &&
+   ./list.sh --source agents --project-dir "$architect_project" | grep -qx 'solutions-architect' &&
+   ./uninstall.sh --source local --agent architect --project-dir "$architect_project" >/dev/null &&
+   [[ ! -e "$architect_project/.github/agents/solutions-architect.agent.md" ]]; then
+  pass "Architect alias installs and removes the standalone Solutions Architect"
+else
+  fail "Architect alias lifecycle failed"
+fi
+
+legacy_architect_project="$tmp_root/legacy-architect-project"
+mkdir -p "$legacy_architect_project/.github/agents" "$legacy_architect_project/.ai-workshop/installed-agents"
+printf '%s\n' 'custom legacy architect' > "$legacy_architect_project/.github/agents/architect.agent.md"
+printf '%s\n' 'legacy ownership' > "$legacy_architect_project/.ai-workshop/installed-agents/architect.agent"
+printf '%s\n' 'legacy direct install' > "$legacy_architect_project/.ai-workshop/installed-agents/architect.direct"
+if ./list.sh --source agents --project-dir "$legacy_architect_project" | grep -q 'solutions-architect (legacy install;' &&
+   ! ./install.sh --source local --agent architect --project-dir "$legacy_architect_project" >/dev/null 2>&1 &&
+   ! ./uninstall.sh --source local --agent architect --project-dir "$legacy_architect_project" >/dev/null 2>&1 &&
+   grep -qx 'custom legacy architect' "$legacy_architect_project/.github/agents/architect.agent.md" &&
+   grep -qx 'legacy ownership' "$legacy_architect_project/.ai-workshop/installed-agents/architect.agent" &&
+   grep -qx 'legacy direct install' "$legacy_architect_project/.ai-workshop/installed-agents/architect.direct" &&
+   [[ ! -e "$legacy_architect_project/.github/agents/solutions-architect.agent.md" ]]; then
+  pass "Legacy Architect files and ownership markers are preserved"
+else
+  fail "Legacy Architect migration did not preserve existing files"
+fi
+
 missing_helper_project="$tmp_root/missing-helper-project"
 mkdir -p "$missing_helper_project/.github/agents"
 cp .github/agents/developer.agent.md "$missing_helper_project/.github/agents/"
-if ./list.sh --source agents --project-dir "$missing_helper_project" | grep -q 'developer (incomplete package)'; then
+cp .github/agents/reviewer.agent.md .github/agents/test-validator.agent.md "$missing_helper_project/.github/agents/"
+cp .github/agents/product-manager.agent.md "$missing_helper_project/.github/agents/"
+if missing_helper_output="$(./list.sh --source agents --project-dir "$missing_helper_project")" &&
+  grep -q 'developer (incomplete package)' <<<"$missing_helper_output" &&
+  grep -q 'product-manager (incomplete package)' <<<"$missing_helper_output"; then
   pass "Agent listing detects missing helper agents"
 else
   fail "Agent listing did not detect missing helper agents"
@@ -213,7 +269,7 @@ fi
 all_agents_project="$tmp_root/all-agents-project"
 mkdir -p "$all_agents_project"
 if ./install.sh --source local --all-agents --project-dir "$all_agents_project" >/dev/null &&
-  [[ -f "$all_agents_project/.github/agents/architect.agent.md" ]] &&
+  [[ -f "$all_agents_project/.github/agents/solutions-architect.agent.md" ]] &&
   [[ -f "$all_agents_project/.github/agents/product-manager.agent.md" ]] &&
   [[ -f "$all_agents_project/.github/agents/developer.agent.md" ]] &&
   [[ -f "$all_agents_project/.github/agents/reviewer.agent.md" ]] &&
@@ -221,7 +277,7 @@ if ./install.sh --source local --all-agents --project-dir "$all_agents_project" 
   [[ ! -e "$all_agents_project/agents" && ! -e "$all_agents_project/skills" ]] &&
    ./uninstall.sh --source local --all-agents --project-dir "$all_agents_project" >/dev/null &&
   [[ ! -e "$all_agents_project/.github/agents/developer.agent.md" ]] &&
-  [[ ! -e "$all_agents_project/.github/agents/architect.agent.md" ]] &&
+  [[ ! -e "$all_agents_project/.github/agents/solutions-architect.agent.md" ]] &&
   [[ ! -e "$all_agents_project/.github/agents/product-manager.agent.md" ]] &&
   [[ ! -e "$all_agents_project/agents/developer/README.md" ]] &&
   [[ ! -e "$all_agents_project/.github/agents/reviewer.agent.md" ]] &&
@@ -254,13 +310,16 @@ developer_project="$tmp_root/developer-project"
 mkdir -p "$developer_project"
 if ./install.sh --source local --agent developer --project-dir "$developer_project" >/dev/null &&
   [[ -f "$developer_project/.github/agents/developer.agent.md" ]] &&
+  [[ -f "$developer_project/.github/agents/solutions-architect.agent.md" ]] &&
   [[ -f "$developer_project/.github/agents/reviewer.agent.md" ]] &&
   [[ -f "$developer_project/.github/agents/test-validator.agent.md" ]] &&
   [[ ! -e "$developer_project/agents" && ! -e "$developer_project/skills" ]] &&
   grep -q '^## Completion checks' "$developer_project/.github/agents/developer.agent.md" &&
+  grep -Fq 'agents: ["Test Validator", "Code Reviewer", "Solutions Architect"]' "$developer_project/.github/agents/developer.agent.md" &&
   ./list.sh --source agents --project-dir "$developer_project" | grep -qx "developer" &&
   ./uninstall.sh --source local --agent developer --project-dir "$developer_project" >/dev/null &&
   [[ ! -e "$developer_project/.github/agents/developer.agent.md" ]] &&
+  [[ ! -e "$developer_project/.github/agents/solutions-architect.agent.md" ]] &&
   [[ ! -e "$developer_project/.github/agents/reviewer.agent.md" ]] &&
   [[ ! -e "$developer_project/.github/agents/test-validator.agent.md" ]] &&
    [[ ! -e "$developer_project/skills/code-review" ]] &&
@@ -268,6 +327,34 @@ if ./install.sh --source local --agent developer --project-dir "$developer_proje
   pass "Developer dependency install/list/uninstall lifecycle"
 else
   fail "Developer dependency lifecycle failed"
+fi
+
+product_project="$tmp_root/product-project"
+mkdir -p "$product_project"
+if ./install.sh --source local --agent product-manager --project-dir "$product_project" >/dev/null &&
+   [[ -f "$product_project/.github/agents/product-manager.agent.md" && -f "$product_project/.github/agents/solutions-architect.agent.md" ]] &&
+   grep -Fq 'agents: ["Solutions Architect"]' "$product_project/.github/agents/product-manager.agent.md" &&
+   grep -q 'Relay its focused questions to the user' "$product_project/.github/agents/product-manager.agent.md" &&
+   grep -q 'return the focused questions to the parent' "$product_project/.github/agents/solutions-architect.agent.md" &&
+   ./list.sh --source agents --project-dir "$product_project" | grep -qx 'product-manager' &&
+   ./uninstall.sh --source local --agent product-manager --project-dir "$product_project" >/dev/null &&
+   [[ ! -e "$product_project/.github/agents/product-manager.agent.md" && ! -e "$product_project/.github/agents/solutions-architect.agent.md" ]]; then
+  pass "Product Manager installs and removes its architect dependency"
+else
+  fail "Product Manager architect lifecycle failed"
+fi
+
+shared_architect_project="$tmp_root/shared-architect-project"
+mkdir -p "$shared_architect_project"
+if ./install.sh --source local --agent developer --project-dir "$shared_architect_project" >/dev/null &&
+   ./install.sh --source local --agent product-manager --project-dir "$shared_architect_project" >/dev/null &&
+   ./uninstall.sh --source local --agent developer --project-dir "$shared_architect_project" >/dev/null &&
+   [[ -f "$shared_architect_project/.github/agents/solutions-architect.agent.md" ]] &&
+   ./uninstall.sh --source local --agent product-manager --project-dir "$shared_architect_project" >/dev/null &&
+   [[ ! -e "$shared_architect_project/.github/agents/solutions-architect.agent.md" ]]; then
+  pass "Shared architect remains until both parent agents are removed"
+else
+  fail "Shared architect retention failed"
 fi
 
 shared_dependency_project="$tmp_root/shared-dependency-project"

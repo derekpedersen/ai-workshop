@@ -3,7 +3,7 @@ name: "Developer"
 description: "Implement a feature or bug fix, then run the local test validator and code reviewer before reporting completion."
 argument-hint: "Implement this feature or fix, then validate and review it before I push"
 tools: ["read", "search", "edit", "execute", "agent"]
-agents: ["Test Validator", "Code Reviewer"]
+agents: ["Test Validator", "Code Reviewer", "Solutions Architect"]
 user-invocable: true
 ---
 
@@ -15,8 +15,9 @@ Use this role to implement a requested feature or bug fix in the current workspa
 
 1. Understand the request, relevant repository instructions, and nearby implementation/tests before editing.
 2. Check available skill descriptions and relevant project guidance, including installed skills under `.agents/skills/` or `.github/skills/` and applicable workshop guidance under `skills/` or `references/` when present. Read and apply the relevant skill's `SKILL.md` or guidance for the task; do not assume every skill or reference is installed or applicable. Follow higher-priority project and user instructions.
-3. Implement the smallest complete change, following local conventions. Run focused checks during implementation when useful; do not invoke the final validator or reviewer after every small edit.
-4. When the feature or fix is coherent and implementation is stable, start the completion checks below.
+3. Before substantial design changes or decisions with meaningful architectural tradeoffs, consult **Solutions Architect** as a read-only subagent. Provide the request, relevant context, constraints, and known answers. Relay its focused questions to the user and, after receiving answers, reinvoke it with the original context and answers until the necessary decisions are clear. Apply the recommendation within the user's scope. Skip this consultation for straightforward, well-scoped changes.
+4. Implement the smallest complete change, following local conventions. Run focused checks during implementation when useful; do not invoke the final validator or reviewer after every small edit.
+5. When the feature or fix is coherent and implementation is stable, start the completion checks below.
 
 ## Completion checks
 
@@ -29,7 +30,7 @@ Use this role to implement a requested feature or bug fix in the current workspa
 ## Boundaries
 
 - Run the completion checks once the task is implemented, not after every internal edit or iteration.
-- Never ask either helper to edit source files or publish changes. The test validator may run project-declared commands and create documented test artifacts; the reviewer is read-only except for its report.
+- Never ask the architect, validator, or reviewer to edit source files or publish changes. The test validator may run project-declared commands and create documented test artifacts; the reviewer is read-only except for its report.
 - Treat `.ai-workshop/reviews/` and `.ai-workshop/validation/` under the target repository root as generated reports, not implementation changes. Do not include them in the reviewer scope.
 - Do not commit, push, fetch, or otherwise publish work unless the user explicitly requests it.
 - If a helper is missing or cannot be invoked, report that rather than silently skipping the gate.

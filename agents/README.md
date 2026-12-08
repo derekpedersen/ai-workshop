@@ -5,7 +5,7 @@ This directory contains specialized agents that combine skills, instructions, an
 ## Included agents
 
 - product-manager
-- architect
+- solutions-architect
 - developer
 - reviewer
 - test-validator
@@ -19,8 +19,8 @@ Their reusable role guidance lives in `agents/<id>/README.md`. The generator dis
 
 - [Code Reviewer](../.github/agents/reviewer.agent.md) reviews local changes and writes findings under `.ai-workshop/reviews/`. Its [canonical role guidance](reviewer/README.md) defines review behavior; it also uses the code-review skill.
 - [Test Validator](../.github/agents/test-validator.agent.md) runs project-declared validation commands and writes results under `.ai-workshop/validation/`. Its [canonical role guidance](test-validator/README.md) defines validation behavior; it also uses the testing skill.
-- [Developer](../.github/agents/developer.agent.md) implements a feature or bug fix, then invokes the validator and reviewer on the stable change. Its [canonical role guidance](developer/README.md) defines this workflow.
-- [Architect](../.github/agents/architect.agent.md) supports system design and technical tradeoffs.
-- [Product Manager](../.github/agents/product-manager.agent.md) supports product goals, scope, and requirements.
+- [Developer](../.github/agents/developer.agent.md) consults the architect when substantial design decisions are needed, implements the change, then invokes the validator and reviewer. Its [canonical role guidance](developer/README.md) defines this workflow.
+- [Solutions Architect](../.github/agents/solutions-architect.agent.md) analyzes the request, asks focused discovery questions, and recommends a system design with tradeoffs.
+- [Product Manager](../.github/agents/product-manager.agent.md) supports product goals, scope, and requirements, consulting the architect when technical feasibility or tradeoffs matter.
 
-Install one with `./install.sh --source local --agent reviewer --project-dir /path/to/project`, or install the entire agent set with `./install.sh --source local --all-agents --project-dir /path/to/project`. Installing `developer` also installs its declared validator and reviewer dependencies. The former IDs `local-code-review`, `local-test-validator`, and `local-developer` remain accepted as aliases unless an old copy is already in the target. Python 3 is required for JSON manifest operations. See the root README for migration, usage, listing, and uninstall instructions.
+Install one with `./install.sh --source local --agent reviewer --project-dir /path/to/project`, or install the entire agent set with `./install.sh --source local --all-agents --project-dir /path/to/project`. Installing `developer` also installs the architect, validator, and reviewer; installing `product-manager` includes the architect. The former IDs `architect`, `local-code-review`, `local-test-validator`, and `local-developer` remain accepted as aliases unless an old copy is already in the target. Python 3 is required for JSON manifest operations. See the root README for migration, usage, listing, and uninstall instructions.

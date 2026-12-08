@@ -19,7 +19,7 @@ ai-workshop/
 │
 ├── .github/
 │   └── agents/
-│       ├── architect.agent.md
+│       ├── solutions-architect.agent.md
 │       ├── product-manager.agent.md
 │       ├── reviewer.agent.md
 │       ├── test-validator.agent.md
@@ -32,7 +32,7 @@ ai-workshop/
 │   ├── test-validator/README.md
 │   └── developer/README.md
 │   ├── product-manager/
-│   ├── architect/
+│   ├── solutions-architect/
 │
 ├── workflows/
 │   ├── new-project/
@@ -128,10 +128,22 @@ These are designed to be composable and reusable across multiple workflows and a
 The `agents/` section contains role-based assistants that coordinate and apply skills in context. Examples in this workshop include:
 
 - product-manager
-- architect
+- solutions-architect
 - developer
 
 Each agent is intended to represent a specific perspective or execution role in the software lifecycle.
+
+### Use the Copilot solutions architect
+
+The [Solutions Architect](.github/agents/solutions-architect.agent.md) analyzes the request before asking a small set of targeted questions. It uses answers to narrow any follow-up questions, then recommends a design and explains the tradeoffs. When consulted by another agent, it returns questions to that agent, which relays them to the user and supplies the answers in a follow-up consultation.
+
+Install it into another project with:
+
+```bash
+./install.sh --source local --agent solutions-architect --project-dir /path/to/project
+```
+
+The former `architect` ID remains an alias. If a project has an older `architect.agent.md`, the installer blocks the new agent to avoid duplicate entries. Back up or reconcile the old file before removing it and reinstalling. Check any old `.ai-workshop/installed-agents/architect.*` ownership markers and reconcile them manually; the installer does not migrate or remove them automatically.
 
 ### Use the Copilot reviewer
 
@@ -184,15 +196,17 @@ The installed agent includes its testing guidance. Use `./uninstall.sh --source 
 
 ### Use the Copilot developer
 
-The [Developer](.github/agents/developer.agent.md) implements a feature or bug fix, then delegates completion checks to **Test Validator** followed by **Code Reviewer**. It runs those checks once the change is coherent, not after every small edit; if a check finds an in-scope issue, it fixes it and revalidates the final change. The two helpers return separate reports, which the developer links in its final summary.
+The [Developer](.github/agents/developer.agent.md) implements a feature or bug fix, consulting **Solutions Architect** before substantial design changes. It delegates completion checks to **Test Validator** followed by **Code Reviewer**. It runs those checks once the change is coherent, not after every small edit; if a check finds an in-scope issue, it fixes it and revalidates the final change. The two completion helpers return separate reports, which the developer links in its final summary.
 
-Install the developer and both required helper agents into another project with:
+Install the developer and its helper agents into another project with:
 
 ```bash
 ./install.sh --source local --agent developer --project-dir /path/to/project
 ```
 
-The installer resolves helper dependencies automatically. When copying the Developer file manually, also install the Test Validator and Code Reviewer agent files for its completion checks. Uninstalling the developer releases its dependency references and removes unchanged helpers only when no other installed agent still needs them. Directly installed or customized helper files are preserved.
+The installer resolves helper dependencies automatically. When copying the Developer file manually, also install the Solutions Architect, Test Validator, and Code Reviewer agent files. Uninstalling the developer releases its dependency references and removes unchanged helpers only when no other installed agent still needs them. Directly installed or customized helper files are preserved.
+
+The [Product Manager](.github/agents/product-manager.agent.md) also consults Solutions Architect when technical feasibility or architectural tradeoffs matter. Install it with `./install.sh --source local --agent product-manager --project-dir /path/to/project`; the installer includes the architect. Both roles skip architecture consultation for work that does not need it.
 
 The generator discovers roles in `agents/<id>/README.md` and creates their checked-in `.github/agents/` artifacts. Add an entry to [`agents/manifest.json`](agents/manifest.json) when a role needs explicit metadata, tool restrictions, skill guidance, or helper dependencies; otherwise its name and description are derived from its directory and README, and VS Code supplies default tools. Run `python3 agents/manifest.py generate` after changing sources, or `python3 agents/manifest.py generate --check` to detect stale artifacts. Install, list, uninstall, and CI use the discovered roles and manifest; CI also checks generated content and dependency cycles.
 

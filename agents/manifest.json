@@ -2,6 +2,36 @@
   "schemaVersion": 1,
   "agents": [
     {
+      "id": "solutions-architect",
+      "category": "local",
+      "displayName": "Solutions Architect",
+      "description": "Analyze architecture requests, ask focused discovery questions, and recommend solutions with clear tradeoffs.",
+      "argumentHint": "Describe the architecture challenge or proposed solution",
+      "tools": null,
+      "harness": "vscode-copilot",
+      "adapterFile": ".github/agents/solutions-architect.agent.md",
+      "instructionsFile": "agents/solutions-architect/README.md",
+      "requiredSkills": ["requirements-discovery", "architecture-design"],
+      "requiredAgents": [],
+      "aliases": ["architect"],
+      "legacyPaths": [".github/agents/architect.agent.md"]
+    },
+    {
+      "id": "product-manager",
+      "category": "local",
+      "displayName": "Product Manager",
+      "description": "Clarify business goals, scope, requirements, priorities, and product tradeoffs.",
+      "argumentHint": "Describe the product decision or requirements",
+      "tools": null,
+      "harness": "vscode-copilot",
+      "adapterFile": ".github/agents/product-manager.agent.md",
+      "instructionsFile": "agents/product-manager/README.md",
+      "requiredSkills": [],
+      "requiredAgents": ["solutions-architect"],
+      "aliases": [],
+      "legacyPaths": []
+    },
+    {
       "id": "reviewer",
       "category": "local",
       "displayName": "Code Reviewer",
@@ -50,7 +80,7 @@
       "adapterFile": ".github/agents/developer.agent.md",
       "instructionsFile": "agents/developer/README.md",
       "requiredSkills": [],
-      "requiredAgents": ["test-validator", "reviewer"],
+      "requiredAgents": ["test-validator", "reviewer", "solutions-architect"],
       "aliases": ["local-developer"],
       "legacyPaths": [
         ".github/agents/local-developer.agent.md",
