@@ -45,29 +45,35 @@ for script in "${required_root_scripts[@]}"; do
 done
 
 reviewer_agent=".github/agents/local-code-review.agent.md"
+reviewer_instructions="agents/local-code-review/README.md"
 if [[ ! -f "$reviewer_agent" ]]; then
   fail "Missing Copilot workspace reviewer agent: $reviewer_agent"
+elif [[ ! -f "$reviewer_instructions" ]]; then
+  fail "Missing canonical reviewer instructions: $reviewer_instructions"
 elif ! grep -q '^name: Local Code Reviewer$' "$reviewer_agent" ||
      ! grep -q 'tools: \[read, search, execute\]' "$reviewer_agent" ||
-     ! grep -q 'skills/code-review/README.md' "$reviewer_agent" ||
-     ! grep -q 'This report is the only file you may create or edit' "$reviewer_agent" ||
-     ! grep -q '.ai-workshop/reviews/review_<short-head-sha>.md' "$reviewer_agent"; then
-  fail "Copilot reviewer agent is missing required identity, tools, review guidance, or report boundary: $reviewer_agent"
+     ! grep -q "$reviewer_instructions" "$reviewer_agent" ||
+     ! grep -q 'Review disposition' "$reviewer_instructions" ||
+     ! grep -q '.ai-workshop/reviews/review_<short-head-sha>.md' "$reviewer_instructions"; then
+  fail "Copilot reviewer adapter or canonical instructions are incomplete: $reviewer_agent"
 else
-  pass "Copilot reviewer agent, review guidance, and report boundary are present"
+  pass "Copilot reviewer adapter and canonical instructions are present"
 fi
 
 validator_agent=".github/agents/local-test-validator.agent.md"
+validator_instructions="agents/local-test-validator/README.md"
 if [[ ! -f "$validator_agent" ]]; then
   fail "Missing Copilot test validator agent: $validator_agent"
+elif [[ ! -f "$validator_instructions" ]]; then
+  fail "Missing canonical test validator instructions: $validator_instructions"
 elif ! grep -q '^name: Local Test Validator$' "$validator_agent" ||
      ! grep -q 'tools: \[read, search, execute\]' "$validator_agent" ||
-     ! grep -q 'skills/testing/README.md' "$validator_agent" ||
-     ! grep -q 'NOT CONFIGURED' "$validator_agent" ||
-     ! grep -q '.ai-workshop/validation/validation_<short-head-sha>.md' "$validator_agent"; then
-  fail "Copilot test validator is missing required identity, tools, testing guidance, coverage status, or report boundary: $validator_agent"
+     ! grep -q "$validator_instructions" "$validator_agent" ||
+     ! grep -q 'NOT CONFIGURED' "$validator_instructions" ||
+     ! grep -q '.ai-workshop/validation/validation_<short-head-sha>.md' "$validator_instructions"; then
+  fail "Copilot test validator adapter or canonical instructions are incomplete: $validator_agent"
 else
-  pass "Copilot test validator, testing guidance, and validation report contract are present"
+  pass "Copilot test validator adapter and canonical instructions are present"
 fi
 
 agents_manifest="agents/manifest.tsv"
@@ -75,7 +81,7 @@ if [[ ! -f "$agents_manifest" ]]; then
   fail "Missing agent manifest: $agents_manifest"
 else
   manifest_agent_ids=()
-  while IFS=$'\t' read -r agent_id harness agent_file required_skills || [[ -n "$agent_id" ]]; do
+  while IFS=$'\t' read -r agent_id harness agent_file instructions_file required_skills || [[ -n "$agent_id" ]]; do
     [[ -z "$agent_id" || "$agent_id" == \#* ]] && continue
 
     if [[ " ${manifest_agent_ids[*]} " == *" $agent_id "* ]]; then
@@ -84,11 +90,19 @@ else
     fi
     manifest_agent_ids+=("$agent_id")
 
+    if [[ -z "$harness" || -z "$agent_file" || -z "$instructions_file" || -z "$required_skills" ]]; then
+      fail "Incomplete agent manifest record for $agent_id"
+      continue
+    fi
+
     if [[ "$harness" != "vscode-copilot" ]]; then
       fail "Unsupported agent harness in manifest for $agent_id: $harness"
     fi
     if [[ "$agent_file" != ".github/agents/$agent_id.agent.md" || ! -f "$agent_file" ]]; then
       fail "Manifest agent file is missing or does not match id $agent_id: $agent_file"
+    fi
+    if [[ "$instructions_file" != "agents/$agent_id/README.md" || ! -f "$instructions_file" ]]; then
+      fail "Manifest canonical instructions are missing or do not match id $agent_id: $instructions_file"
     fi
 
     if [[ "$required_skills" != "-" ]]; then

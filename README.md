@@ -24,6 +24,10 @@ ai-workshop/
 │
 ├── agents/
 │   ├── manifest.tsv
+│   ├── local-code-review/
+│   │   └── README.md
+│   ├── local-test-validator/
+│   │   └── README.md
 │   ├── product-manager/
 │   ├── architect/
 │   └── developer/
@@ -129,7 +133,9 @@ Install it into another existing project with:
 ./install.sh --source local --agent local-code-review --project-dir /path/to/project
 ```
 
-The installer copies the agent into `.github/agents/` and its review guidance into `skills/code-review/`. It refuses to overwrite different files already at either destination. To inspect or remove workshop-installed agents:
+The installer copies the Copilot adapter into `.github/agents/`, the canonical role guidance into `agents/local-code-review/README.md`, and its skill into `skills/code-review/`. It refuses to overwrite different files at any destination. To inspect or remove workshop-installed agents:
+
+Projects installed before the adapter/package split may have the old full instructions in `.github/agents/` and no canonical README. The installer will report a conflict rather than overwrite that file; back it up and reconcile or remove it manually before reinstalling.
 
 ```bash
 ./list.sh --source agents --project-dir /path/to/project
@@ -142,7 +148,7 @@ Uninstall removes only unchanged files that this installer created; it preserves
 
 The [Local Test Validator](.github/agents/local-test-validator.agent.md) runs only validation commands declared by the project's CI or documented workflow. To use it, open Copilot Chat, select **Local Test Validator**, and ask: `Run the project's local validation checks before I push`.
 
-It records each command, exit status, warnings, and coverage status in `.ai-workshop/validation/validation_<short-sha>.md`, then returns a short summary in chat. It does not install dependencies, edit source files, or run network-dependent checks. Missing tools are reported as blocked rather than installed. For this workshop it mirrors the local Jenkins checks: Bash syntax, ShellCheck, policy validation, and lifecycle smoke tests. It skips tool bootstrap and optional external checks.
+It loads its canonical role guidance from `agents/local-test-validator/README.md`, then records each command, exit status, warnings, and coverage status in `.ai-workshop/validation/validation_<short-sha>.md`. It returns a short summary in chat. It does not install dependencies, edit source files, or run network-dependent checks. Missing tools are reported as blocked rather than installed. For this workshop it mirrors the local Jenkins checks: Bash syntax, ShellCheck, policy validation, and lifecycle smoke tests. It skips tool bootstrap and optional external checks.
 
 This repository does not currently collect code coverage or define a coverage threshold, so the validator reports coverage as **NOT CONFIGURED**. Coverage becomes a gate only after the project configures a coverage tool and threshold. Test commands may create their documented build or test artifacts; command execution is constrained by instructions, not a technical sandbox.
 
@@ -152,9 +158,9 @@ Install the validator into another project with:
 ./install.sh --source local --agent local-test-validator --project-dir /path/to/project
 ```
 
-Its testing guidance is copied into `skills/testing/`. Use `./uninstall.sh --source local --agent local-test-validator --project-dir /path/to/project` to remove unchanged workshop-installed files. Install both workspace agents with `--all-agents`.
+The installer also copies its canonical role guidance into `agents/local-test-validator/README.md` and testing guidance into `skills/testing/`. Use `./uninstall.sh --source local --agent local-test-validator --project-dir /path/to/project` to remove unchanged workshop-installed files. Install both workspace agents with `--all-agents`.
 
-Agent install metadata lives in [`agents/manifest.tsv`](agents/manifest.tsv), which declares each agent's supported harness, source file, and required skills. Install, list, and uninstall read this registry, and CI verifies its entries. New Copilot agents should add a registry record rather than hardcoding dependencies into lifecycle scripts.
+Agent install metadata lives in [`agents/manifest.tsv`](agents/manifest.tsv), which declares each agent's supported harness, Copilot adapter, canonical README, and required skills. Install, list, and uninstall read this registry, and CI verifies its entries. New agents should add a package README, a runtime adapter, and a registry record rather than hardcoding dependencies into lifecycle scripts.
 
 ## Workflows
 

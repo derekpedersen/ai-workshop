@@ -77,14 +77,43 @@ list_local_skills() {
 
 list_project_agents() {
   local agent_dir="$project_dir/.github/agents"
-  local manifest_agent harness agent_file required_skills target_file count=0
+  local manifest_agent harness agent_file instructions_file required_skills target_file target_instructions skill
+  local package_present package_complete count=0
+  local agent_skills=()
 
-  while IFS=$'\t' read -r manifest_agent harness agent_file required_skills || [[ -n "$manifest_agent" ]]; do
+  while IFS=$'\t' read -r manifest_agent harness agent_file instructions_file required_skills || [[ -n "$manifest_agent" ]]; do
     [[ -z "$manifest_agent" || "$manifest_agent" == \#* ]] && continue
     [[ "$harness" == "vscode-copilot" ]] || continue
     target_file="$agent_dir/${agent_file##*/}"
-    if [[ -f "$target_file" ]]; then
-      printf '%s\n' "$manifest_agent"
+    target_instructions="$project_dir/$instructions_file"
+    package_present=false
+    package_complete=true
+
+    if [[ -f "$target_file" || -f "$target_instructions" ]]; then
+      package_present=true
+    fi
+    if [[ ! -f "$target_file" || ! -f "$target_instructions" ]]; then
+      package_complete=false
+    fi
+
+    agent_skills=()
+    if [[ "$required_skills" != "-" ]]; then
+      IFS=',' read -r -a agent_skills <<< "$required_skills"
+    fi
+    for skill in "${agent_skills[@]}"; do
+      if [[ -d "$project_dir/skills/$skill" ]]; then
+        package_present=true
+      else
+        package_complete=false
+      fi
+    done
+
+    if [[ "$package_present" == true ]]; then
+      if [[ "$package_complete" == true ]]; then
+        printf '%s\n' "$manifest_agent"
+      else
+        printf '%s (incomplete package)\n' "$manifest_agent"
+      fi
       count=$((count + 1))
     fi
   done < "$AGENTS_MANIFEST"

@@ -91,7 +91,7 @@ list_local_skills() {
 }
 
 list_local_agents() {
-  while IFS=$'\t' read -r agent harness agent_file required_skills || [[ -n "$agent" ]]; do
+  while IFS=$'\t' read -r agent _ || [[ -n "$agent" ]]; do
     [[ -z "$agent" || "$agent" == \#* ]] && continue
     printf '%s\n' "$agent"
   done < "$AGENTS_MANIFEST"
@@ -102,9 +102,10 @@ resolve_agent() {
   local manifest_agent
   AGENT_HARNESS=""
   AGENT_FILE=""
+  AGENT_INSTRUCTIONS_FILE=""
   AGENT_SKILLS=""
 
-  while IFS=$'\t' read -r manifest_agent AGENT_HARNESS AGENT_FILE AGENT_SKILLS || [[ -n "$manifest_agent" ]]; do
+  while IFS=$'\t' read -r manifest_agent AGENT_HARNESS AGENT_FILE AGENT_INSTRUCTIONS_FILE AGENT_SKILLS || [[ -n "$manifest_agent" ]]; do
     [[ -z "$manifest_agent" || "$manifest_agent" == \#* ]] && continue
     if [[ "$manifest_agent" == "$requested_agent" ]]; then
       return 0
@@ -113,6 +114,7 @@ resolve_agent() {
 
   AGENT_HARNESS=""
   AGENT_FILE=""
+  AGENT_INSTRUCTIONS_FILE=""
   AGENT_SKILLS=""
   return 1
 }
@@ -176,8 +178,9 @@ install_local_agents() {
   shift
   local selected=("$@")
   local available_agents=()
-  local agent source_agent target_agent target_agent_name skill source_skill target_skill
-  local install_agent marker_dir
+  local agent source_agent source_instructions target_agent target_agent_name target_instructions
+  local skill source_skill target_skill
+  local install_agent install_instructions marker_dir
   local required_skills=()
   local skills_to_install=()
 
@@ -206,9 +209,15 @@ install_local_agents() {
       echo "Local agent file not found for $agent: $AGENT_FILE" >&2
       return 1
     fi
+    source_instructions="$ROOT_DIR/$AGENT_INSTRUCTIONS_FILE"
+    if [[ ! -f "$source_instructions" ]]; then
+      echo "Canonical agent instructions not found for $agent: $AGENT_INSTRUCTIONS_FILE" >&2
+      return 1
+    fi
 
     target_agent_name="${AGENT_FILE##*/}"
     target_agent="$project_dir/.github/agents/$target_agent_name"
+    target_instructions="$project_dir/$AGENT_INSTRUCTIONS_FILE"
     install_agent=false
     if [[ -e "$target_agent" ]]; then
       if ! cmp -s "$source_agent" "$target_agent"; then
@@ -217,6 +226,16 @@ install_local_agents() {
       fi
     else
       install_agent=true
+    fi
+
+    install_instructions=false
+    if [[ -e "$target_instructions" ]]; then
+      if ! cmp -s "$source_instructions" "$target_instructions"; then
+        echo "Agent instructions conflict: $target_instructions already exists and differs from the workshop version." >&2
+        return 1
+      fi
+    else
+      install_instructions=true
     fi
 
     required_skills=()
@@ -242,13 +261,22 @@ install_local_agents() {
     done
 
     marker_dir="$project_dir/.ai-workshop/installed-agents"
+    if [[ "$install_agent" == true || "$install_instructions" == true ]]; then
+      mkdir -p "$project_dir/.github/agents" "${target_instructions%/*}" "$marker_dir"
+    fi
     if [[ "$install_agent" == true ]]; then
-      mkdir -p "$project_dir/.github/agents" "$marker_dir"
       cp "$source_agent" "$target_agent"
       : > "$marker_dir/$agent.agent"
       printf 'Installed local agent: %s -> %s\n' "$agent" "$target_agent"
     else
       printf 'Local agent already matches workshop version: %s\n' "$target_agent"
+    fi
+    if [[ "$install_instructions" == true ]]; then
+      cp "$source_instructions" "$target_instructions"
+      : > "$marker_dir/$agent.instructions"
+      printf 'Installed canonical agent instructions: %s -> %s\n' "$agent" "$target_instructions"
+    else
+      printf 'Canonical agent instructions already match workshop version: %s\n' "$target_instructions"
     fi
 
     for skill in "${required_skills[@]}"; do
