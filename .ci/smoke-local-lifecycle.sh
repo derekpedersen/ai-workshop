@@ -33,7 +33,7 @@ write_report() {
   if [[ "$failures" -eq 0 ]]; then
     cat >"$junit_file" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="local-lifecycle-smoke" tests="43" failures="0">
+<testsuite name="local-lifecycle-smoke" tests="48" failures="0">
   <testcase classname="ci.smoke" name="specific skill lifecycle"/>
   <testcase classname="ci.smoke" name="all skills lifecycle"/>
   <testcase classname="ci.smoke" name="specific agent lifecycle"/>
@@ -77,6 +77,11 @@ write_report() {
   <testcase classname="ci.smoke" name="selected agent defaults packages"/>
   <testcase classname="ci.smoke" name="selected packages default agents"/>
   <testcase classname="ci.smoke" name="empty and multiple selections"/>
+  <testcase classname="ci.smoke" name="claude generated format"/>
+  <testcase classname="ci.smoke" name="claude and copilot isolation"/>
+  <testcase classname="ci.smoke" name="claude shared helper retention"/>
+  <testcase classname="ci.smoke" name="claude conflict safety"/>
+  <testcase classname="ci.smoke" name="claude modified agent preservation"/>
 </testsuite>
 EOF
   else
@@ -89,7 +94,7 @@ EOF
     done
     cat >"$junit_file" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="local-lifecycle-smoke" tests="43" failures="${failures}">
+<testsuite name="local-lifecycle-smoke" tests="48" failures="${failures}">
 ${failure_xml}</testsuite>
 EOF
   fi
@@ -102,17 +107,20 @@ export AI_WORKSHOP_TARGET_DIR="$tmp_root/workshop-target"
 mkdir -p "$AI_WORKSHOP_TARGET_DIR"
 
 generator_project="$tmp_root/generator-project"
-mkdir -p "$generator_project/.github"
+mkdir -p "$generator_project/.github" "$generator_project/.claude"
 cp -R agents skills "$generator_project/"
 cp -R .github/agents "$generator_project/.github/"
+cp -R .claude/agents "$generator_project/.claude/"
 if python3 "$generator_project/agents/manifest.py" generate --check >/dev/null &&
    printf '\nGeneration test guidance\n' >> "$generator_project/skills/testing/README.md" &&
    ! python3 "$generator_project/agents/manifest.py" generate --check >/dev/null 2>&1 &&
    rm "$generator_project/.github/agents/developer.agent.md" &&
+  rm "$generator_project/.claude/agents/developer.md" &&
    python3 "$generator_project/agents/manifest.py" generate >/dev/null &&
    python3 "$generator_project/agents/manifest.py" validate >/dev/null &&
    grep -q 'Generation test guidance' "$generator_project/.github/agents/test-validator.agent.md" &&
-   [[ -f "$generator_project/.github/agents/developer.agent.md" ]]; then
+  grep -q 'Generation test guidance' "$generator_project/.claude/agents/test-validator.md" &&
+  [[ -f "$generator_project/.github/agents/developer.agent.md" && -f "$generator_project/.claude/agents/developer.md" ]]; then
   pass "Agent generation detects source drift and recreates missing artifacts"
 else
   fail "Agent generation or drift detection failed"
@@ -139,6 +147,7 @@ if ! python3 "$generator_project/agents/manifest.py" generate --check >/dev/null
    python3 "$generator_project/agents/manifest.py" generate >/dev/null &&
    python3 "$generator_project/agents/manifest.py" validate >/dev/null &&
    grep -q 'Use this role for discovery tests.' "$generator_project/.github/agents/sample-role.agent.md" &&
+  grep -q 'Use this role for discovery tests.' "$generator_project/.claude/agents/sample-role.md" &&
    "$generator_project/install.sh" --agent sample-role --project-dir "$discovered_project" >/dev/null &&
    "$generator_project/list.sh" --source agents --project-dir "$discovered_project" | grep -qx 'sample-role' &&
    "$generator_project/uninstall.sh" --source local --agent sample-role --project-dir "$discovered_project" >/dev/null &&
@@ -152,7 +161,7 @@ role_artifacts_complete=true
 for role_readme in agents/*/README.md; do
   role_dir="${role_readme%/README.md}"
   role_id="${role_dir##*/}"
-  if [[ ! -f ".github/agents/$role_id.agent.md" ]]; then
+  if [[ ! -f ".github/agents/$role_id.agent.md" || ! -f ".claude/agents/$role_id.md" ]]; then
     role_artifacts_complete=false
   fi
 done
@@ -673,11 +682,12 @@ else
 fi
 
 delegation_root="$tmp_root/delegation-workshop"
-mkdir -p "$delegation_root/.github"
+mkdir -p "$delegation_root/.github" "$delegation_root/.claude"
 cp "$ROOT_DIR/install.sh" "$delegation_root/"
 cp -R "$ROOT_DIR/skills" "$delegation_root/"
 cp -R "$ROOT_DIR/agents" "$delegation_root/"
 cp -R "$ROOT_DIR/.github/agents" "$delegation_root/.github/"
+cp -R "$ROOT_DIR/.claude/agents" "$delegation_root/.claude/"
 printf '#!/usr/bin/env bash\nnpx fake-docker\n' > "$delegation_root/skills/docker/install.sh"
 : > "$COMBINED_NPX_LOG"
 if "$delegation_root/install.sh" --skills docker --wrapper copilot --project-dir "$combined_project" >/dev/null &&
@@ -687,6 +697,65 @@ else
   fail "Combined install did not delegate Docker to its package installer"
 fi
 unset COMBINED_NPX_LOG
+
+if grep -Fxq 'name: "johnny-5-alive"' .claude/agents/johnny-5-alive.md &&
+   grep -Fq '"Read", "Grep", "Glob", "Edit", "Write", "Bash", "Agent"' .claude/agents/johnny-5-alive.md &&
+   grep -Fq 'Invoke required Claude agents by their IDs: test-validator, reviewer, solutions-architect.' .claude/agents/johnny-5-alive.md &&
+   grep -Fq 'return questions and approval requests to the parent agent' .claude/agents/johnny-5-alive.md &&
+   grep -Fq '# Code Review' .claude/agents/reviewer.md; then
+  pass "Claude artifacts contain native metadata and shared guidance"
+else
+  fail "Claude agent generation or guidance failed"
+fi
+
+claude_project="$tmp_root/claude-project"
+mkdir -p "$claude_project"
+if ./install.sh --agent reviewer --project-dir "$claude_project" >/dev/null &&
+   ./install.sh --agent reviewer --skills docker --wrapper claude --project-dir "$claude_project" >/dev/null &&
+   ./list.sh --source agents --wrapper claude --project-dir "$claude_project" | grep -qx reviewer &&
+   ./uninstall.sh --source local --agent reviewer --wrapper claude --project-dir "$claude_project" >/dev/null &&
+   [[ -f "$claude_project/.github/agents/reviewer.agent.md" && ! -e "$claude_project/.claude/agents/reviewer.md" ]] &&
+   ./uninstall.sh --source local --agent reviewer --project-dir "$claude_project" >/dev/null &&
+   [[ ! -e "$claude_project/.github/agents/reviewer.agent.md" ]]; then
+  pass "Claude and Copilot ownership and removal are independent"
+else
+  fail "Claude and Copilot lifecycle isolation failed"
+fi
+
+claude_shared_project="$tmp_root/claude-shared-project"
+mkdir -p "$claude_shared_project"
+if ./install.sh --agent johnny-5-alive --skills docker --wrapper claude --project-dir "$claude_shared_project" >/dev/null &&
+   ./install.sh --agent developer --skills docker --wrapper claude --project-dir "$claude_shared_project" >/dev/null &&
+   ./uninstall.sh --source local --agent johnny-5-alive --wrapper claude --project-dir "$claude_shared_project" >/dev/null &&
+   [[ ! -e "$claude_shared_project/.claude/agents/johnny-5-alive.md" && -f "$claude_shared_project/.claude/agents/reviewer.md" && -f "$claude_shared_project/.claude/agents/solutions-architect.md" ]] &&
+   ./uninstall.sh --source local --agent developer --wrapper claude --project-dir "$claude_shared_project" >/dev/null &&
+   [[ ! -e "$claude_shared_project/.claude/agents/reviewer.md" && ! -e "$claude_shared_project/.claude/agents/solutions-architect.md" ]]; then
+  pass "Claude shared helpers remain until their last owner is removed"
+else
+  fail "Claude shared helper retention failed"
+fi
+
+claude_conflict_project="$tmp_root/claude-conflict-project"
+mkdir -p "$claude_conflict_project/.claude/agents"
+printf 'user agent\n' > "$claude_conflict_project/.claude/agents/reviewer.md"
+if ! ./install.sh --agent johnny-5-alive --skills docker --wrapper claude --project-dir "$claude_conflict_project" >/dev/null 2>&1 &&
+   grep -Fxq 'user agent' "$claude_conflict_project/.claude/agents/reviewer.md" &&
+   [[ ! -e "$claude_conflict_project/.claude/agents/johnny-5-alive.md" ]]; then
+  pass "Claude agent conflict preflight preserves user files"
+else
+  fail "Claude agent conflict preflight failed"
+fi
+
+claude_modified_project="$tmp_root/claude-modified-project"
+mkdir -p "$claude_modified_project"
+if ./install.sh --agent reviewer --skills docker --wrapper claude --project-dir "$claude_modified_project" >/dev/null &&
+   printf '\nuser change\n' >> "$claude_modified_project/.claude/agents/reviewer.md" &&
+   ./uninstall.sh --source local --agent reviewer --wrapper claude --project-dir "$claude_modified_project" >/dev/null 2>&1 &&
+   grep -Fxq 'user change' "$claude_modified_project/.claude/agents/reviewer.md"; then
+  pass "Claude uninstall preserves modified agent files"
+else
+  fail "Claude uninstall did not preserve a modified agent"
+fi
 
 interactive_all_project="$tmp_root/interactive-all-project"
 mkdir -p "$interactive_all_project"

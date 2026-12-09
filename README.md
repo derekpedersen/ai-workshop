@@ -105,11 +105,21 @@ Run the workshop's `install.sh` without arguments for interactive choices, or us
 /path/to/ai-workshop/install.sh --package golang --wrapper copilot --skill golang-testing
 /path/to/ai-workshop/install.sh --wrapper copilot
 /path/to/ai-workshop/install.sh --agent johnny-5-alive --skills docker golang ub-mode --wrapper copilot
+/path/to/ai-workshop/install.sh --agent johnny-5-alive --skills golang ub-mode --wrapper claude
 ```
 
 Agent installs target the current project and include required agents and local guidance. External references are opt-in and target the current project through `npx skills add`; select `--wrapper copilot`, `claude`, `codex`, or `cursor` to target that assistant. With `--wrapper none` (the default), `--all` targets all assistants. Use `--project-dir /path/to/project` to select another existing project for agents or external references.
 
-The combined install requires `--wrapper` (including `none` for all assistants). Omitted or empty agent and `--skills` selections each default to all, so `--wrapper copilot` installs all workshop agents and requests every external package. Use `--agent johnny-5-alive` or `--agents reviewer developer` to select agents, and `--skills golang ub-mode` to select packages. Agents are VS Code Copilot workspace agents regardless of the wrapper; the wrapper targets the external skills. Placeholder packages such as Docker report that no upstream library is configured. Singular `--skill` retains its existing individual-skill behavior. Failed external installs return an error; earlier installations are not rolled back.
+The combined install requires `--wrapper` (including `none` for all assistants). Omitted or empty agent and `--skills` selections each default to all, so `--wrapper copilot` installs all workshop agents and requests every external package. Use `--agent johnny-5-alive` or `--agents reviewer developer` to select agents, and `--skills golang ub-mode` to select packages. `--wrapper claude` installs Claude Code agents under `.claude/agents/`; other wrappers retain the existing Copilot agent target. Placeholder packages such as Docker report that no upstream library is configured. Singular `--skill` retains its existing individual-skill behavior. Failed external installs return an error; earlier installations are not rolled back.
+
+Inspect or remove Claude agents independently of Copilot agents:
+
+```bash
+./list.sh --source agents --wrapper claude --project-dir /path/to/project
+./uninstall.sh --source local --agent johnny-5-alive --wrapper claude --project-dir /path/to/project
+```
+
+Claude Code agents can be started as the main session with `claude --agent johnny-5-alive`. When invoked as a subagent, questions and approval requests must be relayed through the parent conversation. Agent instructions guide behavior but are not a technical sandbox.
 
 Standalone local workshop skills are copied to `~/.ai-workshop/skills` (or `$AI_WORKSHOP_TARGET_DIR/skills`), not installed as Copilot-discoverable `SKILL.md` skills. The local `--wrapper` option is only a compatibility hint and does not change this destination. Python, Docker, and Vue references are placeholders; Go and ub-mode install verified upstream skills. Reference installs require Node.js and network access. Run `./install.sh --help` for all options.
 
@@ -225,7 +235,7 @@ The [Product Manager](.github/agents/product-manager.agent.md) also consults Sol
 
 The installer also includes Solutions Architect, Test Validator, and Code Reviewer. Review and validation reports are linked in the final response.
 
-The generator discovers roles in `agents/<id>/README.md` and creates their checked-in `.github/agents/` artifacts. Add an entry to [`agents/manifest.json`](agents/manifest.json) when a role needs explicit metadata, tool restrictions, skill guidance, or helper dependencies; otherwise its name and description are derived from its directory and README, and VS Code supplies default tools. Run `python3 agents/manifest.py generate` after changing sources, or `python3 agents/manifest.py generate --check` to detect stale artifacts. Install, list, uninstall, and CI use the discovered roles and manifest; CI also checks generated content and dependency cycles.
+The generator discovers roles in `agents/<id>/README.md` and creates checked-in Copilot artifacts in `.github/agents/` and Claude artifacts in `.claude/agents/`. Add an entry to [`agents/manifest.json`](agents/manifest.json) when a role needs explicit metadata, tool restrictions, skill guidance, or helper dependencies; otherwise its name and description are derived from its directory and README, and each assistant supplies default tools. Run `python3 agents/manifest.py generate` after changing sources, or `python3 agents/manifest.py generate --check` to detect stale artifacts. Use `--wrapper copilot` or `--wrapper claude` with `generate` to target one format. Install, list, uninstall, and CI use the discovered roles and manifest; CI also checks generated content and dependency cycles.
 
 ## Skill Packages
 

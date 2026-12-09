@@ -27,7 +27,8 @@ Options:
   --package <name>
       External reference package to remove: golang, python, docker, vue.
   --wrapper <name>
-      Wrapper target context: none, copilot, claude, codex, cursor.
+      Wrapper target context: none, copilot, claude, codex, cursor. Use claude
+      to remove Claude agents; other wrappers select Copilot agents.
   --skill <name>
       One skill to remove. Repeat to remove multiple skills.
   --agent <name>
@@ -106,6 +107,9 @@ list_managed_agents() {
   local marker_dir="$project_dir/.ai-workshop/installed-agents"
   local marker_path marker_name agent_name
   local managed_agents=()
+  if [[ "$wrapper" == "claude" ]]; then
+    marker_dir="$marker_dir/claude"
+  fi
   if [[ -d "$marker_dir" ]]; then
     while IFS= read -r marker_path; do
       marker_name="${marker_path##*/}"
@@ -244,6 +248,12 @@ remove_agent_components() {
   local required_skills=()
   local legacy_marker_supported=false
 
+  if [[ "$wrapper" == "claude" ]]; then
+    marker_dir="$marker_dir/claude"
+    agent_marker="$marker_dir/$agent.agent"
+    instructions_marker="$marker_dir/$agent.instructions"
+    legacy_skill_marker="$marker_dir/$agent.skill"
+  fi
   if agent_has_references "$marker_dir" "$agent"; then
     printf 'Preserving required agent package: %s\n' "$agent"
     return 0
@@ -255,6 +265,10 @@ remove_agent_components() {
   source_agent="$ROOT_DIR/$AGENT_FILE"
   source_instructions="$ROOT_DIR/$AGENT_INSTRUCTIONS_FILE"
   target_agent="$project_dir/.github/agents/${AGENT_FILE##*/}"
+  if [[ "$wrapper" == "claude" ]]; then
+    source_agent="$ROOT_DIR/.claude/agents/$agent.md"
+    target_agent="$project_dir/.claude/agents/$agent.md"
+  fi
   target_instructions="$project_dir/$AGENT_INSTRUCTIONS_FILE"
   if [[ "$AGENT_SKILLS" != "-" ]]; then
     IFS=',' read -r -a required_skills <<< "$AGENT_SKILLS"
@@ -268,7 +282,7 @@ remove_agent_components() {
       rm -f "$agent_marker"
     elif [[ -f "$source_agent" ]] && cmp -s "$source_agent" "$target_agent"; then
       rm -f "$target_agent" "$agent_marker"
-      rmdir "$project_dir/.github/agents" "$project_dir/.github" 2>/dev/null || true
+      rmdir "${target_agent%/*}" "${target_agent%/*/*}" 2>/dev/null || true
       printf 'Removed local agent: %s\n' "$target_agent"
     else
       echo "Preserving changed agent file: $target_agent" >&2
@@ -326,6 +340,9 @@ remove_local_agents() {
   local has_current_markers legacy_present legacy_path
   local legacy_paths=()
 
+  if [[ "$wrapper" == "claude" ]]; then
+    marker_dir="$marker_dir/claude"
+  fi
   if [[ ${#selected_roots[@]} -eq 0 ]]; then
     echo "No local agents selected for removal." >&2
     return 1
@@ -360,7 +377,7 @@ remove_local_agents() {
     fi
     legacy_present=false
     legacy_paths=()
-    if [[ "$AGENT_LEGACY_PATHS" != "-" ]]; then
+    if [[ "$wrapper" != "claude" && "$AGENT_LEGACY_PATHS" != "-" ]]; then
       IFS=',' read -r -a legacy_paths <<< "$AGENT_LEGACY_PATHS"
     fi
     for legacy_path in "${legacy_paths[@]}"; do
@@ -403,7 +420,7 @@ remove_local_agents() {
   done
 
   if [[ -d "$marker_dir" ]] && [[ -z "$(find "$marker_dir" -mindepth 1 -maxdepth 1 -type f -print -quit)" ]]; then
-    rmdir "$marker_dir" "$project_dir/.ai-workshop" 2>/dev/null || true
+    rmdir "$marker_dir" "$project_dir/.ai-workshop/installed-agents" "$project_dir/.ai-workshop" 2>/dev/null || true
   fi
 }
 

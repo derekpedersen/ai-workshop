@@ -29,7 +29,7 @@ Options:
   --package <name>
       External reference package: golang, ub-mode; python, docker, vue are placeholders.
   --wrapper <name>
-      External assistant target: none, copilot, claude, codex, cursor. With none,
+      Assistant target: none, copilot, claude, codex, cursor. With none,
       --all installs to all assistants; a specific skill uses upstream auto-detection.
       For local skills this is only a compatibility hint; it does not change the target.
   --skill <name>
@@ -39,11 +39,11 @@ Options:
       Repeatable; combined installs require --wrapper. Placeholders report their status.
       Cannot be combined with --package, --skill, --all, or --source external.
     --agent [name]
-      Select a Copilot workspace agent and its required helpers. Empty selects all.
+        Select a workspace agent and its required helpers. Empty selects all.
     --agents [name ...]
-      Select multiple Copilot workspace agents. Omitted or empty selects all.
+        Select multiple workspace agents. Omitted or empty selects all.
   --all-agents
-      Install all local Copilot workspace agents.
+        Install all local workspace agents.
   --project-dir <path>
       Existing project for agents or external references (default: current directory).
   Agent management requires Python 3 for reading agents/manifest.json.
@@ -57,7 +57,7 @@ Interactive mode:
   type, then asks for a package, skill, or agent as needed.
   Local workshop skills go to $AI_WORKSHOP_TARGET_DIR/skills (default: ~/.ai-workshop/skills).
   In combined installs, --wrapper is required and omitted selections default to all.
-  Agents always target VS Code Copilot; the wrapper selects the external skill target.
+  Claude selects Claude Code agents; other wrappers select Copilot agents.
 EOF
 }
 
@@ -248,7 +248,10 @@ preflight_local_agent() {
   resolve_agent "$agent" || return 1
   source_agent="$ROOT_DIR/$AGENT_FILE"
   target_agent="$project_dir/.github/agents/${AGENT_FILE##*/}"
-  if [[ "$AGENT_LEGACY_PATHS" != "-" ]]; then
+  if [[ "$wrapper" == "claude" ]]; then
+    source_agent="$ROOT_DIR/.claude/agents/$agent.md"
+    target_agent="$project_dir/.claude/agents/$agent.md"
+  elif [[ "$AGENT_LEGACY_PATHS" != "-" ]]; then
     IFS=',' read -r -a legacy_paths <<< "$AGENT_LEGACY_PATHS"
   fi
   for legacy_path in "${legacy_paths[@]}"; do
@@ -276,8 +279,13 @@ install_local_agent_files() {
   resolve_agent "$agent" || return 1
   source_agent="$ROOT_DIR/$AGENT_FILE"
   target_agent="$project_dir/.github/agents/${AGENT_FILE##*/}"
+  if [[ "$wrapper" == "claude" ]]; then
+    source_agent="$ROOT_DIR/.claude/agents/$agent.md"
+    target_agent="$project_dir/.claude/agents/$agent.md"
+    marker_dir="$marker_dir/claude"
+  fi
 
-  mkdir -p "$project_dir/.github/agents" "$marker_dir"
+  mkdir -p "${target_agent%/*}" "$marker_dir"
   if [[ ! -e "$target_agent" ]]; then
     cp "$source_agent" "$target_agent"
     : > "$marker_dir/$agent.agent"
@@ -294,6 +302,9 @@ install_local_agents() {
   local closure=()
   local normalized_roots=()
 
+  if [[ "$wrapper" == "claude" ]]; then
+    marker_dir="$marker_dir/claude"
+  fi
   manifest_cli validate >/dev/null || return 1
 
   if [[ ${#roots[@]} -eq 0 ]]; then

@@ -21,6 +21,7 @@ Usage:
   ./list.sh --source external
   ./list.sh --source external --package golang
   ./list.sh --source agents --project-dir /path/to/project
+  ./list.sh --source agents --wrapper claude --project-dir /path/to/project
 
 Options:
   --source <all|local|external|agents>
@@ -30,6 +31,8 @@ Options:
   --project-dir <path>
       Existing project to inspect for installed workspace agents.
       Agent listing requires Python 3 to parse agents/manifest.json.
+    --wrapper <copilot|claude>
+      Agent target to inspect (default: copilot).
   --help
       Show this help text.
 
@@ -81,10 +84,15 @@ list_local_skills() {
 
 list_project_agents() {
   local agent_dir="$project_dir/.github/agents"
+  local agent_suffix=".agent.md"
   local agent_id target_file target_instructions legacy_path dependency
   local package_present package_complete legacy_present count=0
   local dependencies=() legacy_paths=()
 
+  if [[ "$wrapper" == "claude" ]]; then
+    agent_dir="$project_dir/.claude/agents"
+    agent_suffix=".md"
+  fi
   while IFS= read -r agent_id; do
     [[ -n "$agent_id" ]] || continue
     if ! resolve_agent "$agent_id"; then
@@ -92,6 +100,10 @@ list_project_agents() {
     fi
     target_file="$project_dir/$AGENT_FILE"
     target_instructions="$project_dir/$AGENT_INSTRUCTIONS_FILE"
+    if [[ "$wrapper" == "claude" ]]; then
+      target_file="$agent_dir/$agent_id.md"
+      target_instructions=""
+    fi
     package_present=false
     package_complete=true
     legacy_present=false
@@ -99,7 +111,7 @@ list_project_agents() {
     if [[ -f "$target_file" || -f "$target_instructions" ]]; then
       package_present=true
     fi
-    if [[ -f "$target_file" ]] && grep -Fq "$AGENT_INSTRUCTIONS_FILE" "$target_file"; then
+    if [[ "$wrapper" != "claude" && -f "$target_file" ]] && grep -Fq "$AGENT_INSTRUCTIONS_FILE" "$target_file"; then
       legacy_present=true
     fi
     if [[ ! -f "$target_file" ]]; then
@@ -111,13 +123,13 @@ list_project_agents() {
       IFS=',' read -r -a dependencies <<< "$AGENT_REQUIRED_AGENTS"
     fi
     for dependency in "${dependencies[@]}"; do
-      if [[ ! -f "$agent_dir/$dependency.agent.md" ]]; then
+      if [[ ! -f "$agent_dir/$dependency$agent_suffix" ]]; then
         package_complete=false
       fi
     done
 
     legacy_paths=()
-    if [[ "$AGENT_LEGACY_PATHS" != "-" ]]; then
+    if [[ "$wrapper" != "claude" && "$AGENT_LEGACY_PATHS" != "-" ]]; then
       IFS=',' read -r -a legacy_paths <<< "$AGENT_LEGACY_PATHS"
     fi
     for legacy_path in "${legacy_paths[@]}"; do
@@ -221,6 +233,7 @@ list_external_skills() {
   npx skills list
 }
 
+wrapper="copilot"
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --source)
@@ -235,6 +248,14 @@ while [[ $# -gt 0 ]]; do
       project_dir="$2"
       shift 2
       ;;
+    --wrapper)
+      if [[ $# -lt 2 || -z "$2" || "$2" == --* ]]; then
+        echo "Option --wrapper requires a value." >&2
+        exit 1
+      fi
+      wrapper="$2"
+      shift 2
+      ;;
     -h|--help)
       show_help
       exit 0
@@ -246,6 +267,11 @@ while [[ $# -gt 0 ]]; do
       ;;
   esac
 done
+
+if [[ "$wrapper" != "copilot" && "$wrapper" != "claude" ]]; then
+  echo "Unsupported agent wrapper: $wrapper" >&2
+  exit 1
+fi
 
 if [[ ${#initial_args[@]} -eq 0 ]]; then
   target_source="$(prompt_choice "Choose a list source" "all" "local" "external" "agents")"

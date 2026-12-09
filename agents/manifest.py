@@ -208,11 +208,57 @@ def render_agent(agent, agents):
     return "\n\n".join(sections) + "\n"
 
 
-def check_agents(agents):
+def render_claude_agent(agent, agents):
+    tool_mapping = {
+        "read": ("Read",),
+        "search": ("Grep", "Glob"),
+        "edit": ("Edit", "Write"),
+        "execute": ("Bash",),
+        "agent": ("Agent",),
+    }
+    header = [
+        "---",
+        f"name: {json.dumps(agent['id'])}",
+        f"description: {json.dumps(agent['description'])}",
+    ]
+    if agent["tools"] is not None:
+        tools = []
+        for tool in agent["tools"]:
+            if tool not in tool_mapping:
+                raise ValueError(f"unsupported Claude tool for {agent['id']}: {tool}")
+            for mapped_tool in tool_mapping[tool]:
+                if mapped_tool not in tools:
+                    tools.append(mapped_tool)
+        header.append(f"tools: {json.dumps(tools)}")
+    header.append("---")
+    guidance = render_agent(agent, agents).split("\n---\n", 1)[1].strip()
+    handoff = (
+        "When running as a subagent, return questions and approval requests to the "
+        "parent agent for the user; do not assume approval. Continue only when "
+        "the parent supplies the user's answers or approval."
+    )
+    if agent["requiredAgents"]:
+        handoff += " Invoke required Claude agents by their IDs: " + ", ".join(agent["requiredAgents"]) + "."
+    return "\n\n".join(("\n".join(header), handoff, guidance)) + "\n"
+
+
+def adapter_path(agent, wrapper):
+    if wrapper == "claude":
+        return ROOT_DIR / ".claude" / "agents" / f"{agent['id']}.md"
+    return ROOT_DIR / agent["adapterFile"]
+
+
+def render_for_wrapper(agent, agents, wrapper):
+    return render_claude_agent(agent, agents) if wrapper == "claude" else render_agent(agent, agents)
+
+
+def check_agents(agents, wrappers=("copilot", "claude")):
     for agent in agents:
-        adapter = ROOT_DIR / agent["adapterFile"]
-        if not adapter.is_file() or adapter.read_text(encoding="utf-8") != render_agent(agent, agents):
-            raise ValueError(f"generated agent is missing or stale: {agent['adapterFile']}; run python3 agents/manifest.py generate")
+        for wrapper in wrappers:
+            adapter = adapter_path(agent, wrapper)
+            if not adapter.is_file() or adapter.read_text(encoding="utf-8") != render_for_wrapper(agent, agents, wrapper):
+                path = adapter.relative_to(ROOT_DIR).as_posix()
+                raise ValueError(f"generated agent is missing or stale: {path}; run python3 agents/manifest.py generate")
 
 
 def record_fields(agent):
@@ -244,8 +290,10 @@ def main():
     get_parser.add_argument("identifier")
     render_parser = subparsers.add_parser("render", help="render a standalone agent")
     render_parser.add_argument("identifier")
+    render_parser.add_argument("--wrapper", choices=("copilot", "claude"), default="copilot")
     generate_parser = subparsers.add_parser("generate", help="generate or check standalone agents")
     generate_parser.add_argument("--check", action="store_true", help="check generated agents without writing")
+    generate_parser.add_argument("--wrapper", choices=("all", "copilot", "claude"), default="all")
     args = parser.parse_args()
 
     try:
@@ -258,17 +306,21 @@ def main():
             for agent in agents:
                 print(agent["id"])
         elif args.command == "render":
-            print(render_agent(resolve_agent(agents, args.identifier), agents), end="")
+            agent = resolve_agent(agents, args.identifier)
+            rendered = render_claude_agent(agent, agents) if args.wrapper == "claude" else render_agent(agent, agents)
+            print(rendered, end="")
         elif args.command == "generate":
+            wrappers = ("copilot", "claude") if args.wrapper == "all" else (args.wrapper,)
             if args.check:
-                check_agents(agents)
+                check_agents(agents, wrappers)
                 print(f"Generated agents are current ({len(agents)} agents).")
             else:
                 for agent in agents:
-                    adapter = ROOT_DIR / agent["adapterFile"]
-                    adapter.parent.mkdir(parents=True, exist_ok=True)
-                    adapter.write_text(render_agent(agent, agents), encoding="utf-8")
-                    print(f"Generated {agent['adapterFile']}")
+                    for wrapper in wrappers:
+                        adapter = adapter_path(agent, wrapper)
+                        adapter.parent.mkdir(parents=True, exist_ok=True)
+                        adapter.write_text(render_for_wrapper(agent, agents, wrapper), encoding="utf-8")
+                        print(f"Generated {adapter.relative_to(ROOT_DIR).as_posix()}")
         else:
             print(record_fields(resolve_agent(agents, args.identifier)))
     except (OSError, json.JSONDecodeError, ValueError) as error:
