@@ -33,7 +33,7 @@ write_report() {
   if [[ "$failures" -eq 0 ]]; then
     cat >"$junit_file" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="local-lifecycle-smoke" tests="39" failures="0">
+<testsuite name="local-lifecycle-smoke" tests="43" failures="0">
   <testcase classname="ci.smoke" name="specific skill lifecycle"/>
   <testcase classname="ci.smoke" name="all skills lifecycle"/>
   <testcase classname="ci.smoke" name="specific agent lifecycle"/>
@@ -73,6 +73,10 @@ write_report() {
   <testcase classname="ci.smoke" name="combined install failure reporting"/>
   <testcase classname="ci.smoke" name="combined agent conflict preflight"/>
   <testcase classname="ci.smoke" name="reference package delegation"/>
+  <testcase classname="ci.smoke" name="wrapper only defaults"/>
+  <testcase classname="ci.smoke" name="selected agent defaults packages"/>
+  <testcase classname="ci.smoke" name="selected packages default agents"/>
+  <testcase classname="ci.smoke" name="empty and multiple selections"/>
 </testsuite>
 EOF
   else
@@ -85,7 +89,7 @@ EOF
     done
     cat >"$junit_file" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="local-lifecycle-smoke" tests="39" failures="${failures}">
+<testsuite name="local-lifecycle-smoke" tests="43" failures="${failures}">
 ${failure_xml}</testsuite>
 EOF
   fi
@@ -576,8 +580,11 @@ fi
 invalid_project="$tmp_root/combined-invalid-project"
 mkdir -p "$invalid_project"
 : > "$COMBINED_NPX_LOG"
-if ! ./install.sh --skills --wrapper copilot >/dev/null 2>&1 &&
+if ! ./install.sh --skills >/dev/null 2>&1 &&
    ! ./install.sh --skills golang >/dev/null 2>&1 &&
+  ! ./install.sh --agents reviewer >/dev/null 2>&1 &&
+  ! ./install.sh --agents reviewer --agents --skills golang --wrapper copilot >/dev/null 2>&1 &&
+  ! ./install.sh --skills golang --skills --wrapper copilot >/dev/null 2>&1 &&
    ! ./install.sh --agent johnny-5-alive --skills golang unknown --wrapper copilot --project-dir "$invalid_project" >/dev/null 2>&1 &&
    ! ./install.sh --skills golang --wrapper invalid >/dev/null 2>&1 &&
    ! ./install.sh --skills golang --wrapper copilot --project-dir "$tmp_root/missing" >/dev/null 2>&1 &&
@@ -590,6 +597,56 @@ if ! ./install.sh --skills --wrapper copilot >/dev/null 2>&1 &&
   pass "Combined install rejects invalid options before making changes"
 else
   fail "Combined install option validation failed"
+fi
+
+defaults_project="$tmp_root/defaults-project"
+mkdir -p "$defaults_project"
+: > "$COMBINED_NPX_LOG"
+if ./install.sh --wrapper copilot --project-dir "$defaults_project" >"$combined_output" 2>&1 &&
+   [[ -f "$defaults_project/.github/agents/johnny-5-alive.agent.md" && -f "$defaults_project/.github/agents/product-manager.agent.md" ]] &&
+   [[ "$(wc -l < "$COMBINED_NPX_LOG" | tr -d ' ')" == 2 ]] &&
+   grep -Fq 'Processed reference packages: golang ub-mode python docker vue' "$combined_output"; then
+  pass "Wrapper alone selects all agents and external packages"
+else
+  fail "Wrapper-only defaults failed"
+fi
+
+selected_agent_project="$tmp_root/selected-agent-project"
+mkdir -p "$selected_agent_project"
+: > "$COMBINED_NPX_LOG"
+if ./install.sh --agent johnny-5-alive --wrapper copilot --project-dir "$selected_agent_project" >"$combined_output" 2>&1 &&
+   [[ -f "$selected_agent_project/.github/agents/johnny-5-alive.agent.md" && ! -e "$selected_agent_project/.github/agents/product-manager.agent.md" ]] &&
+   [[ "$(wc -l < "$COMBINED_NPX_LOG" | tr -d ' ')" == 2 ]] &&
+   grep -Fq 'Processed reference packages: golang ub-mode python docker vue' "$combined_output"; then
+  pass "Selected agent defaults to all external packages"
+else
+  fail "Selected agent did not default to all external packages"
+fi
+
+selected_skills_project="$tmp_root/selected-skills-project"
+mkdir -p "$selected_skills_project"
+: > "$COMBINED_NPX_LOG"
+if ./install.sh --skills golang --wrapper copilot --project-dir "$selected_skills_project" >"$combined_output" 2>&1 &&
+   [[ -f "$selected_skills_project/.github/agents/johnny-5-alive.agent.md" && -f "$selected_skills_project/.github/agents/product-manager.agent.md" ]] &&
+   [[ "$(wc -l < "$COMBINED_NPX_LOG" | tr -d ' ')" == 1 ]] &&
+   grep -Fxq 'Processed reference packages: golang' "$combined_output"; then
+  pass "Selected packages default to all agents"
+else
+  fail "Selected packages did not default to all agents"
+fi
+
+empty_project="$tmp_root/empty-selections-project"
+multiple_project="$tmp_root/multiple-agents-project"
+mkdir -p "$empty_project" "$multiple_project"
+: > "$COMBINED_NPX_LOG"
+if ./install.sh --agent '' --skills --wrapper copilot --project-dir "$empty_project" >"$combined_output" 2>&1 &&
+   [[ -f "$empty_project/.github/agents/product-manager.agent.md" ]] &&
+   grep -Fq 'Processed reference packages: golang ub-mode python docker vue' "$combined_output" &&
+   ./install.sh --agents reviewer product-manager --skills golang --wrapper copilot --project-dir "$multiple_project" >/dev/null &&
+   [[ -f "$multiple_project/.github/agents/reviewer.agent.md" && -f "$multiple_project/.github/agents/product-manager.agent.md" && ! -e "$multiple_project/.github/agents/johnny-5-alive.agent.md" ]]; then
+  pass "Empty selections default to all and multiple agents can be selected"
+else
+  fail "Empty or multiple selection handling failed"
 fi
 
 export FAIL_NPX_REPO='samber/cc-skills-golang'
@@ -616,9 +673,11 @@ else
 fi
 
 delegation_root="$tmp_root/delegation-workshop"
-mkdir -p "$delegation_root"
+mkdir -p "$delegation_root/.github"
 cp "$ROOT_DIR/install.sh" "$delegation_root/"
 cp -R "$ROOT_DIR/skills" "$delegation_root/"
+cp -R "$ROOT_DIR/agents" "$delegation_root/"
+cp -R "$ROOT_DIR/.github/agents" "$delegation_root/.github/"
 printf '#!/usr/bin/env bash\nnpx fake-docker\n' > "$delegation_root/skills/docker/install.sh"
 : > "$COMBINED_NPX_LOG"
 if "$delegation_root/install.sh" --skills docker --wrapper copilot --project-dir "$combined_project" >/dev/null &&

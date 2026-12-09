@@ -19,6 +19,7 @@ Usage:
   ./install.sh --skill testing
   ./install.sh --package golang --wrapper copilot --all
   ./install.sh --package golang --wrapper copilot --skill golang-testing
+  ./install.sh --wrapper copilot
   ./install.sh --agent johnny-5-alive --skills docker golang ub-mode --wrapper copilot
 
 Options:
@@ -33,12 +34,14 @@ Options:
       For local skills this is only a compatibility hint; it does not change the target.
   --skill <name>
       One skill to install. Repeat to install multiple skills.
-  --skills <package> [package ...]
-      Install all skills from external reference packages alongside optional agents.
-      Repeatable; requires an explicit --wrapper. Placeholder scripts report their status.
+    --skills [package ...]
+      Select external packages. Omitted or empty selects all packages.
+      Repeatable; combined installs require --wrapper. Placeholders report their status.
       Cannot be combined with --package, --skill, --all, or --source external.
-  --agent <name>
-      Install a generated Copilot workspace agent and its required helper agents.
+    --agent [name]
+      Select a Copilot workspace agent and its required helpers. Empty selects all.
+    --agents [name ...]
+      Select multiple Copilot workspace agents. Omitted or empty selects all.
   --all-agents
       Install all local Copilot workspace agents.
   --project-dir <path>
@@ -53,7 +56,8 @@ Interactive mode:
   If no arguments are supplied, the installer prompts for the source and local content
   type, then asks for a package, skill, or agent as needed.
   Local workshop skills go to $AI_WORKSHOP_TARGET_DIR/skills (default: ~/.ai-workshop/skills).
-  Agent dependencies are installed automatically; external references are opt-in.
+  In combined installs, --wrapper is required and omitted selections default to all.
+  Agents always target VS Code Copilot; the wrapper selects the external skill target.
 EOF
 }
 
@@ -372,6 +376,8 @@ source=""
 package=""
 wrapper="none"
 wrapper_specified=false
+combined_requested=false
+all_reference_skills=false
 install_all=false
 install_all_agents=false
 project_dir=""
@@ -382,7 +388,7 @@ initial_args=("$@")
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --source|--package|--wrapper|--skill|--agent|--project-dir)
+    --source|--package|--wrapper|--skill|--project-dir)
       if [[ $# -lt 2 || -z "$2" || "$2" == --* ]]; then
         echo "Option $1 requires a value." >&2
         exit 1
@@ -408,21 +414,45 @@ while [[ $# -gt 0 ]]; do
       shift 2
       ;;
     --skills)
+      combined_requested=true
       shift
       if [[ $# -eq 0 || -z "$1" || "$1" == --* ]]; then
-        echo "Option --skills requires at least one package." >&2
-        exit 1
+        all_reference_skills=true
+        if [[ $# -gt 0 && -z "$1" ]]; then shift; fi
+      else
+        while [[ $# -gt 0 && "$1" != --* ]]; do
+          if ! array_contains "$1" "${reference_skills[@]}"; then
+            reference_skills+=("$1")
+          fi
+          shift
+        done
       fi
-      while [[ $# -gt 0 && "$1" != --* ]]; do
-        if ! array_contains "$1" "${reference_skills[@]}"; then
-          reference_skills+=("$1")
-        fi
-        shift
-      done
       ;;
     --agent)
-      agents+=("$2")
-      shift 2
+      shift
+      if [[ $# -eq 0 || -z "$1" || "$1" == --* ]]; then
+        combined_requested=true
+        install_all_agents=true
+        if [[ $# -gt 0 && -z "$1" ]]; then shift; fi
+      else
+        agents+=("$1")
+        shift
+      fi
+      ;;
+    --agents)
+      combined_requested=true
+      shift
+      if [[ $# -eq 0 || -z "$1" || "$1" == --* ]]; then
+        install_all_agents=true
+        if [[ $# -gt 0 && -z "$1" ]]; then shift; fi
+      else
+        while [[ $# -gt 0 && "$1" != --* ]]; do
+          if ! array_contains "$1" "${agents[@]}"; then
+            agents+=("$1")
+          fi
+          shift
+        done
+      fi
       ;;
     --all-agents)
       install_all_agents=true
@@ -534,9 +564,13 @@ if ! array_contains "$wrapper" "${WRAPPERS[@]}"; then
   exit 1
 fi
 
-if [[ ${#reference_skills[@]} -gt 0 ]]; then
+if [[ "$wrapper_specified" == true && "$source" == "local" && -z "$package" && ${#skills[@]} -eq 0 && "$install_all" == false ]]; then
+  combined_requested=true
+fi
+
+if [[ "$combined_requested" == true ]]; then
   if [[ "$wrapper_specified" != true ]]; then
-    echo "--skills requires an explicit --wrapper." >&2
+    echo "Combined installs require an explicit --wrapper." >&2
     exit 1
   fi
   if [[ "$source" != "local" || -n "$package" || ${#skills[@]} -gt 0 || "$install_all" == true ]]; then
@@ -546,6 +580,16 @@ if [[ ${#reference_skills[@]} -gt 0 ]]; then
   if [[ ${#agents[@]} -gt 0 && "$install_all_agents" == true ]]; then
     echo "Use either --agent or --all-agents, not both." >&2
     exit 1
+  fi
+  if [[ "$all_reference_skills" == true && ${#reference_skills[@]} -gt 0 ]]; then
+    echo "Use either an empty --skills selection or specific packages, not both." >&2
+    exit 1
+  fi
+  if [[ ${#reference_skills[@]} -eq 0 ]]; then
+    reference_skills=("${REFERENCE_PACKAGES[@]}")
+  fi
+  if [[ ${#agents[@]} -eq 0 ]]; then
+    install_all_agents=true
   fi
   project_dir="${project_dir:-.}"
   if [[ ! -d "$project_dir" ]]; then
@@ -565,6 +609,7 @@ if [[ ${#reference_skills[@]} -gt 0 ]]; then
   done
 
   if [[ "$install_all_agents" == true ]]; then
+    manifest_cli validate >/dev/null
     while IFS= read -r agent_name; do
       [[ -n "$agent_name" ]] && agents+=("$agent_name")
     done < <(list_local_agents)

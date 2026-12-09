@@ -103,12 +103,13 @@ Run the workshop's `install.sh` without arguments for interactive choices, or us
 /path/to/ai-workshop/install.sh --skill testing
 /path/to/ai-workshop/install.sh --package golang --wrapper copilot --all
 /path/to/ai-workshop/install.sh --package golang --wrapper copilot --skill golang-testing
+/path/to/ai-workshop/install.sh --wrapper copilot
 /path/to/ai-workshop/install.sh --agent johnny-5-alive --skills docker golang ub-mode --wrapper copilot
 ```
 
 Agent installs target the current project and include required agents and local guidance. External references are opt-in and target the current project through `npx skills add`; select `--wrapper copilot`, `claude`, `codex`, or `cursor` to target that assistant. With `--wrapper none` (the default), `--all` targets all assistants. Use `--project-dir /path/to/project` to select another existing project for agents or external references.
 
-The combined `--skills` option delegates to each named external reference package and requires an explicit `--wrapper` (including `none` for all assistants). It can also be used without `--agent`. Placeholder packages such as Docker report that no upstream library is configured; available packages continue to install. This differs from singular `--skill`, which selects an individual local or upstream skill using the existing install modes. Failed external installs return an error; earlier installations are not rolled back.
+The combined install requires `--wrapper` (including `none` for all assistants). Omitted or empty agent and `--skills` selections each default to all, so `--wrapper copilot` installs all workshop agents and requests every external package. Use `--agent johnny-5-alive` or `--agents reviewer developer` to select agents, and `--skills golang ub-mode` to select packages. Agents are VS Code Copilot workspace agents regardless of the wrapper; the wrapper targets the external skills. Placeholder packages such as Docker report that no upstream library is configured. Singular `--skill` retains its existing individual-skill behavior. Failed external installs return an error; earlier installations are not rolled back.
 
 Standalone local workshop skills are copied to `~/.ai-workshop/skills` (or `$AI_WORKSHOP_TARGET_DIR/skills`), not installed as Copilot-discoverable `SKILL.md` skills. The local `--wrapper` option is only a compatibility hint and does not change this destination. Python, Docker, and Vue references are placeholders; Go and ub-mode install verified upstream skills. Reference installs require Node.js and network access. Run `./install.sh --help` for all options.
 
