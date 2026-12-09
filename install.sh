@@ -19,6 +19,7 @@ Usage:
   ./install.sh --skill testing
   ./install.sh --package golang --wrapper copilot --all
   ./install.sh --package golang --wrapper copilot --skill golang-testing
+  ./install.sh --agent johnny-5-alive --skills docker golang ub-mode --wrapper copilot
 
 Options:
   --source <external|local>
@@ -32,6 +33,10 @@ Options:
       For local skills this is only a compatibility hint; it does not change the target.
   --skill <name>
       One skill to install. Repeat to install multiple skills.
+  --skills <package> [package ...]
+      Install all skills from external reference packages alongside optional agents.
+      Repeatable; requires an explicit --wrapper. Placeholder scripts report their status.
+      Cannot be combined with --package, --skill, --all, or --source external.
   --agent <name>
       Install a generated Copilot workspace agent and its required helper agents.
   --all-agents
@@ -364,10 +369,12 @@ install_reference_package() {
 source=""
 package=""
 wrapper="none"
+wrapper_specified=false
 install_all=false
 install_all_agents=false
 project_dir=""
 skills=()
+reference_skills=()
 agents=()
 initial_args=("$@")
 
@@ -391,11 +398,25 @@ while [[ $# -gt 0 ]]; do
       ;;
     --wrapper)
       wrapper="$2"
+      wrapper_specified=true
       shift 2
       ;;
     --skill)
       skills+=("$2")
       shift 2
+      ;;
+    --skills)
+      shift
+      if [[ $# -eq 0 || -z "$1" || "$1" == --* ]]; then
+        echo "Option --skills requires at least one package." >&2
+        exit 1
+      fi
+      while [[ $# -gt 0 && "$1" != --* ]]; do
+        if ! array_contains "$1" "${reference_skills[@]}"; then
+          reference_skills+=("$1")
+        fi
+        shift
+      done
       ;;
     --agent)
       agents+=("$2")
@@ -509,6 +530,77 @@ if ! array_contains "$wrapper" "${WRAPPERS[@]}"; then
   echo "Unsupported wrapper: $wrapper" >&2
   echo "Valid wrappers: ${WRAPPERS[*]}" >&2
   exit 1
+fi
+
+if [[ ${#reference_skills[@]} -gt 0 ]]; then
+  if [[ "$wrapper_specified" != true ]]; then
+    echo "--skills requires an explicit --wrapper." >&2
+    exit 1
+  fi
+  if [[ "$source" != "local" || -n "$package" || ${#skills[@]} -gt 0 || "$install_all" == true ]]; then
+    echo "--skills cannot be combined with --source external, --package, --skill, or --all." >&2
+    exit 1
+  fi
+  if [[ ${#agents[@]} -gt 0 && "$install_all_agents" == true ]]; then
+    echo "Use either --agent or --all-agents, not both." >&2
+    exit 1
+  fi
+  project_dir="${project_dir:-.}"
+  if [[ ! -d "$project_dir" ]]; then
+    echo "Project directory does not exist: $project_dir" >&2
+    exit 1
+  fi
+  project_dir="$(cd "$project_dir" && pwd -P)"
+  for package_name in "${reference_skills[@]}"; do
+    if ! array_contains "$package_name" "${REFERENCE_PACKAGES[@]}"; then
+      echo "Unsupported reference package: $package_name" >&2
+      exit 1
+    fi
+    if [[ ! -f "$REFERENCES_DIR/$package_name/install.sh" || ( "$wrapper" != "none" && ! -f "$REFERENCES_DIR/$package_name/wrappers/$wrapper.sh" ) ]]; then
+      echo "Missing install script or $wrapper wrapper for package: $package_name" >&2
+      exit 1
+    fi
+  done
+
+  if [[ "$install_all_agents" == true ]]; then
+    while IFS= read -r agent_name; do
+      [[ -n "$agent_name" ]] && agents+=("$agent_name")
+    done < <(list_local_agents)
+  fi
+  if [[ ${#agents[@]} -gt 0 ]]; then
+    echo "Local agent installation project: $project_dir"
+    install_local_agents "$project_dir" "${agents[@]}"
+  fi
+
+  cd -- "$project_dir"
+  install_args=()
+  if [[ "$wrapper" == "none" ]]; then
+    install_args=(--all)
+  else
+    install_args=(--skill '*')
+    case "$wrapper" in
+      copilot) install_args+=(--agent github-copilot) ;;
+      claude) install_args+=(--agent claude-code) ;;
+      codex|cursor) install_args+=(--agent "$wrapper") ;;
+    esac
+    install_args+=(--yes)
+  fi
+  failed_packages=()
+  processed_packages=()
+  for package_name in "${reference_skills[@]}"; do
+    if install_reference_package "$package_name" "$wrapper" "${install_args[@]}"; then
+      processed_packages+=("$package_name")
+    else
+      echo "Failed to install reference package: $package_name" >&2
+      failed_packages+=("$package_name")
+    fi
+  done
+  [[ ${#processed_packages[@]} -eq 0 ]] || printf 'Processed reference packages: %s\n' "${processed_packages[*]}"
+  if [[ ${#failed_packages[@]} -gt 0 ]]; then
+    printf 'Failed reference packages: %s\n' "${failed_packages[*]}" >&2
+    exit 1
+  fi
+  exit 0
 fi
 
 if [[ "$install_all" == true && ${#skills[@]} -gt 0 ]]; then

@@ -33,7 +33,7 @@ write_report() {
   if [[ "$failures" -eq 0 ]]; then
     cat >"$junit_file" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="local-lifecycle-smoke" tests="33" failures="0">
+<testsuite name="local-lifecycle-smoke" tests="39" failures="0">
   <testcase classname="ci.smoke" name="specific skill lifecycle"/>
   <testcase classname="ci.smoke" name="all skills lifecycle"/>
   <testcase classname="ci.smoke" name="specific agent lifecycle"/>
@@ -67,6 +67,12 @@ write_report() {
   <testcase classname="ci.smoke" name="generated plan handoff guidance"/>
   <testcase classname="ci.smoke" name="johnny 5 agent lifecycle"/>
   <testcase classname="ci.smoke" name="johnny 5 shared helper retention"/>
+  <testcase classname="ci.smoke" name="combined agent and reference installation"/>
+  <testcase classname="ci.smoke" name="standalone reference shorthand and wrapper override"/>
+  <testcase classname="ci.smoke" name="combined install option validation"/>
+  <testcase classname="ci.smoke" name="combined install failure reporting"/>
+  <testcase classname="ci.smoke" name="combined agent conflict preflight"/>
+  <testcase classname="ci.smoke" name="reference package delegation"/>
 </testsuite>
 EOF
   else
@@ -79,7 +85,7 @@ EOF
     done
     cat >"$junit_file" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="local-lifecycle-smoke" tests="33" failures="${failures}">
+<testsuite name="local-lifecycle-smoke" tests="39" failures="${failures}">
 ${failure_xml}</testsuite>
 EOF
   fi
@@ -500,6 +506,13 @@ else
 fi
 
 npx() {
+  if [[ -n "${COMBINED_NPX_LOG:-}" ]]; then
+    printf '%s|%s\n' "$(pwd -P)" "$*" >> "$COMBINED_NPX_LOG"
+    if [[ -n "${FAIL_NPX_REPO:-}" && "$*" == *"$FAIL_NPX_REPO"* ]]; then
+      return 1
+    fi
+    return 0
+  fi
   [[ "$*" == "$EXPECTED_NPX_ARGS" && "$(pwd -P)" == "$EXPECTED_NPX_DIR" ]]
 }
 export -f npx
@@ -527,6 +540,92 @@ if printf '1\n1\n2\n2\ngolang-testing\n' | ./install.sh >/dev/null 2>&1; then
 else
   fail "Interactive external install did not select one skill"
 fi
+
+combined_project="$tmp_root/combined-project"
+mkdir -p "$combined_project"
+export COMBINED_NPX_LOG="$tmp_root/combined-npx.log"
+combined_output="$tmp_root/combined-output"
+if ./install.sh --agent johnny-5-alive --skills docker golang ub-mode golang --wrapper copilot --project-dir "$combined_project" >"$combined_output" 2>&1 &&
+   [[ -f "$combined_project/.github/agents/johnny-5-alive.agent.md" ]] &&
+   [[ -f "$combined_project/.github/agents/reviewer.agent.md" ]] &&
+   [[ -f "$combined_project/.github/agents/test-validator.agent.md" ]] &&
+   [[ -f "$combined_project/.github/agents/solutions-architect.agent.md" ]] &&
+   [[ "$(wc -l < "$COMBINED_NPX_LOG" | tr -d ' ')" == 2 ]] &&
+   grep -Fxq "$(cd "$combined_project" && pwd -P)|--yes skills add https://github.com/samber/cc-skills-golang --skill * --agent github-copilot --yes" "$COMBINED_NPX_LOG" &&
+   grep -Fxq "$(cd "$combined_project" && pwd -P)|--yes skills add https://github.com/unclebob/ub-mode --skill * --agent github-copilot --yes" "$COMBINED_NPX_LOG" &&
+  grep -Fq 'Docker reference package placeholder: no upstream library is currently referenced.' "$combined_output" &&
+  grep -Fq 'Processed reference packages: docker golang ub-mode' "$combined_output"; then
+  pass "Combined install targets the project and Copilot and reports placeholders"
+else
+  fail "Combined install failed to install agents and reference packages"
+fi
+
+: > "$COMBINED_NPX_LOG"
+if (cd "$combined_project" && "$ROOT_DIR/install.sh" --skills golang --skills ub-mode --wrapper claude >/dev/null) &&
+   grep -Fxq "$(cd "$combined_project" && pwd -P)|--yes skills add https://github.com/samber/cc-skills-golang --skill * --agent claude-code --yes" "$COMBINED_NPX_LOG" &&
+   grep -Fxq "$(cd "$combined_project" && pwd -P)|--yes skills add https://github.com/unclebob/ub-mode --skill * --agent claude-code --yes" "$COMBINED_NPX_LOG" &&
+   "$ROOT_DIR/install.sh" --skills golang --wrapper none --project-dir "$combined_project" >/dev/null &&
+   grep -Fxq "$(cd "$combined_project" && pwd -P)|--yes skills add https://github.com/samber/cc-skills-golang --all" "$COMBINED_NPX_LOG"; then
+  pass "Standalone reference shorthand respects the project and selected wrapper"
+else
+  fail "Standalone reference shorthand or wrapper targeting failed"
+fi
+
+invalid_project="$tmp_root/combined-invalid-project"
+mkdir -p "$invalid_project"
+: > "$COMBINED_NPX_LOG"
+if ! ./install.sh --skills --wrapper copilot >/dev/null 2>&1 &&
+   ! ./install.sh --skills golang >/dev/null 2>&1 &&
+   ! ./install.sh --agent johnny-5-alive --skills golang unknown --wrapper copilot --project-dir "$invalid_project" >/dev/null 2>&1 &&
+   ! ./install.sh --skills golang --wrapper invalid >/dev/null 2>&1 &&
+   ! ./install.sh --skills golang --wrapper copilot --project-dir "$tmp_root/missing" >/dev/null 2>&1 &&
+   ! ./install.sh --skills golang --wrapper copilot --skill testing >/dev/null 2>&1 &&
+   ! ./install.sh --skills golang --wrapper copilot --all >/dev/null 2>&1 &&
+   ! ./install.sh --skills golang --wrapper copilot --package golang >/dev/null 2>&1 &&
+   ! ./install.sh --skills golang --wrapper copilot --source external >/dev/null 2>&1 &&
+   ! ./install.sh --agent reviewer --all-agents --skills golang --wrapper copilot >/dev/null 2>&1 &&
+   [[ ! -e "$invalid_project/.github" && ! -s "$COMBINED_NPX_LOG" ]]; then
+  pass "Combined install rejects invalid options before making changes"
+else
+  fail "Combined install option validation failed"
+fi
+
+export FAIL_NPX_REPO='samber/cc-skills-golang'
+if ! ./install.sh --skills golang ub-mode --wrapper copilot --project-dir "$combined_project" >"$combined_output" 2>&1 &&
+   grep -Fq 'Failed reference packages: golang' "$combined_output" &&
+  grep -Fq 'Processed reference packages: ub-mode' "$combined_output" &&
+   grep -Fq 'https://github.com/unclebob/ub-mode' "$COMBINED_NPX_LOG"; then
+  pass "Combined install reports failures and continues other packages"
+else
+  fail "Combined install did not report package failures correctly"
+fi
+unset FAIL_NPX_REPO
+
+conflict_project="$tmp_root/combined-conflict-project"
+mkdir -p "$conflict_project/.github/agents"
+printf 'user agent\n' > "$conflict_project/.github/agents/johnny-5-alive.agent.md"
+: > "$COMBINED_NPX_LOG"
+if ! ./install.sh --agent johnny-5-alive --skills golang --wrapper copilot --project-dir "$conflict_project" >/dev/null 2>&1 &&
+   grep -Fxq 'user agent' "$conflict_project/.github/agents/johnny-5-alive.agent.md" &&
+   [[ ! -s "$COMBINED_NPX_LOG" ]]; then
+  pass "Combined install checks agent conflicts before external installs"
+else
+  fail "Combined install did not preserve a conflicting agent"
+fi
+
+delegation_root="$tmp_root/delegation-workshop"
+mkdir -p "$delegation_root"
+cp "$ROOT_DIR/install.sh" "$delegation_root/"
+cp -R "$ROOT_DIR/references" "$delegation_root/"
+printf '#!/usr/bin/env bash\nnpx fake-docker\n' > "$delegation_root/references/docker/install.sh"
+: > "$COMBINED_NPX_LOG"
+if "$delegation_root/install.sh" --skills docker --wrapper copilot --project-dir "$combined_project" >/dev/null &&
+   grep -Fxq "$(cd "$combined_project" && pwd -P)|fake-docker" "$COMBINED_NPX_LOG"; then
+  pass "Combined install delegates Docker to its package installer"
+else
+  fail "Combined install did not delegate Docker to its package installer"
+fi
+unset COMBINED_NPX_LOG
 
 interactive_all_project="$tmp_root/interactive-all-project"
 mkdir -p "$interactive_all_project"
