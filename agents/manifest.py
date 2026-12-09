@@ -174,6 +174,11 @@ def validate_manifest(agents):
         relative_adapter = adapter.relative_to(ROOT_DIR).as_posix()
         if relative_adapter not in registered_adapters:
             raise ValueError(f"adapter is not registered: {relative_adapter}")
+    registered_cursor_agents = {f".cursor/agents/{agent['id']}.md" for agent in agents}
+    for adapter in (ROOT_DIR / ".cursor" / "agents").glob("*.md"):
+        relative_adapter = adapter.relative_to(ROOT_DIR).as_posix()
+        if relative_adapter not in registered_cursor_agents:
+            raise ValueError(f"Cursor agent is not registered: {relative_adapter}")
 
 
 def resolve_agent(agents, identifier):
@@ -265,7 +270,30 @@ def render_codex_agent(agent, agents):
     ))
 
 
+def render_cursor_agent(agent, agents):
+    sections = [(ROOT_DIR / agent["instructionsFile"]).read_text(encoding="utf-8").strip()]
+    if agent["requiredAgents"]:
+        names = ", ".join(agent["requiredAgents"])
+        sections.append(f"When delegation is useful, invoke these required subagents by name: {names}.")
+    for skill in agent["requiredSkills"]:
+        skill_dir = ROOT_DIR / "skills" / skill
+        skill_files = [skill_dir / "README.md"] + sorted((skill_dir / "references").glob("*.md"))
+        for skill_file in skill_files:
+            content = skill_file.read_text(encoding="utf-8").strip()
+            content = re.sub(r"\[([^\]]+)\]\((?!https?://)[^)]+\)", r"\1", content)
+            sections.append(content)
+    header = [
+        "---",
+        f"name: {json.dumps(agent['id'], ensure_ascii=False)}",
+        f"description: {json.dumps(agent['description'], ensure_ascii=False)}",
+        "---",
+    ]
+    return "\n".join(header) + "\n\n" + "\n\n".join(sections) + "\n"
+
+
 def adapter_path(agent, wrapper):
+    if wrapper == "cursor":
+        return ROOT_DIR / ".cursor" / "agents" / f"{agent['id']}.md"
     if wrapper == "codex":
         return ROOT_DIR / ".codex" / "agents" / f"{agent['id']}.toml"
     if wrapper == "claude":
@@ -274,6 +302,8 @@ def adapter_path(agent, wrapper):
 
 
 def render_for_wrapper(agent, agents, wrapper):
+    if wrapper == "cursor":
+        return render_cursor_agent(agent, agents)
     if wrapper == "codex":
         return render_codex_agent(agent, agents)
     if wrapper == "claude":
@@ -281,7 +311,7 @@ def render_for_wrapper(agent, agents, wrapper):
     return render_agent(agent, agents)
 
 
-def check_agents(agents, wrappers=("copilot", "claude", "codex")):
+def check_agents(agents, wrappers=("copilot", "claude", "codex", "cursor")):
     for agent in agents:
         for wrapper in wrappers:
             adapter = adapter_path(agent, wrapper)
@@ -319,10 +349,10 @@ def main():
     get_parser.add_argument("identifier")
     render_parser = subparsers.add_parser("render", help="render a standalone agent")
     render_parser.add_argument("identifier")
-    render_parser.add_argument("--wrapper", choices=("copilot", "claude", "codex"), default="copilot")
+    render_parser.add_argument("--wrapper", choices=("copilot", "claude", "codex", "cursor"), default="copilot")
     generate_parser = subparsers.add_parser("generate", help="generate or check standalone agents")
     generate_parser.add_argument("--check", action="store_true", help="check generated agents without writing")
-    generate_parser.add_argument("--wrapper", choices=("all", "copilot", "claude", "codex"), default="all")
+    generate_parser.add_argument("--wrapper", choices=("all", "copilot", "claude", "codex", "cursor"), default="all")
     args = parser.parse_args()
 
     try:
@@ -339,7 +369,7 @@ def main():
             rendered = render_for_wrapper(agent, agents, args.wrapper)
             print(rendered, end="")
         elif args.command == "generate":
-            wrappers = ("copilot", "claude", "codex") if args.wrapper == "all" else (args.wrapper,)
+            wrappers = ("copilot", "claude", "codex", "cursor") if args.wrapper == "all" else (args.wrapper,)
             if args.check:
                 check_agents(agents, wrappers)
                 print(f"Generated agents are current ({len(agents)} agents).")

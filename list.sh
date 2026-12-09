@@ -24,6 +24,7 @@ Usage:
   ./list.sh --source agents --project-dir /path/to/project
   ./list.sh --source agents --wrapper claude --project-dir /path/to/project
   ./list.sh --source agents --wrapper codex
+  ./list.sh --source agents --wrapper cursor
 
 Options:
   --source <all|local|external|agents>
@@ -33,7 +34,7 @@ Options:
   --project-dir <path>
       Existing project to inspect for installed skills or agents.
       Agent listing requires Python 3 to parse agents/manifest.json.
-    --wrapper <copilot|claude|codex>
+    --wrapper <copilot|claude|codex|cursor>
       Filter agent listing to one harness (default: show installed formats).
   --help
       Show this help text.
@@ -78,6 +79,12 @@ list_local_skills() {
     else
       target_dir="$HOME/.agents/skills"
     fi
+  elif [[ "$wrapper" == "cursor" ]]; then
+    if [[ -n "$project_dir" ]]; then
+      target_dir="$project_dir/.cursor/skills"
+    else
+      target_dir="$HOME/.cursor/skills"
+    fi
   fi
   if [[ ! -d "$target_dir" ]]; then
     echo "No local skills installed in $target_dir"
@@ -112,6 +119,17 @@ agent_status_for_harness() {
       path_label="$CODEX_HOME/agents/$agent_id.toml"
     fi
     agent_suffix=".toml"
+    target_file="$agent_dir/$agent_id$agent_suffix"
+    target_instructions=""
+  elif [[ "$harness" == "cursor" ]]; then
+    if [[ -n "$project_dir" ]]; then
+      agent_dir="$project_dir/.cursor/agents"
+      path_label=".cursor/agents/$agent_id.md"
+    else
+      agent_dir="$HOME/.cursor/agents"
+      path_label="$HOME/.cursor/agents/$agent_id.md"
+    fi
+    agent_suffix=".md"
     target_file="$agent_dir/$agent_id$agent_suffix"
     target_instructions=""
   elif [[ "$harness" == "claude" ]]; then
@@ -177,7 +195,14 @@ list_project_agents_for_wrapper() {
   local package_present package_complete legacy_present count=0
   local dependencies=() legacy_paths=()
 
-  if [[ "$wrapper" == "claude" ]]; then
+  if [[ "$wrapper" == "cursor" ]]; then
+    if [[ -n "$project_dir" ]]; then
+      agent_dir="$project_dir/.cursor/agents"
+    else
+      agent_dir="$HOME/.cursor/agents"
+    fi
+    agent_suffix=".md"
+  elif [[ "$wrapper" == "claude" ]]; then
     agent_dir="$project_dir/.claude/agents"
     agent_suffix=".md"
   fi
@@ -188,7 +213,7 @@ list_project_agents_for_wrapper() {
     fi
     target_file="$project_dir/$AGENT_FILE"
     target_instructions="$project_dir/$AGENT_INSTRUCTIONS_FILE"
-    if [[ "$wrapper" == "claude" ]]; then
+    if [[ "$wrapper" == "cursor" || "$wrapper" == "claude" ]]; then
       target_file="$agent_dir/$agent_id.md"
       target_instructions=""
     fi
@@ -199,7 +224,7 @@ list_project_agents_for_wrapper() {
     if [[ -f "$target_file" || -f "$target_instructions" ]]; then
       package_present=true
     fi
-    if [[ "$wrapper" != "claude" && -f "$target_file" ]] && grep -Fq "$AGENT_INSTRUCTIONS_FILE" "$target_file"; then
+    if [[ "$wrapper" == "copilot" && -f "$target_file" ]] && grep -Fq "$AGENT_INSTRUCTIONS_FILE" "$target_file"; then
       legacy_present=true
     fi
     if [[ ! -f "$target_file" ]]; then
@@ -217,7 +242,7 @@ list_project_agents_for_wrapper() {
     done
 
     legacy_paths=()
-    if [[ "$wrapper" != "claude" && "$AGENT_LEGACY_PATHS" != "-" ]]; then
+    if [[ "$wrapper" == "copilot" && "$AGENT_LEGACY_PATHS" != "-" ]]; then
       IFS=',' read -r -a legacy_paths <<< "$AGENT_LEGACY_PATHS"
     fi
     for legacy_path in "${legacy_paths[@]}"; do
@@ -228,7 +253,13 @@ list_project_agents_for_wrapper() {
     done
 
     if [[ "$package_present" == true ]]; then
-      if [[ "$legacy_present" == true ]]; then
+      if [[ "$wrapper" == "cursor" ]]; then
+        if [[ "$package_complete" == true ]]; then
+          printf '%s (%s)\n' "$agent_id" "$target_file"
+        else
+          printf '%s (incomplete package; %s)\n' "$agent_id" "$target_file"
+        fi
+      elif [[ "$legacy_present" == true ]]; then
         printf '%s (legacy install; migrate before reinstalling)\n' "$agent_id"
       elif [[ "$package_complete" == true ]]; then
         printf '%s\n' "$agent_id"
@@ -283,7 +314,8 @@ list_project_codex_agents() {
 }
 
 list_project_agents_all_harnesses() {
-  local agent_id copilot_status claude_status codex_status copilot_present claude_present codex_present count=0
+  local agent_id copilot_status claude_status codex_status cursor_status
+  local copilot_present claude_present codex_present cursor_present count=0
 
   while IFS= read -r agent_id; do
     [[ -n "$agent_id" ]] || continue
@@ -300,14 +332,20 @@ list_project_agents_all_harnesses() {
     agent_status_for_harness "$agent_id" codex || continue
     codex_status="$AGENT_LIST_STATUS"
     codex_present="$AGENT_LIST_PRESENT"
+    agent_status_for_harness "$agent_id" cursor || continue
+    cursor_status="$AGENT_LIST_STATUS"
+    cursor_present="$AGENT_LIST_PRESENT"
 
     if [[ "$copilot_present" == true && "$claude_present" == true ]]; then
-      printf '%s: Copilot (%s); Claude (%s) [DUPLICATE: mixed VS Code formats]; Codex (%s)\n' "$agent_id" "$copilot_status" "$claude_status" "$codex_status"
-      count=$((count + 1))
+      printf '%s: Copilot (%s); Claude (%s) [DUPLICATE: mixed VS Code formats]; Codex (%s); Cursor (%s)\n' "$agent_id" "$copilot_status" "$claude_status" "$codex_status" "$cursor_status"
     elif [[ "$copilot_present" == true || "$claude_present" == true || "$codex_present" == true ]]; then
-      printf '%s: Copilot (%s); Claude (%s); Codex (%s)\n' "$agent_id" "$copilot_status" "$claude_status" "$codex_status"
-      count=$((count + 1))
+      printf '%s: Copilot (%s); Claude (%s); Codex (%s); Cursor (%s)\n' "$agent_id" "$copilot_status" "$claude_status" "$codex_status" "$cursor_status"
+    elif [[ "$cursor_present" == true ]]; then
+      printf '%s: Copilot (not installed); Claude (not installed); Codex (not installed); Cursor (%s)\n' "$agent_id" "$cursor_status"
+    else
+      continue
     fi
+    count=$((count + 1))
   done < <(list_local_agents)
 
   if [[ "$count" -eq 0 ]]; then
@@ -441,7 +479,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-if [[ "$wrapper" != "copilot" && "$wrapper" != "claude" && "$wrapper" != "codex" ]]; then
+if [[ "$wrapper" != "copilot" && "$wrapper" != "claude" && "$wrapper" != "codex" && "$wrapper" != "cursor" ]]; then
   echo "Unsupported agent wrapper: $wrapper" >&2
   exit 1
 fi
@@ -455,7 +493,7 @@ if [[ ${#initial_args[@]} -eq 0 ]]; then
 fi
 
 if [[ "$target_source" == "agents" || -n "$project_dir" ]]; then
-  if [[ -z "$project_dir" && "$wrapper" != "codex" ]]; then
+  if [[ -z "$project_dir" && "$wrapper" != "codex" && "$wrapper" != "cursor" ]]; then
     echo "An existing --project-dir is required to list workspace agents." >&2
     exit 1
   fi

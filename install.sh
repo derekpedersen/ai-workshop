@@ -33,7 +33,7 @@ Options:
   --wrapper <name>
     Assistant target: none, copilot, claude, codex, cursor. With none,
     --all installs to all assistants; a specific skill uses upstream auto-detection.
-    Local Codex skills use Codex-native project or user locations.
+      Local Codex and Cursor skills use native project or user locations.
   --skill <name>
     One skill to install. Repeat to install multiple skills.
   --skills [package ...]
@@ -47,8 +47,8 @@ Options:
   --all-agents
     Install all local workspace agents.
   --project-dir <path>
-    Existing project for agents, Codex skills, or external references (default: current directory).
-    Combined Codex installs require an explicit project directory.
+    Existing project for agents, Codex/Cursor skills, or external references (default: current directory).
+    Combined Codex and Cursor installs require an explicit project directory.
   Agent management requires Python 3 for reading agents/manifest.json.
   --all
     Install all available skills for the selected source.
@@ -59,7 +59,7 @@ Interactive mode:
   If no arguments are supplied, the installer prompts for the source and local content
   type, then asks for a package, skill, or agent as needed.
   Non-Codex local workshop skills go to $AI_WORKSHOP_TARGET_DIR/skills (default: ~/.ai-workshop/skills).
-  Codex local skills go to <project>/.agents/skills or ~/.agents/skills.
+  Codex local skills go to <project>/.agents/skills or ~/.agents/skills; Cursor local skills go to <project>/.cursor/skills or ~/.cursor/skills.
   In combined installs, --wrapper is required and omitted selections default to all.
 EOF
 }
@@ -68,6 +68,13 @@ agent_target_dir() {
 
   case "$wrapper" in
     claude) printf '%s\n' "$project_dir/.claude/agents" ;;
+    cursor)
+      if [[ -n "$project_dir" ]]; then
+        printf '%s\n' "$project_dir/.cursor/agents"
+      else
+        printf '%s\n' "$HOME/.cursor/agents"
+      fi
+      ;;
     codex)
       if [[ -n "$project_dir" ]]; then
         printf '%s\n' "$project_dir/.codex/agents"
@@ -86,6 +93,12 @@ agent_marker_dir() {
       printf '%s\n' "$project_dir/.ai-workshop/installed-agents/codex"
     else
       printf '%s\n' "$CODEX_HOME/.ai-workshop/installed-agents/codex"
+    fi
+  elif [[ "$wrapper" == "cursor" ]]; then
+    if [[ -n "$project_dir" ]]; then
+      printf '%s\n' "$project_dir/.ai-workshop/installed-agents/cursor"
+    else
+      printf '%s\n' "$HOME/.ai-workshop/installed-agents/cursor"
     fi
   elif [[ "$wrapper" == "claude" ]]; then
     printf '%s\n' "$project_dir/.ai-workshop/installed-agents/claude"
@@ -195,6 +208,12 @@ install_local_skills() {
     else
       target_dir="$HOME/.agents/skills"
     fi
+  elif [[ "$wrapper" == "cursor" ]]; then
+    if [[ -n "$project_dir" ]]; then
+      target_dir="$project_dir/.cursor/skills"
+    else
+      target_dir="$HOME/.cursor/skills"
+    fi
   else
     target_dir="$WORKSHOP_TARGET_DIR/skills"
   fi
@@ -227,7 +246,7 @@ install_local_skills() {
   fi
 
   echo "Installing local workshop skills into $target_dir"
-  if [[ "$wrapper" == "codex" ]]; then
+  if [[ "$wrapper" == "codex" || "$wrapper" == "cursor" ]]; then
     skill_manifest_cli validate >/dev/null
   fi
   for skill in "${selected[@]}"; do
@@ -236,7 +255,7 @@ install_local_skills() {
       echo "Local skill not found: $skill" >&2
       exit 1
     fi
-    if [[ "$wrapper" == "codex" ]]; then
+    if [[ "$wrapper" == "codex" || "$wrapper" == "cursor" ]]; then
       skill_manifest_cli render "$skill" "$target_dir"
     else
       cp -R "$source_dir" "$target_dir/"
@@ -247,7 +266,7 @@ install_local_skills() {
 
 skill_manifest_cli() {
   if ! command -v python3 >/dev/null 2>&1; then
-    echo "Python 3 is required to package Codex skills." >&2
+    echo "Python 3 is required to package Codex/Cursor skills." >&2
     return 1
   fi
   python3 "$SKILLS_MANIFEST_TOOL" "$@"
@@ -309,13 +328,16 @@ preflight_local_agent() {
   if [[ "$wrapper" == "codex" ]]; then
     source_agent="$ROOT_DIR/.codex/agents/$agent.toml"
     target_agent="$target_dir/$agent.toml"
+  elif [[ "$wrapper" == "cursor" ]]; then
+    source_agent="$ROOT_DIR/.cursor/agents/$agent.md"
+    target_agent="$target_dir/$agent.md"
   elif [[ "$wrapper" == "claude" ]]; then
     source_agent="$ROOT_DIR/.claude/agents/$agent.md"
     target_agent="$target_dir/$agent.md"
   elif [[ "$AGENT_LEGACY_PATHS" != "-" ]]; then
     IFS=',' read -r -a legacy_paths <<< "$AGENT_LEGACY_PATHS"
   fi
-  if [[ -n "$project_dir" && "$wrapper" != "codex" ]]; then
+  if [[ -n "$project_dir" && "$wrapper" != "codex" && "$wrapper" != "cursor" ]]; then
     for legacy_path in "${legacy_paths[@]}"; do
       if [[ -e "$project_dir/$legacy_path" ]]; then
         echo "Legacy agent copy detected at $project_dir/$legacy_path. Back it up and remove or reconcile it before installing $agent." >&2
@@ -328,7 +350,7 @@ preflight_local_agent() {
     return 1
   fi
   if [[ -e "$target_agent" ]]; then
-    if [[ "$wrapper" == "codex" && ! -f "$(agent_marker_dir "$project_dir")/$agent.agent" ]]; then
+    if [[ ( "$wrapper" == "codex" || "$wrapper" == "cursor" ) && ! -f "$(agent_marker_dir "$project_dir")/$agent.agent" ]]; then
       echo "Agent install conflict: $target_agent exists but is not workshop-managed." >&2
       return 1
     fi
@@ -352,6 +374,9 @@ install_local_agent_files() {
   if [[ "$wrapper" == "codex" ]]; then
     source_agent="$ROOT_DIR/.codex/agents/$agent.toml"
     target_agent="$target_dir/$agent.toml"
+  elif [[ "$wrapper" == "cursor" ]]; then
+    source_agent="$ROOT_DIR/.cursor/agents/$agent.md"
+    target_agent="$target_dir/$agent.md"
   elif [[ "$wrapper" == "claude" ]]; then
     source_agent="$ROOT_DIR/.claude/agents/$agent.md"
     target_agent="$target_dir/$agent.md"
@@ -370,7 +395,7 @@ preflight_agent_harness() {
   local selected_harness other_harness agent other_path legacy_path
   local legacy_paths=()
 
-  if [[ "$wrapper" == "codex" ]]; then
+  if [[ "$wrapper" == "codex" || "$wrapper" == "cursor" ]]; then
     return 0
   elif [[ "$wrapper" == "claude" ]]; then
     selected_harness="claude"
@@ -640,7 +665,7 @@ if [[ ${#initial_args[@]} -eq 0 ]]; then
     fi
   else
     content_type="$(prompt_choice "Choose local content to install" "workshop skill" "workspace agent")"
-    wrapper="$(prompt_choice "Select a local wrapper" "none" "copilot" "claude" "codex")"
+    wrapper="$(prompt_choice "Select a local wrapper" "none" "copilot" "claude" "codex" "cursor")"
     wrapper_specified=true
     if [[ "$content_type" == "workshop skill" ]]; then
       while IFS= read -r skill_name; do
@@ -693,7 +718,7 @@ if ! array_contains "$wrapper" "${WRAPPERS[@]}"; then
   exit 1
 fi
 
-if [[ "$wrapper_specified" == true && "$wrapper" != "codex" && "$source" == "local" && -z "$package" && ${#skills[@]} -eq 0 && "$install_all" == false ]]; then
+  if [[ "$wrapper_specified" == true && "$wrapper" != "codex" && "$wrapper" != "cursor" && "$source" == "local" && -z "$package" && ${#skills[@]} -eq 0 && "$install_all" == false ]]; then
   combined_requested=true
 fi
 
@@ -714,8 +739,8 @@ if [[ "$combined_requested" == true ]]; then
     echo "Use either an empty --skills selection or specific packages, not both." >&2
     exit 1
   fi
-  if [[ "$wrapper" == "codex" && -z "$project_dir" ]]; then
-    echo "Combined Codex installs require an explicit --project-dir." >&2
+  if [[ ( "$wrapper" == "codex" || "$wrapper" == "cursor" ) && -z "$project_dir" ]]; then
+    echo "Combined $wrapper installs require an explicit --project-dir." >&2
     exit 1
   fi
   if [[ ${#reference_skills[@]} -eq 0 ]]; then
@@ -847,7 +872,7 @@ if [[ "$source" == "local workshop skill" || "$source" == "local workshop conten
     exit 1
   fi
 
-  if [[ ( ${#agents[@]} -gt 0 || "$install_all_agents" == true ) && -z "$project_dir" && "$wrapper" != "codex" ]]; then
+  if [[ ( ${#agents[@]} -gt 0 || "$install_all_agents" == true ) && -z "$project_dir" && "$wrapper" != "codex" && "$wrapper" != "cursor" ]]; then
     project_dir="."
   fi
 
@@ -865,11 +890,19 @@ if [[ "$source" == "local workshop skill" || "$source" == "local workshop conten
   fi
 
   if [[ "$install_all" == true || ${#skills[@]} -gt 0 ]]; then
-    if [[ "$wrapper" == "codex" ]]; then
+    if [[ "$wrapper" == "codex" || "$wrapper" == "cursor" ]]; then
       if [[ -n "$project_dir" ]]; then
-        echo "Codex local skill installation target: $project_dir/.agents/skills"
+        if [[ "$wrapper" == "codex" ]]; then
+          echo "Codex local skill installation target: $project_dir/.agents/skills"
+        else
+          echo "Cursor local skill installation target: $project_dir/.cursor/skills"
+        fi
       else
-        echo "Codex local skill installation target: $HOME/.agents/skills"
+        if [[ "$wrapper" == "codex" ]]; then
+          echo "Codex local skill installation target: $HOME/.agents/skills"
+        else
+          echo "Cursor local skill installation target: $HOME/.cursor/skills"
+        fi
       fi
     elif [[ "$wrapper" == "none" ]]; then
       echo "Local skill installation target: $WORKSHOP_TARGET_DIR/skills"
@@ -887,6 +920,8 @@ if [[ "$source" == "local workshop skill" || "$source" == "local workshop conten
     fi
     if [[ "$wrapper" == "codex" && -z "$project_dir" ]]; then
       echo "Local Codex agent installation target: $CODEX_HOME/agents"
+    elif [[ "$wrapper" == "cursor" && -z "$project_dir" ]]; then
+      echo "Local Cursor agent installation target: $HOME/.cursor/agents"
     else
       echo "Local agent installation project: $project_dir"
     fi

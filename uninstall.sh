@@ -29,8 +29,8 @@ Options:
   --package <name>
       External reference package to remove: golang, python, docker, vue.
   --wrapper <name>
-      Wrapper target context: none, copilot, claude, codex, cursor. Codex local
-      skills use project or user locations; Claude selects Claude agents.
+      Wrapper target context: none, copilot, claude, codex, cursor. Codex and Cursor
+      local skills and agents use project or user locations.
   --skill <name>
       One skill to remove. Repeat to remove multiple skills.
   --agent <name>
@@ -38,7 +38,8 @@ Options:
   --all-agents
       Remove all unchanged local Copilot workspace agents installed by this workshop.
   --project-dir <path>
-      Existing project containing installed agents or Codex skills. Required with --agent.
+      Existing project containing installed agents or Codex/Cursor skills. Required
+      with Copilot/Claude agents; Codex and Cursor agents default to user scope.
       Agent removal requires Python 3 to read agents/manifest.json.
   --all
       Remove all available skills for the selected source.
@@ -114,6 +115,12 @@ local_skills_target_dir() {
     else
       printf '%s\n' "$HOME/.agents/skills"
     fi
+  elif [[ "$wrapper" == "cursor" ]]; then
+    if [[ -n "$project_dir" ]]; then
+      printf '%s\n' "$project_dir/.cursor/skills"
+    else
+      printf '%s\n' "$HOME/.cursor/skills"
+    fi
   else
     printf '%s\n' "$WORKSHOP_TARGET_DIR/skills"
   fi
@@ -121,7 +128,7 @@ local_skills_target_dir() {
 
 skill_manifest_cli() {
   if ! command -v python3 >/dev/null 2>&1; then
-    echo "Python 3 is required to remove Codex skills safely." >&2
+    echo "Python 3 is required to remove Codex/Cursor skills safely." >&2
     return 1
   fi
   python3 "$SKILLS_MANIFEST_TOOL" "$@"
@@ -130,6 +137,13 @@ skill_manifest_cli() {
 agent_target_dir() {
   local project_dir="$1"
   case "$wrapper" in
+    cursor)
+      if [[ -n "$project_dir" ]]; then
+        printf '%s\n' "$project_dir/.cursor/agents"
+      else
+        printf '%s\n' "$HOME/.cursor/agents"
+      fi
+      ;;
     codex)
       if [[ -n "$project_dir" ]]; then
         printf '%s\n' "$project_dir/.codex/agents"
@@ -149,6 +163,12 @@ agent_marker_dir() {
       printf '%s\n' "$project_dir/.ai-workshop/installed-agents/codex"
     else
       printf '%s\n' "$CODEX_HOME/.ai-workshop/installed-agents/codex"
+    fi
+  elif [[ "$wrapper" == "cursor" ]]; then
+    if [[ -n "$project_dir" ]]; then
+      printf '%s\n' "$project_dir/.ai-workshop/installed-agents/cursor"
+    else
+      printf '%s\n' "$HOME/.ai-workshop/installed-agents/cursor"
     fi
   elif [[ "$wrapper" == "claude" ]]; then
     printf '%s\n' "$project_dir/.ai-workshop/installed-agents/claude"
@@ -302,25 +322,30 @@ remove_agent_components() {
   agent_marker="$marker_dir/$agent.agent"
   instructions_marker="$marker_dir/$agent.instructions"
   legacy_skill_marker="$marker_dir/$agent.skill"
-  if [[ "$wrapper" == "codex" ]]; then
+  if [[ "$wrapper" == "codex" || "$wrapper" == "cursor" ]]; then
     if agent_has_references "$marker_dir" "$agent"; then
-      printf 'Preserving required Codex agent: %s\n' "$agent"
+      printf 'Preserving required %s agent: %s\n' "$wrapper" "$agent"
       return 0
     fi
     if ! resolve_agent "$agent"; then
       return 1
     fi
-    source_agent="$ROOT_DIR/.codex/agents/$agent.toml"
-    target_agent="$(agent_target_dir "$project_dir")/$agent.toml"
+    if [[ "$wrapper" == "codex" ]]; then
+      source_agent="$ROOT_DIR/.codex/agents/$agent.toml"
+      target_agent="$(agent_target_dir "$project_dir")/$agent.toml"
+    else
+      source_agent="$ROOT_DIR/.cursor/agents/$agent.md"
+      target_agent="$(agent_target_dir "$project_dir")/$agent.md"
+    fi
     if [[ -f "$agent_marker" ]]; then
       if [[ ! -e "$target_agent" ]]; then
         rm -f "$agent_marker"
       elif [[ -f "$source_agent" ]] && cmp -s "$source_agent" "$target_agent"; then
         rm -f "$target_agent" "$agent_marker"
         rmdir "${target_agent%/*}" 2>/dev/null || true
-        printf 'Removed Codex agent: %s\n' "$target_agent"
+        printf 'Removed %s agent: %s\n' "$wrapper" "$target_agent"
       else
-        echo "Preserving changed Codex agent file: $target_agent" >&2
+        echo "Preserving changed $wrapper agent file: $target_agent" >&2
       fi
     fi
     return 0
@@ -452,7 +477,7 @@ remove_local_agents() {
     fi
     legacy_present=false
     legacy_paths=()
-    if [[ "$wrapper" != "claude" && "$wrapper" != "codex" && "$AGENT_LEGACY_PATHS" != "-" ]]; then
+    if [[ "$wrapper" != "claude" && "$wrapper" != "codex" && "$wrapper" != "cursor" && "$AGENT_LEGACY_PATHS" != "-" ]]; then
       IFS=',' read -r -a legacy_paths <<< "$AGENT_LEGACY_PATHS"
     fi
     for legacy_path in "${legacy_paths[@]}"; do
@@ -495,7 +520,13 @@ remove_local_agents() {
   done
 
   if [[ -d "$marker_dir" ]] && [[ -z "$(find "$marker_dir" -mindepth 1 -maxdepth 1 -type f -print -quit)" ]]; then
-    rmdir "$marker_dir" "$project_dir/.ai-workshop/installed-agents" "$project_dir/.ai-workshop" 2>/dev/null || true
+    if [[ -z "$project_dir" && "$wrapper" == "codex" ]]; then
+      rmdir "$marker_dir" "$CODEX_HOME/.ai-workshop/installed-agents" "$CODEX_HOME/.ai-workshop" 2>/dev/null || true
+    elif [[ -z "$project_dir" && "$wrapper" == "cursor" ]]; then
+      rmdir "$marker_dir" "$HOME/.ai-workshop/installed-agents" "$HOME/.ai-workshop" 2>/dev/null || true
+    else
+      rmdir "$marker_dir" "$project_dir/.ai-workshop/installed-agents" "$project_dir/.ai-workshop" 2>/dev/null || true
+    fi
   fi
 }
 
@@ -548,7 +579,7 @@ remove_local_skills() {
       echo "Local skill not found: $skill" >&2
       continue
     fi
-    if [[ "$wrapper" == "codex" ]]; then
+    if [[ "$wrapper" == "codex" || "$wrapper" == "cursor" ]]; then
       skill_manifest_cli remove "$skill" "$target_dir"
     else
       rm -rf "$source_dir"
@@ -714,8 +745,8 @@ if [[ ${#initial_args[@]} -eq 0 ]]; then
     content_type="$(prompt_choice "Choose local content to remove" "workshop skill" "workspace agent")"
     if [[ "$content_type" == "workshop skill" ]]; then
       wrapper="$(prompt_choice "Select a wrapper target context" "none" "copilot" "claude" "codex" "cursor")"
-      if [[ "$wrapper" == "codex" ]]; then
-        skill_scope="$(prompt_choice "Select Codex skill scope" "user" "project")"
+      if [[ "$wrapper" == "codex" || "$wrapper" == "cursor" ]]; then
+        skill_scope="$(prompt_choice "Select $wrapper skill scope" "user" "project")"
         if [[ "$skill_scope" == "project" ]]; then
           echo "Enter the existing project directory containing the skill:"
           read -r project_dir
@@ -739,9 +770,9 @@ if [[ ${#initial_args[@]} -eq 0 ]]; then
       skills=("$skill_name")
       install_all=false
     else
-      wrapper="$(prompt_choice "Select an agent wrapper" "copilot" "claude" "codex")"
-      if [[ "$wrapper" == "codex" ]]; then
-        agent_scope="$(prompt_choice "Select Codex agent scope" "user" "project")"
+      wrapper="$(prompt_choice "Select an agent wrapper" "copilot" "claude" "codex" "cursor")"
+      if [[ "$wrapper" == "codex" || "$wrapper" == "cursor" ]]; then
+        agent_scope="$(prompt_choice "Select $wrapper agent scope" "user" "project")"
         if [[ "$agent_scope" == "project" ]]; then
           echo "Enter the existing project directory containing the agent:"
           read -r project_dir
@@ -815,7 +846,7 @@ if [[ "$source" == "local workshop skill" || "$source" == "local workshop conten
     exit 1
   fi
 
-  if [[ ( ${#agents[@]} -gt 0 || "$remove_all_agents" == true ) && -z "$project_dir" && "$wrapper" != "codex" ]]; then
+  if [[ ( ${#agents[@]} -gt 0 || "$remove_all_agents" == true ) && -z "$project_dir" && "$wrapper" != "codex" && "$wrapper" != "cursor" ]]; then
     echo "--project-dir is required when removing agents." >&2
     show_help >&2
     exit 1
@@ -844,8 +875,8 @@ if [[ "$source" == "local workshop skill" || "$source" == "local workshop conten
   fi
 
   if [[ "$install_all" == true || ${#skills[@]} -gt 0 ]]; then
-    if [[ "$wrapper" == "codex" ]]; then
-      echo "Codex local skill removal target: $(local_skills_target_dir)"
+    if [[ "$wrapper" == "codex" || "$wrapper" == "cursor" ]]; then
+      echo "$wrapper local skill removal target: $(local_skills_target_dir)"
     elif [[ "$wrapper" == "none" ]]; then
       echo "Local skill removal target: $WORKSHOP_TARGET_DIR/skills"
     else

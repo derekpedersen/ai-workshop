@@ -40,3 +40,9 @@ Examples include:
 - Samber Go skills: https://github.com/samber/cc-skills-golang/
 
 Use this repo to connect those upstream capabilities to your own agents and project conventions.
+
+## Cursor and Codex artifacts
+
+- Generate role-based agent artifacts for all supported wrappers with `python3 agents/manifest.py generate`; verify them with `python3 agents/manifest.py generate --check`.
+- Cursor Agents Window subagents use `.cursor/agents/<id>.md` with YAML frontmatter. Codex subagents use `.codex/agents/<id>.toml`.
+- Codex and Cursor skills use `SKILL.md` packages generated from local skill metadata and source guidance. Keep each wrapper's native scope and removal behavior explicit in `install.sh`, `list.sh`, and `uninstall.sh`.

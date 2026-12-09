@@ -22,4 +22,4 @@ The code-review skill is intentionally structured as a single capability with su
 
 Package directories contain `install.sh` and assistant-specific `wrappers/`; local skill directories do not. Root `--skill` and local `--all` select only local skills. Use root `--package` or `--skills` for upstream packages.
 
-Codex local skills are rendered from `manifest.json` metadata and each skill's `README.md` into native `SKILL.md` folders. Install to `.agents/skills/` in a selected project with `--project-dir`, or to `~/.agents/skills/` for the user scope. The Codex packager preserves reference and resource directories and refuses to overwrite an existing target.
+Codex and Cursor local skills are rendered from `manifest.json` metadata and each skill's `README.md` into native `SKILL.md` folders. Install to `.agents/skills/` for project Codex scope, `.cursor/skills/` for project Cursor scope, or the corresponding `~/.agents/skills/` and `~/.cursor/skills/` user directories. The packager preserves reference and resource directories and refuses to overwrite an existing target.

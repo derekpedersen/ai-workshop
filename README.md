@@ -107,11 +107,12 @@ Run the workshop's `install.sh` without arguments for interactive choices, or us
 /path/to/ai-workshop/install.sh --skill testing --wrapper codex --project-dir /path/to/project
 /path/to/ai-workshop/install.sh --agent developer --wrapper codex --project-dir /path/to/project
 /path/to/ai-workshop/install.sh --agent reviewer --wrapper codex
+/path/to/ai-workshop/install.sh --agent developer --wrapper cursor --project-dir /path/to/project
 ```
 
 Agent installs target the current project and include required agents and local guidance. External references are opt-in and target the current project through `npx skills add`; select `--wrapper copilot`, `claude`, `codex`, or `cursor` to target that assistant. With `--wrapper none` (the default), `--all` targets all assistants. Use `--project-dir /path/to/project` to select another existing project for agents or external references.
 
-The combined install requires `--wrapper` (including `none` for all assistants). Omitted or empty agent and `--skills` selections each default to all, so `--wrapper copilot` installs all workshop agents and requests every external package. Use `--agent johnny-5-alive` or `--agents reviewer developer` to select agents, and `--skills golang ub-mode` to select packages. `--wrapper claude` installs Claude Code agents under `.claude/agents/`; `--wrapper codex` installs custom agents as TOML under `.codex/agents/` when `--project-dir` is supplied, or under `$CODEX_HOME/agents/` (default `~/.codex/agents/`) otherwise. Codex agent-only installs are standalone; adding `--skills` opts into a combined install, which requires `--project-dir`. Codex agents can coexist with either VS Code agent format. Placeholder packages such as Docker report that no upstream library is configured. Singular `--skill` retains its existing individual-skill behavior. Failed external installs return an error; earlier installations are not rolled back.
+The combined install requires `--wrapper` (including `none` for all assistants). Omitted or empty agent and `--skills` selections each default to all, so `--wrapper copilot` installs all workshop agents and requests every external package. Use `--agent johnny-5-alive` or `--agents reviewer developer` to select agents, and `--skills golang ub-mode` to select packages. `--wrapper claude` installs Claude Code agents under `.claude/agents/`; `--wrapper codex` installs custom agents as TOML under `.codex/agents/` when `--project-dir` is supplied, or under `$CODEX_HOME/agents/` (default `~/.codex/agents/`) otherwise. `--wrapper cursor` installs custom subagents as Markdown under `.cursor/agents/` when `--project-dir` is supplied, or `~/.cursor/agents/` otherwise. Codex and Cursor agent-only installs are standalone; adding `--skills` opts into a combined install, which requires `--project-dir`. Codex/Cursor agents can coexist with either VS Code agent format. Placeholder packages such as Docker report that no upstream library is configured. Singular `--skill` retains its existing individual-skill behavior. Failed external installs return an error; earlier installations are not rolled back.
 
 List all installed agent formats, or filter to one harness:
 
@@ -119,14 +120,15 @@ List all installed agent formats, or filter to one harness:
 ./list.sh --source agents --project-dir /path/to/project
 ./list.sh --source agents --wrapper claude --project-dir /path/to/project
 ./list.sh --source agents --wrapper codex
+./list.sh --source agents --wrapper cursor
 ./uninstall.sh --source local --agent johnny-5-alive --wrapper claude --project-dir /path/to/project
 ```
 
-A project may contain only one VS Code agent format at a time because VS Code discovers both `.github/agents/` and `.claude/agents/`. Codex agents under `.codex/agents/` can coexist with either. The default agent listing reports each installed harness and path while flagging pre-existing Copilot/Claude duplicates. To switch VS Code formats, first remove the installed set with `./uninstall.sh --source local --all-agents --wrapper <copilot|claude> --project-dir /path/to/project`.
+A project may contain only one VS Code agent format at a time because VS Code discovers both `.github/agents/` and `.claude/agents/`. Codex agents under `.codex/agents/` and Cursor agents under `.cursor/agents/` can coexist with either. The default agent listing reports each installed harness and path while flagging pre-existing Copilot/Claude duplicates. To switch VS Code formats, first remove the installed set with `./uninstall.sh --source local --all-agents --wrapper <copilot|claude> --project-dir /path/to/project`.
 
 Claude Code agents can be started as the main session with `claude --agent johnny-5-alive`. When invoked as a subagent, questions and approval requests must be relayed through the parent conversation. Agent instructions guide behavior but are not a technical sandbox.
 
-Non-Codex local workshop skills are copied to `~/.ai-workshop/skills` (or `$AI_WORKSHOP_TARGET_DIR/skills`). With `--wrapper codex`, local skill guidance is packaged as Codex `SKILL.md` folders under `<project>/.agents/skills/` when `--project-dir` is supplied, or `~/.agents/skills/` otherwise. Codex agent installs are tracked under `.ai-workshop/installed-agents/codex`; uninstall preserves Codex skill or agent files modified after installation. Python, Docker, and Vue external references are placeholders; Go and ub-mode install verified upstream skills. Reference installs require Node.js and network access. Run `./install.sh --help` for all options.
+Other local workshop wrappers copy skills to `~/.ai-workshop/skills` (or `$AI_WORKSHOP_TARGET_DIR/skills`). Codex and Cursor use native `SKILL.md` folders under project `.agents/skills/` or `.cursor/skills/`; with no `--project-dir`, Codex uses `~/.agents/skills/` and Cursor uses `~/.cursor/skills/`. Uninstall preserves modified or unmanaged Codex/Cursor skill and agent files. Python, Docker, and Vue external references are placeholders; Go and ub-mode install verified upstream skills. Reference installs require Node.js and network access. Run `./install.sh --help` for all options.
 
 ## Skills
 
