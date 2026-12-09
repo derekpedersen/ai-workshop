@@ -33,7 +33,7 @@ write_report() {
   if [[ "$failures" -eq 0 ]]; then
     cat >"$junit_file" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="local-lifecycle-smoke" tests="49" failures="0">
+<testsuite name="local-lifecycle-smoke" tests="54" failures="0">
   <testcase classname="ci.smoke" name="specific skill lifecycle"/>
   <testcase classname="ci.smoke" name="all skills lifecycle"/>
   <testcase classname="ci.smoke" name="specific agent lifecycle"/>
@@ -80,6 +80,11 @@ write_report() {
   <testcase classname="ci.smoke" name="claude generated format"/>
   <testcase classname="ci.smoke" name="single-format agent installs and aggregate listing"/>
   <testcase classname="ci.smoke" name="Claude harness exclusivity and duplicate listing"/>
+  <testcase classname="ci.smoke" name="Codex project skill lifecycle"/>
+  <testcase classname="ci.smoke" name="Codex user skill modified-file preservation"/>
+  <testcase classname="ci.smoke" name="Codex project agent lifecycle and combined install"/>
+  <testcase classname="ci.smoke" name="Codex combined agent and external package install"/>
+  <testcase classname="ci.smoke" name="Codex user agent modified-file preservation"/>
   <testcase classname="ci.smoke" name="claude shared helper retention"/>
   <testcase classname="ci.smoke" name="claude conflict safety"/>
   <testcase classname="ci.smoke" name="claude modified agent preservation"/>
@@ -95,7 +100,7 @@ EOF
     done
     cat >"$junit_file" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="local-lifecycle-smoke" tests="49" failures="${failures}">
+<testsuite name="local-lifecycle-smoke" tests="54" failures="${failures}">
 ${failure_xml}</testsuite>
 EOF
   fi
@@ -108,10 +113,11 @@ export AI_WORKSHOP_TARGET_DIR="$tmp_root/workshop-target"
 mkdir -p "$AI_WORKSHOP_TARGET_DIR"
 
 generator_project="$tmp_root/generator-project"
-mkdir -p "$generator_project/.github" "$generator_project/.claude"
+mkdir -p "$generator_project/.github" "$generator_project/.claude" "$generator_project/.codex"
 cp -R agents skills "$generator_project/"
 cp -R .github/agents "$generator_project/.github/"
 cp -R .claude/agents "$generator_project/.claude/"
+cp -R .codex/agents "$generator_project/.codex/"
 if python3 "$generator_project/agents/manifest.py" generate --check >/dev/null &&
    printf '\nGeneration test guidance\n' >> "$generator_project/skills/testing/README.md" &&
    ! python3 "$generator_project/agents/manifest.py" generate --check >/dev/null 2>&1 &&
@@ -162,7 +168,7 @@ role_artifacts_complete=true
 for role_readme in agents/*/README.md; do
   role_dir="${role_readme%/README.md}"
   role_id="${role_dir##*/}"
-  if [[ ! -f ".github/agents/$role_id.agent.md" || ! -f ".claude/agents/$role_id.md" ]]; then
+  if [[ ! -f ".github/agents/$role_id.agent.md" || ! -f ".claude/agents/$role_id.md" || ! -f ".codex/agents/$role_id.toml" ]]; then
     role_artifacts_complete=false
   fi
 done
@@ -299,7 +305,7 @@ fi
 
 interactive_project="$tmp_root/interactive-project"
 mkdir -p "$interactive_project"
-if (cd "$interactive_project" && printf '2\n2\n1\n' | "$ROOT_DIR/install.sh" >/dev/null 2>&1) &&
+if (cd "$interactive_project" && printf '2\n2\n1\n1\n' | "$ROOT_DIR/install.sh" >/dev/null 2>&1) &&
    [[ -n "$(find "$interactive_project/.github/agents" -name '*.agent.md' -print -quit 2>/dev/null)" ]]; then
   pass "Interactive agent install defaults to the current directory"
 else
@@ -686,12 +692,13 @@ else
 fi
 
 delegation_root="$tmp_root/delegation-workshop"
-mkdir -p "$delegation_root/.github" "$delegation_root/.claude"
+mkdir -p "$delegation_root/.github" "$delegation_root/.claude" "$delegation_root/.codex"
 cp "$ROOT_DIR/install.sh" "$delegation_root/"
 cp -R "$ROOT_DIR/skills" "$delegation_root/"
 cp -R "$ROOT_DIR/agents" "$delegation_root/"
 cp -R "$ROOT_DIR/.github/agents" "$delegation_root/.github/"
 cp -R "$ROOT_DIR/.claude/agents" "$delegation_root/.claude/"
+cp -R "$ROOT_DIR/.codex/agents" "$delegation_root/.codex/"
 printf '#!/usr/bin/env bash\nnpx fake-docker\n' > "$delegation_root/skills/docker/install.sh"
 : > "$COMBINED_NPX_LOG"
 if "$delegation_root/install.sh" --skills docker --wrapper copilot --project-dir "$combined_project" >/dev/null &&
@@ -717,7 +724,7 @@ copilot_project="$tmp_root/copilot-project"
 mkdir -p "$copilot_project"
 if ./install.sh --agent reviewer --project-dir "$copilot_project" >/dev/null &&
    ! ./install.sh --agent developer --wrapper claude --project-dir "$copilot_project" >/dev/null 2>&1 &&
-   ./list.sh --source agents --project-dir "$copilot_project" | grep -Fqx 'reviewer: Copilot (.github/agents/reviewer.agent.md); Claude (not installed)' &&
+  ./list.sh --source agents --project-dir "$copilot_project" | grep -Fqx 'reviewer: Copilot (.github/agents/reviewer.agent.md); Claude (not installed); Codex (not installed)' &&
    ./list.sh --source agents --wrapper copilot --project-dir "$copilot_project" | grep -qx reviewer &&
    [[ -f "$copilot_project/.github/agents/reviewer.agent.md" && ! -e "$copilot_project/.claude/agents/developer.md" ]] &&
    ./uninstall.sh --source local --agent reviewer --project-dir "$copilot_project" >/dev/null &&
@@ -731,12 +738,12 @@ claude_project="$tmp_root/claude-project"
 mkdir -p "$claude_project"
 if ./install.sh --agent reviewer --skills docker --wrapper claude --project-dir "$claude_project" >/dev/null &&
    ! ./install.sh --agent developer --project-dir "$claude_project" >/dev/null 2>&1 &&
-   ./list.sh --source agents --project-dir "$claude_project" | grep -Fqx 'reviewer: Copilot (not installed); Claude (.claude/agents/reviewer.md)' &&
+  ./list.sh --source agents --project-dir "$claude_project" | grep -Fqx 'reviewer: Copilot (not installed); Claude (.claude/agents/reviewer.md); Codex (not installed)' &&
    ./list.sh --source agents --wrapper claude --project-dir "$claude_project" | grep -qx reviewer &&
    [[ -f "$claude_project/.claude/agents/reviewer.md" && ! -e "$claude_project/.github/agents/developer.agent.md" ]] &&
    mkdir -p "$claude_project/.github/agents" &&
    cp .github/agents/reviewer.agent.md "$claude_project/.github/agents/reviewer.agent.md" &&
-   ./list.sh --source agents --project-dir "$claude_project" | grep -Fqx 'reviewer: Copilot (.github/agents/reviewer.agent.md); Claude (.claude/agents/reviewer.md) [DUPLICATE: mixed formats]'; then
+  ./list.sh --source agents --project-dir "$claude_project" | grep -Fqx 'reviewer: Copilot (.github/agents/reviewer.agent.md); Claude (.claude/agents/reviewer.md) [DUPLICATE: mixed VS Code formats]; Codex (not installed)'; then
   pass "Claude install rejects mixed Copilot agents and lists duplicates"
 else
   fail "Claude harness exclusivity or duplicate listing failed"
@@ -777,10 +784,84 @@ else
   fail "Claude uninstall did not preserve a modified agent"
 fi
 
+codex_skill_project="$tmp_root/codex-skill-project"
+mkdir -p "$codex_skill_project"
+if ./install.sh --source local --skill project-planning --wrapper codex --project-dir "$codex_skill_project" >/dev/null &&
+   grep -Fxq 'name: "project-planning"' "$codex_skill_project/.agents/skills/project-planning/SKILL.md" &&
+  codex_skill_listing="$(./list.sh --source local --wrapper codex --project-dir "$codex_skill_project")" &&
+  grep -qx project-planning <<<"$codex_skill_listing" &&
+   ./uninstall.sh --source local --skill project-planning --wrapper codex --project-dir "$codex_skill_project" >/dev/null &&
+   [[ ! -e "$codex_skill_project/.agents/skills/project-planning" ]]; then
+  pass "Codex project skill install/list/uninstall lifecycle"
+else
+  fail "Codex project skill lifecycle failed"
+fi
+
+codex_user_home="$tmp_root/codex-user-home"
+mkdir -p "$codex_user_home"
+if HOME="$codex_user_home" ./install.sh --source local --skill testing --wrapper codex >/dev/null &&
+   HOME="$codex_user_home" ./list.sh --source local --wrapper codex | grep -qx testing &&
+  mkdir -p "$codex_user_home/.agents/skills/testing/user-empty-dir" &&
+   printf '\nuser edit\n' >> "$codex_user_home/.agents/skills/testing/SKILL.md" &&
+   ! HOME="$codex_user_home" ./uninstall.sh --source local --skill testing --wrapper codex >/dev/null 2>&1 &&
+  grep -Fq 'user edit' "$codex_user_home/.agents/skills/testing/SKILL.md" &&
+  [[ -d "$codex_user_home/.agents/skills/testing/user-empty-dir" ]]; then
+  pass "Codex user skill uninstall preserves modified files"
+else
+  fail "Codex user skill lifecycle or modified-file preservation failed"
+fi
+
+codex_agent_project="$tmp_root/codex-agent-project"
+mkdir -p "$codex_agent_project"
+codex_conflict_project="$tmp_root/codex-conflict-project"
+mkdir -p "$codex_conflict_project/.codex/agents"
+cp .codex/agents/reviewer.toml "$codex_conflict_project/.codex/agents/reviewer.toml"
+if ! ./install.sh --agent reviewer --wrapper codex --project-dir "$codex_conflict_project" >/dev/null 2>&1 &&
+  [[ ! -e "$codex_conflict_project/.ai-workshop/installed-agents/codex/reviewer.agent" ]] &&
+  ./install.sh --agent reviewer --project-dir "$codex_agent_project" >/dev/null &&
+   ! ./install.sh --agent reviewer --skills docker --wrapper codex >/dev/null 2>&1 &&
+   ./install.sh --agent developer --wrapper codex --project-dir "$codex_agent_project" >/dev/null &&
+   [[ -f "$codex_agent_project/.github/agents/reviewer.agent.md" ]] &&
+   [[ -f "$codex_agent_project/.codex/agents/developer.toml" ]] &&
+   [[ -f "$codex_agent_project/.codex/agents/solutions-architect.toml" ]] &&
+   [[ -f "$codex_agent_project/.codex/agents/test-validator.toml" ]] &&
+   ./list.sh --source agents --wrapper codex --project-dir "$codex_agent_project" | grep -q 'developer (' &&
+   ./list.sh --source agents --project-dir "$codex_agent_project" | grep -Fq 'Codex (.codex/agents/developer.toml)' &&
+   ./uninstall.sh --source local --agent developer --wrapper codex --project-dir "$codex_agent_project" >/dev/null &&
+   [[ ! -e "$codex_agent_project/.codex/agents/developer.toml" && -f "$codex_agent_project/.github/agents/reviewer.agent.md" ]]; then
+  pass "Codex project agents preserve Copilot coexistence and combined-install scope"
+else
+  fail "Codex project agent lifecycle or combined-install behavior failed"
+fi
+
+codex_combined_project="$tmp_root/codex-combined-project"
+mkdir -p "$codex_combined_project"
+if ./install.sh --agent reviewer --skills docker --wrapper codex --project-dir "$codex_combined_project" > "$tmp_root/codex-combined-output" 2>&1 &&
+   [[ -f "$codex_combined_project/.codex/agents/reviewer.toml" ]] &&
+   grep -Fq 'Processed reference packages: docker' "$tmp_root/codex-combined-output" &&
+   ./uninstall.sh --source local --agent reviewer --wrapper codex --project-dir "$codex_combined_project" >/dev/null &&
+   [[ ! -e "$codex_combined_project/.codex/agents/reviewer.toml" ]]; then
+  pass "Codex combined agent and external package install"
+else
+  fail "Codex combined install did not target the selected project"
+fi
+
+codex_agent_home="$tmp_root/codex-agent-home"
+mkdir -p "$codex_agent_home"
+if CODEX_HOME="$codex_agent_home" ./install.sh --agent reviewer --wrapper codex >/dev/null &&
+   CODEX_HOME="$codex_agent_home" ./list.sh --source agents --wrapper codex | grep -Fq "reviewer ($codex_agent_home/agents/reviewer.toml)" &&
+   printf '\nuser edit\n' >> "$codex_agent_home/agents/reviewer.toml" &&
+  CODEX_HOME="$codex_agent_home" ./uninstall.sh --source local --agent reviewer --wrapper codex >/dev/null 2>&1 &&
+   grep -Fq 'user edit' "$codex_agent_home/agents/reviewer.toml"; then
+  pass "Codex user agent uninstall preserves modified files"
+else
+  fail "Codex user agent lifecycle or modified-file preservation failed"
+fi
+
 interactive_all_project="$tmp_root/interactive-all-project"
 mkdir -p "$interactive_all_project"
 all_agents_choice="$(($(python3 "$ROOT_DIR/agents/manifest.py" list | wc -l) + 1))"
-if (cd "$interactive_all_project" && printf '2\n2\n%s\n' "$all_agents_choice" | "$ROOT_DIR/install.sh" >/dev/null 2>&1) &&
+if (cd "$interactive_all_project" && printf '2\n2\n1\n%s\n' "$all_agents_choice" | "$ROOT_DIR/install.sh" >/dev/null 2>&1) &&
    [[ -f "$interactive_all_project/.github/agents/developer.agent.md" ]] &&
    [[ -f "$interactive_all_project/.github/agents/reviewer.agent.md" ]] &&
    [[ -f "$interactive_all_project/.github/agents/test-validator.agent.md" ]]; then
