@@ -135,7 +135,9 @@ Each agent is intended to represent a specific perspective or execution role in 
 
 ### Use the Copilot solutions architect
 
-The [Solutions Architect](.github/agents/solutions-architect.agent.md) analyzes the request before asking a small set of targeted questions. It uses answers to narrow any follow-up questions, then recommends a design and explains the tradeoffs. When consulted by another agent, it returns questions to that agent, which relays them to the user and supplies the answers in a follow-up consultation.
+The [Solutions Architect](.github/agents/solutions-architect.agent.md) analyzes the request before asking a small set of targeted questions. It uses answers to narrow any follow-up questions, then writes an implementation plan with its recommended design and tradeoffs. When consulted by another agent, it returns questions to that agent, which relays them to the user and supplies the answers in a follow-up consultation.
+
+Plans are written under `.ai-workshop/plans/` in the target project: one file for a small task, or an index and ordered phase files for larger work. New plans use an unused name and do not overwrite existing plans. The Developer presents plan links and waits for explicit approval before implementing, then updates progress and blockers as it completes verified steps. Plans are not automatically ignored by Git or excluded from review.
 
 Install it into another project with:
 
@@ -143,7 +145,7 @@ Install it into another project with:
 ./install.sh --source local --agent solutions-architect --project-dir /path/to/project
 ```
 
-The former `architect` ID remains an alias. If a project has an older `architect.agent.md`, the installer blocks the new agent to avoid duplicate entries. Back up or reconcile the old file before removing it and reinstalling. Check any old `.ai-workshop/installed-agents/architect.*` ownership markers and reconcile them manually; the installer does not migrate or remove them automatically.
+The former `architect` ID is no longer accepted; use `solutions-architect`. If a project has an older `architect.agent.md`, the installer blocks the new agent to avoid duplicate entries. Back up or reconcile the old file before removing it and reinstalling. Check any old `.ai-workshop/installed-agents/architect.*` ownership markers and reconcile them manually; the installer does not migrate or remove them automatically.
 
 ### Use the Copilot reviewer
 
@@ -206,7 +208,7 @@ Install the developer and its helper agents into another project with:
 
 The installer resolves helper dependencies automatically. When copying the Developer file manually, also install the Solutions Architect, Test Validator, and Code Reviewer agent files. Uninstalling the developer releases its dependency references and removes unchanged helpers only when no other installed agent still needs them. Directly installed or customized helper files are preserved.
 
-The [Product Manager](.github/agents/product-manager.agent.md) also consults Solutions Architect when technical feasibility or architectural tradeoffs matter. Install it with `./install.sh --source local --agent product-manager --project-dir /path/to/project`; the installer includes the architect. Both roles skip architecture consultation for work that does not need it.
+The [Product Manager](.github/agents/product-manager.agent.md) also consults Solutions Architect when technical feasibility or architectural tradeoffs matter. Install it with `./install.sh --source local --agent product-manager --project-dir /path/to/project`; the installer includes Solutions Architect. Both roles skip architecture consultation for work that does not need it.
 
 The generator discovers roles in `agents/<id>/README.md` and creates their checked-in `.github/agents/` artifacts. Add an entry to [`agents/manifest.json`](agents/manifest.json) when a role needs explicit metadata, tool restrictions, skill guidance, or helper dependencies; otherwise its name and description are derived from its directory and README, and VS Code supplies default tools. Run `python3 agents/manifest.py generate` after changing sources, or `python3 agents/manifest.py generate --check` to detect stale artifacts. Install, list, uninstall, and CI use the discovered roles and manifest; CI also checks generated content and dependency cycles.
 

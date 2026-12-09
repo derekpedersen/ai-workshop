@@ -5,15 +5,15 @@
       "id": "solutions-architect",
       "category": "local",
       "displayName": "Solutions Architect",
-      "description": "Analyze architecture requests, ask focused discovery questions, and recommend solutions with clear tradeoffs.",
+      "description": "Analyze architecture requests, ask focused discovery questions, and write actionable implementation plans with clear tradeoffs.",
       "argumentHint": "Describe the architecture challenge or proposed solution",
       "tools": null,
       "harness": "vscode-copilot",
       "adapterFile": ".github/agents/solutions-architect.agent.md",
       "instructionsFile": "agents/solutions-architect/README.md",
-      "requiredSkills": ["requirements-discovery", "architecture-design"],
+      "requiredSkills": ["requirements-discovery", "architecture-design", "project-planning"],
       "requiredAgents": [],
-      "aliases": ["architect"],
+      "aliases": [],
       "legacyPaths": [".github/agents/architect.agent.md"]
     },
     {

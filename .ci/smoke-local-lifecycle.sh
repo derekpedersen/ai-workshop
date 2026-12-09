@@ -33,7 +33,7 @@ write_report() {
   if [[ "$failures" -eq 0 ]]; then
     cat >"$junit_file" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="local-lifecycle-smoke" tests="30" failures="0">
+<testsuite name="local-lifecycle-smoke" tests="31" failures="0">
   <testcase classname="ci.smoke" name="specific skill lifecycle"/>
   <testcase classname="ci.smoke" name="all skills lifecycle"/>
   <testcase classname="ci.smoke" name="specific agent lifecycle"/>
@@ -60,10 +60,11 @@ write_report() {
   <testcase classname="ci.smoke" name="legacy thin adapter preservation"/>
   <testcase classname="ci.smoke" name="automatic agent directory discovery"/>
   <testcase classname="ci.smoke" name="all role artifacts generated"/>
-  <testcase classname="ci.smoke" name="architect alias lifecycle"/>
+  <testcase classname="ci.smoke" name="solutions architect lifecycle and alias rejection"/>
   <testcase classname="ci.smoke" name="legacy architect preservation"/>
   <testcase classname="ci.smoke" name="product manager architect lifecycle"/>
   <testcase classname="ci.smoke" name="shared architect retention"/>
+  <testcase classname="ci.smoke" name="generated plan handoff guidance"/>
 </testsuite>
 EOF
   else
@@ -76,7 +77,7 @@ EOF
     done
     cat >"$junit_file" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="local-lifecycle-smoke" tests="30" failures="${failures}">
+<testsuite name="local-lifecycle-smoke" tests="31" failures="${failures}">
 ${failure_xml}</testsuite>
 EOF
   fi
@@ -103,6 +104,19 @@ if python3 "$generator_project/agents/manifest.py" generate --check >/dev/null &
   pass "Agent generation detects source drift and recreates missing artifacts"
 else
   fail "Agent generation or drift detection failed"
+fi
+
+if grep -Fq '.ai-workshop/plans/' .github/agents/solutions-architect.agent.md &&
+   grep -Fq 'ordered phase files' .github/agents/solutions-architect.agent.md &&
+   grep -Fq 'Never overwrite another plan' .github/agents/solutions-architect.agent.md &&
+   grep -Fq 'Only create or update the current task' .github/agents/solutions-architect.agent.md &&
+   grep -q '^# Project Planning' .github/agents/solutions-architect.agent.md &&
+   grep -Fq 'wait for explicit user approval' .github/agents/developer.agent.md &&
+   grep -Fq 'record blockers' .github/agents/developer.agent.md &&
+   grep -Fq 'Share the plan links' .github/agents/product-manager.agent.md; then
+  pass "Generated agents contain the scoped plan handoff guidance"
+else
+  fail "Generated plan handoff guidance is incomplete"
 fi
 
 discovered_project="$tmp_root/discovered-project"
@@ -136,20 +150,22 @@ else
   fail "A role is missing its generated agent"
 fi
 
-architect_project="$tmp_root/architect-project"
-mkdir -p "$architect_project"
-if ./install.sh --source local --agent architect --project-dir "$architect_project" >/dev/null &&
-   [[ -f "$architect_project/.github/agents/solutions-architect.agent.md" ]] &&
-   [[ ! -e "$architect_project/.github/agents/architect.agent.md" && ! -e "$architect_project/skills" ]] &&
-   grep -q '^# Requirements Discovery' "$architect_project/.github/agents/solutions-architect.agent.md" &&
-   grep -q '^# Architecture Design' "$architect_project/.github/agents/solutions-architect.agent.md" &&
-   grep -q 'Do not ask generic openers' "$architect_project/.github/agents/solutions-architect.agent.md" &&
-   ./list.sh --source agents --project-dir "$architect_project" | grep -qx 'solutions-architect' &&
-   ./uninstall.sh --source local --agent architect --project-dir "$architect_project" >/dev/null &&
-   [[ ! -e "$architect_project/.github/agents/solutions-architect.agent.md" ]]; then
-  pass "Architect alias installs and removes the standalone Solutions Architect"
+solutions_project="$tmp_root/solutions-architect-project"
+mkdir -p "$solutions_project"
+if ! ./install.sh --source local --agent architect --project-dir "$solutions_project" >/dev/null 2>&1 &&
+   ! ./uninstall.sh --source local --agent architect --project-dir "$solutions_project" >/dev/null 2>&1 &&
+   ./install.sh --source local --agent solutions-architect --project-dir "$solutions_project" >/dev/null &&
+   [[ -f "$solutions_project/.github/agents/solutions-architect.agent.md" ]] &&
+   [[ ! -e "$solutions_project/.github/agents/architect.agent.md" && ! -e "$solutions_project/skills" ]] &&
+   grep -q '^# Requirements Discovery' "$solutions_project/.github/agents/solutions-architect.agent.md" &&
+   grep -q '^# Architecture Design' "$solutions_project/.github/agents/solutions-architect.agent.md" &&
+   grep -q 'Do not ask generic openers' "$solutions_project/.github/agents/solutions-architect.agent.md" &&
+   ./list.sh --source agents --project-dir "$solutions_project" | grep -qx 'solutions-architect' &&
+   ./uninstall.sh --source local --agent solutions-architect --project-dir "$solutions_project" >/dev/null &&
+   [[ ! -e "$solutions_project/.github/agents/solutions-architect.agent.md" ]]; then
+  pass "Solutions Architect installs and removes; the old alias is rejected"
 else
-  fail "Architect alias lifecycle failed"
+  fail "Solutions Architect lifecycle or alias rejection failed"
 fi
 
 legacy_architect_project="$tmp_root/legacy-architect-project"
@@ -158,8 +174,8 @@ printf '%s\n' 'custom legacy architect' > "$legacy_architect_project/.github/age
 printf '%s\n' 'legacy ownership' > "$legacy_architect_project/.ai-workshop/installed-agents/architect.agent"
 printf '%s\n' 'legacy direct install' > "$legacy_architect_project/.ai-workshop/installed-agents/architect.direct"
 if ./list.sh --source agents --project-dir "$legacy_architect_project" | grep -q 'solutions-architect (legacy install;' &&
-   ! ./install.sh --source local --agent architect --project-dir "$legacy_architect_project" >/dev/null 2>&1 &&
-   ! ./uninstall.sh --source local --agent architect --project-dir "$legacy_architect_project" >/dev/null 2>&1 &&
+  ! ./install.sh --source local --agent solutions-architect --project-dir "$legacy_architect_project" >/dev/null 2>&1 &&
+  ! ./uninstall.sh --source local --agent solutions-architect --project-dir "$legacy_architect_project" >/dev/null 2>&1 &&
    grep -qx 'custom legacy architect' "$legacy_architect_project/.github/agents/architect.agent.md" &&
    grep -qx 'legacy ownership' "$legacy_architect_project/.ai-workshop/installed-agents/architect.agent" &&
    grep -qx 'legacy direct install' "$legacy_architect_project/.ai-workshop/installed-agents/architect.direct" &&
