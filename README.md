@@ -1,6 +1,6 @@
 # AI Workshop
 
-This repository is my AI Workshop: a structured space for building, testing, and refining AI-driven skills, agents, and workflows.
+This repository is my AI Workshop: a structured space for building, testing, and refining AI-driven skills and agents.
 
 The goal is to create a reusable, modular environment for experimenting with practical AI patterns across product, architecture, engineering, and delivery work.
 
@@ -36,12 +36,6 @@ ai-workshop/
 │   ├── product-manager/
 │   ├── solutions-architect/
 │
-├── workflows/
-│   ├── new-project/
-│   ├── feature-development/
-│   └── code-review/
-│
-├── prompts/
 ├── references/
 └── README.md
 ```
@@ -52,13 +46,13 @@ This workshop is organized to support:
 
 - reusable skills for focused technical and product work
 - specialized agents that embody different roles and responsibilities
-- repeatable workflows for common delivery patterns
-- prompt libraries and reference materials for experimentation
+- agent-defined processes for common delivery tasks
+- reference materials for experimentation
 - practical learning through real project-oriented examples
 
 ## Upstream skill sources
 
-This repository acts as the central workshop hub for organizing, curating, and applying reusable AI skills. It is not intended to replace proven upstream skill libraries; instead, it brings them together with project-specific workflows and prompts.
+This repository acts as the central workshop hub for organizing, curating, and applying reusable AI skills. It is not intended to replace proven upstream skill libraries; instead, it brings them together with agents.
 
 For Go-focused capabilities, this workshop uses [samber/cc-skills-golang](https://github.com/samber/cc-skills-golang/) as a primary upstream source of reusable skills. The repository can be used as a central installation point for Go knowledge, while this workshop adds custom workflow orchestration, role-based agents, and project-specific patterns.
 
@@ -228,20 +222,9 @@ The installer also includes Solutions Architect, Test Validator, and Code Review
 
 The generator discovers roles in `agents/<id>/README.md` and creates their checked-in `.github/agents/` artifacts. Add an entry to [`agents/manifest.json`](agents/manifest.json) when a role needs explicit metadata, tool restrictions, skill guidance, or helper dependencies; otherwise its name and description are derived from its directory and README, and VS Code supplies default tools. Run `python3 agents/manifest.py generate` after changing sources, or `python3 agents/manifest.py generate --check` to detect stale artifacts. Install, list, uninstall, and CI use the discovered roles and manifest; CI also checks generated content and dependency cycles.
 
-## Workflows
+## References
 
-The `workflows/` section captures end-to-end delivery patterns such as:
-
-- new-project
-- feature-development
-- code-review
-
-These workflows connect skills and agents into structured execution paths for common tasks.
-
-## prompts and references
-
-- `prompts/` is for reusable prompts, templates, and role instructions.
-- `references/` is for research, design notes, external resources, and supporting documentation.
+The `references/` directory is for research, design notes, external resources, and supporting documentation.
 
 ## How to use this workshop
 
@@ -249,14 +232,13 @@ This repository is meant to evolve over time. The pattern is simple:
 
 1. define a useful skill
 2. assign it to an agent role
-3. connect the combination to a workflow
-4. capture prompts and references that support the work
+3. capture references that support the work
 
 The structure is intentionally modular so new capabilities can be added without disrupting the overall system.
 
 ## Current focus
 
-This is a living workshop and a foundation for future AI-assisted development patterns. The current structure is intended to grow into a practical library of reusable capabilities and team workflows.
+This is a living workshop and a foundation for future AI-assisted development patterns. The current structure is intended to grow into a practical library of reusable capabilities and agents.
 
 ## CI and validation
 

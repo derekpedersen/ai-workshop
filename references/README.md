@@ -53,7 +53,7 @@ references/
 
 This lets the same skill base be installed into different AI wrappers without duplicating the underlying setup logic.
 
-These upstream resources should be treated as reusable building blocks. This workshop adds the local curation layer: project-specific workflows, agents, prompts, and operating conventions.
+These upstream resources should be treated as reusable building blocks. This workshop adds the local curation layer: agents and operating conventions.
 
 ## Example workflow
 
@@ -61,14 +61,14 @@ A common pattern in this repo is:
 
 1. install the upstream Go skill pack
 2. select the relevant skill(s) for the task
-3. apply the matching workflow and agent role
-4. keep project-specific notes, prompts, and conventions here
+3. select the matching agent role
+4. keep project-specific notes and conventions here
 
 Example:
 
 ```bash
 npx skills add https://github.com/samber/cc-skills-golang --all
-# then use a project workflow for:
+# then use an appropriate agent for:
 # - new project setup
 # - refactoring a Go service
 # - testing and review

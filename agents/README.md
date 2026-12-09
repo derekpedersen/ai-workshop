@@ -1,6 +1,6 @@
 # Agents
 
-This directory contains specialized agents that combine skills, instructions, and workflow context to accomplish a task.
+This directory contains specialized agents that combine skills and instructions to accomplish a task.
 
 ## Included agents
 
@@ -11,7 +11,7 @@ This directory contains specialized agents that combine skills, instructions, an
 - reviewer
 - test-validator
 
-Agents should stay focused on roles, responsibilities, and system boundaries while delegating detailed work to skills and workflows.
+Agents should stay focused on roles, responsibilities, and system boundaries while using relevant skills for detailed guidance.
 
 ## Copilot workspace agents
 
