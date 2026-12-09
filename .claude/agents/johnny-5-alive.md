@@ -1,6 +1,7 @@
 ---
 name: "johnny-5-alive"
 description: "Plan and implement development work, iteratively fix P1 and P2 review findings, and ask which remaining P3 findings to address."
+user-invocable: false
 tools: ["Read", "Grep", "Glob", "Edit", "Write", "Bash", "Agent"]
 ---
 

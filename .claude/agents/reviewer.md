@@ -1,6 +1,7 @@
 ---
 name: "reviewer"
 description: "Use before pushing a branch or opening a pull request to inspect local Git changes and review them. Writes one findings report."
+user-invocable: false
 tools: ["Read", "Grep", "Glob", "Bash"]
 ---
 

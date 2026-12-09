@@ -31,8 +31,8 @@ Options:
   --project-dir <path>
       Existing project to inspect for installed workspace agents.
       Agent listing requires Python 3 to parse agents/manifest.json.
-    --wrapper <copilot|claude>
-      Agent target to inspect (default: copilot).
+  --wrapper <copilot|claude>
+      Filter agent listing to one harness (default: show both).
   --help
       Show this help text.
 
@@ -82,7 +82,75 @@ list_local_skills() {
   fi
 }
 
-list_project_agents() {
+agent_status_for_harness() {
+  local agent_id="$1"
+  local harness="$2"
+  local agent_dir agent_suffix target_file target_instructions path_label
+  local required_agents dependency legacy_path
+  local present=false complete=true legacy_present=false
+  local dependencies=() legacy_paths=()
+
+  resolve_agent "$agent_id" || return 1
+  agent_id="$AGENT_ID"
+  required_agents="$AGENT_REQUIRED_AGENTS"
+
+  if [[ "$harness" == "claude" ]]; then
+    agent_dir="$project_dir/.claude/agents"
+    agent_suffix=".md"
+    target_file="$agent_dir/$agent_id$agent_suffix"
+    target_instructions=""
+    path_label=".claude/agents/$agent_id$agent_suffix"
+  else
+    agent_dir="$project_dir/.github/agents"
+    agent_suffix=".agent.md"
+    target_file="$project_dir/$AGENT_FILE"
+    target_instructions="$project_dir/$AGENT_INSTRUCTIONS_FILE"
+    path_label="${AGENT_FILE#./}"
+  fi
+
+  if [[ -f "$target_file" || ( -n "$target_instructions" && -f "$target_instructions" ) ]]; then
+    present=true
+  fi
+  if [[ ! -f "$target_file" ]]; then
+    complete=false
+  fi
+
+  dependencies=()
+  if [[ "$required_agents" != "-" ]]; then
+    IFS=',' read -r -a dependencies <<< "$required_agents"
+  fi
+  for dependency in "${dependencies[@]}"; do
+    if [[ ! -f "$agent_dir/$dependency$agent_suffix" ]]; then
+      complete=false
+    fi
+  done
+
+  if [[ "$harness" != "claude" && "$AGENT_LEGACY_PATHS" != "-" ]]; then
+    IFS=',' read -r -a legacy_paths <<< "$AGENT_LEGACY_PATHS"
+  fi
+  if [[ "$harness" != "claude" && -f "$target_file" ]] && grep -Fq "$AGENT_INSTRUCTIONS_FILE" "$target_file"; then
+    legacy_present=true
+  fi
+  for legacy_path in "${legacy_paths[@]}"; do
+    if [[ -e "$project_dir/$legacy_path" ]]; then
+      present=true
+      legacy_present=true
+    fi
+  done
+
+  AGENT_LIST_PRESENT="$present"
+  if [[ "$present" == false ]]; then
+    AGENT_LIST_STATUS="not installed"
+  elif [[ "$legacy_present" == true ]]; then
+    AGENT_LIST_STATUS="legacy ($path_label)"
+  elif [[ "$complete" == true ]]; then
+    AGENT_LIST_STATUS="$path_label"
+  else
+    AGENT_LIST_STATUS="incomplete ($path_label)"
+  fi
+}
+
+list_project_agents_for_wrapper() {
   local agent_dir="$project_dir/.github/agents"
   local agent_suffix=".agent.md"
   local agent_id target_file target_instructions legacy_path dependency
@@ -153,6 +221,47 @@ list_project_agents() {
 
   if [[ "$count" -eq 0 ]]; then
     echo "No registered workspace agents installed in $agent_dir"
+  fi
+}
+
+list_project_agents_all_harnesses() {
+  local agent_id copilot_status claude_status copilot_present claude_present count=0
+
+  while IFS= read -r agent_id; do
+    [[ -n "$agent_id" ]] || continue
+    if ! resolve_agent "$agent_id"; then
+      continue
+    fi
+    agent_id="$AGENT_ID"
+    agent_status_for_harness "$agent_id" copilot || continue
+    copilot_status="$AGENT_LIST_STATUS"
+    copilot_present="$AGENT_LIST_PRESENT"
+    agent_status_for_harness "$agent_id" claude || continue
+    claude_status="$AGENT_LIST_STATUS"
+    claude_present="$AGENT_LIST_PRESENT"
+
+    if [[ "$copilot_present" == true && "$claude_present" == true ]]; then
+      printf '%s: Copilot (%s); Claude (%s) [DUPLICATE: mixed formats]\n' "$agent_id" "$copilot_status" "$claude_status"
+      count=$((count + 1))
+    elif [[ "$copilot_present" == true ]]; then
+      printf '%s: Copilot (%s); Claude (not installed)\n' "$agent_id" "$copilot_status"
+      count=$((count + 1))
+    elif [[ "$claude_present" == true ]]; then
+      printf '%s: Copilot (not installed); Claude (%s)\n' "$agent_id" "$claude_status"
+      count=$((count + 1))
+    fi
+  done < <(list_local_agents)
+
+  if [[ "$count" -eq 0 ]]; then
+    echo "No registered workspace agents installed in $project_dir"
+  fi
+}
+
+list_project_agents() {
+  if [[ "$wrapper_specified" == true ]]; then
+    list_project_agents_for_wrapper
+  else
+    list_project_agents_all_harnesses
   fi
 }
 
@@ -234,6 +343,7 @@ list_external_skills() {
 }
 
 wrapper="copilot"
+wrapper_specified=false
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --source)
@@ -254,6 +364,7 @@ while [[ $# -gt 0 ]]; do
         exit 1
       fi
       wrapper="$2"
+      wrapper_specified=true
       shift 2
       ;;
     -h|--help)

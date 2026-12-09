@@ -1,6 +1,7 @@
 ---
 name: "test-validator"
 description: "Use before pushing to run project-declared tests, lint, policy, and coverage checks. Reports validation results."
+user-invocable: false
 tools: ["Read", "Grep", "Glob", "Bash"]
 ---
 

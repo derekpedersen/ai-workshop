@@ -1,6 +1,7 @@
 ---
 name: "developer"
 description: "Implement a feature or bug fix, then run the local test validator and code reviewer before reporting completion."
+user-invocable: false
 tools: ["Read", "Grep", "Glob", "Edit", "Write", "Bash", "Agent"]
 ---
 

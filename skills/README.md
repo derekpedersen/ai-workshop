@@ -7,8 +7,6 @@ This directory contains local capability modules and packages that install upstr
 - project-planning
 - requirements-discovery
 - architecture-design
-- frontend-development
-- backend-development
 - code-review
 - testing
 

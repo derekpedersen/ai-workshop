@@ -46,6 +46,8 @@ Options:
         Install all local workspace agents.
   --project-dir <path>
       Existing project for agents or external references (default: current directory).
+      A project can contain only one workshop agent format at a time; remove agents
+      for the other harness before switching between Copilot and Claude.
   Agent management requires Python 3 for reading agents/manifest.json.
   --all
       Install all available skills for the selected source.
@@ -293,6 +295,46 @@ install_local_agent_files() {
   fi
 }
 
+preflight_agent_harness() {
+  local project_dir="$1"
+  local selected_harness other_harness agent other_path legacy_path
+  local legacy_paths=()
+
+  if [[ "$wrapper" == "claude" ]]; then
+    selected_harness="claude"
+    other_harness="copilot"
+  else
+    selected_harness="copilot"
+    other_harness="claude"
+  fi
+
+  while IFS= read -r agent; do
+    [[ -n "$agent" ]] || continue
+    resolve_agent "$agent" || continue
+    if [[ "$other_harness" == "copilot" ]]; then
+      other_path="$project_dir/$AGENT_FILE"
+    else
+      other_path="$project_dir/.claude/agents/$AGENT_ID.md"
+    fi
+    if [[ -e "$other_path" ]]; then
+      echo "Agent harness conflict: $AGENT_ID already exists at $other_path." >&2
+      echo "This project supports one workshop agent format at a time. Remove or migrate the existing copy before installing $selected_harness agents; no files were changed." >&2
+      return 1
+    fi
+    if [[ "$other_harness" == "copilot" && "$AGENT_LEGACY_PATHS" != "-" ]]; then
+      IFS=',' read -r -a legacy_paths <<< "$AGENT_LEGACY_PATHS"
+      for legacy_path in "${legacy_paths[@]}"; do
+        other_path="$project_dir/$legacy_path"
+        if [[ -e "$other_path" ]]; then
+          echo "Agent harness conflict: legacy $AGENT_ID agent exists at $other_path." >&2
+          echo "This project supports one workshop agent format at a time. Remove or migrate the existing copy before installing $selected_harness agents; no files were changed." >&2
+          return 1
+        fi
+      done
+    fi
+  done < <(list_local_agents)
+}
+
 install_local_agents() {
   local project_dir="$1"
   shift
@@ -309,6 +351,10 @@ install_local_agents() {
 
   if [[ ${#roots[@]} -eq 0 ]]; then
     echo "No local agents selected." >&2
+    return 1
+  fi
+
+  if ! preflight_agent_harness "$project_dir"; then
     return 1
   fi
 

@@ -12,8 +12,6 @@ ai-workshop/
 │   ├── project-planning/
 │   ├── requirements-discovery/
 │   ├── architecture-design/
-│   ├── frontend-development/
-│   ├── backend-development/
 │   ├── code-review/
 │   ├── testing/
 │   ├── golang/
@@ -112,12 +110,15 @@ Agent installs target the current project and include required agents and local 
 
 The combined install requires `--wrapper` (including `none` for all assistants). Omitted or empty agent and `--skills` selections each default to all, so `--wrapper copilot` installs all workshop agents and requests every external package. Use `--agent johnny-5-alive` or `--agents reviewer developer` to select agents, and `--skills golang ub-mode` to select packages. `--wrapper claude` installs Claude Code agents under `.claude/agents/`; other wrappers retain the existing Copilot agent target. Placeholder packages such as Docker report that no upstream library is configured. Singular `--skill` retains its existing individual-skill behavior. Failed external installs return an error; earlier installations are not rolled back.
 
-Inspect or remove Claude agents independently of Copilot agents:
+List all installed agent formats, or filter to one harness:
 
 ```bash
+./list.sh --source agents --project-dir /path/to/project
 ./list.sh --source agents --wrapper claude --project-dir /path/to/project
 ./uninstall.sh --source local --agent johnny-5-alive --wrapper claude --project-dir /path/to/project
 ```
+
+A project may contain only one workshop agent format at a time because VS Code discovers both `.github/agents/` and `.claude/agents/`. The installer rejects mixed-format installs, and the default agent listing reports the harness and path while flagging pre-existing duplicates. To switch formats, first remove the installed set with `./uninstall.sh --source local --all-agents --wrapper <copilot|claude> --project-dir /path/to/project`.
 
 Claude Code agents can be started as the main session with `claude --agent johnny-5-alive`. When invoked as a subagent, questions and approval requests must be relayed through the parent conversation. Agent instructions guide behavior but are not a technical sandbox.
 

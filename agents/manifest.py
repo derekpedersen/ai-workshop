@@ -220,6 +220,7 @@ def render_claude_agent(agent, agents):
         "---",
         f"name: {json.dumps(agent['id'])}",
         f"description: {json.dumps(agent['description'])}",
+        "user-invocable: false",
     ]
     if agent["tools"] is not None:
         tools = []

@@ -33,7 +33,7 @@ write_report() {
   if [[ "$failures" -eq 0 ]]; then
     cat >"$junit_file" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="local-lifecycle-smoke" tests="48" failures="0">
+<testsuite name="local-lifecycle-smoke" tests="49" failures="0">
   <testcase classname="ci.smoke" name="specific skill lifecycle"/>
   <testcase classname="ci.smoke" name="all skills lifecycle"/>
   <testcase classname="ci.smoke" name="specific agent lifecycle"/>
@@ -78,7 +78,8 @@ write_report() {
   <testcase classname="ci.smoke" name="selected packages default agents"/>
   <testcase classname="ci.smoke" name="empty and multiple selections"/>
   <testcase classname="ci.smoke" name="claude generated format"/>
-  <testcase classname="ci.smoke" name="claude and copilot isolation"/>
+  <testcase classname="ci.smoke" name="single-format agent installs and aggregate listing"/>
+  <testcase classname="ci.smoke" name="Claude harness exclusivity and duplicate listing"/>
   <testcase classname="ci.smoke" name="claude shared helper retention"/>
   <testcase classname="ci.smoke" name="claude conflict safety"/>
   <testcase classname="ci.smoke" name="claude modified agent preservation"/>
@@ -94,7 +95,7 @@ EOF
     done
     cat >"$junit_file" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="local-lifecycle-smoke" tests="48" failures="${failures}">
+<testsuite name="local-lifecycle-smoke" tests="49" failures="${failures}">
 ${failure_xml}</testsuite>
 EOF
   fi
@@ -149,7 +150,7 @@ if ! python3 "$generator_project/agents/manifest.py" generate --check >/dev/null
    grep -q 'Use this role for discovery tests.' "$generator_project/.github/agents/sample-role.agent.md" &&
   grep -q 'Use this role for discovery tests.' "$generator_project/.claude/agents/sample-role.md" &&
    "$generator_project/install.sh" --agent sample-role --project-dir "$discovered_project" >/dev/null &&
-   "$generator_project/list.sh" --source agents --project-dir "$discovered_project" | grep -qx 'sample-role' &&
+  "$generator_project/list.sh" --source agents --wrapper copilot --project-dir "$discovered_project" | grep -qx 'sample-role' &&
    "$generator_project/uninstall.sh" --source local --agent sample-role --project-dir "$discovered_project" >/dev/null &&
    [[ ! -e "$discovered_project/.github/agents/sample-role.agent.md" ]]; then
   pass "New role directories generate and support the agent lifecycle"
@@ -181,7 +182,7 @@ if ! ./install.sh --source local --agent architect --project-dir "$solutions_pro
    grep -q '^# Requirements Discovery' "$solutions_project/.github/agents/solutions-architect.agent.md" &&
    grep -q '^# Architecture Design' "$solutions_project/.github/agents/solutions-architect.agent.md" &&
    grep -q 'Do not ask generic openers' "$solutions_project/.github/agents/solutions-architect.agent.md" &&
-   ./list.sh --source agents --project-dir "$solutions_project" | grep -qx 'solutions-architect' &&
+  ./list.sh --source agents --wrapper copilot --project-dir "$solutions_project" | grep -qx 'solutions-architect' &&
    ./uninstall.sh --source local --agent solutions-architect --project-dir "$solutions_project" >/dev/null &&
    [[ ! -e "$solutions_project/.github/agents/solutions-architect.agent.md" ]]; then
   pass "Solutions Architect installs and removes; the old alias is rejected"
@@ -194,7 +195,7 @@ mkdir -p "$legacy_architect_project/.github/agents" "$legacy_architect_project/.
 printf '%s\n' 'custom legacy architect' > "$legacy_architect_project/.github/agents/architect.agent.md"
 printf '%s\n' 'legacy ownership' > "$legacy_architect_project/.ai-workshop/installed-agents/architect.agent"
 printf '%s\n' 'legacy direct install' > "$legacy_architect_project/.ai-workshop/installed-agents/architect.direct"
-if ./list.sh --source agents --project-dir "$legacy_architect_project" | grep -q 'solutions-architect (legacy install;' &&
+if ./list.sh --source agents --wrapper copilot --project-dir "$legacy_architect_project" | grep -q 'solutions-architect (legacy install;' &&
   ! ./install.sh --source local --agent solutions-architect --project-dir "$legacy_architect_project" >/dev/null 2>&1 &&
   ! ./uninstall.sh --source local --agent solutions-architect --project-dir "$legacy_architect_project" >/dev/null 2>&1 &&
    grep -qx 'custom legacy architect' "$legacy_architect_project/.github/agents/architect.agent.md" &&
@@ -211,7 +212,7 @@ mkdir -p "$missing_helper_project/.github/agents"
 cp .github/agents/developer.agent.md "$missing_helper_project/.github/agents/"
 cp .github/agents/reviewer.agent.md .github/agents/test-validator.agent.md "$missing_helper_project/.github/agents/"
 cp .github/agents/product-manager.agent.md "$missing_helper_project/.github/agents/"
-if missing_helper_output="$(./list.sh --source agents --project-dir "$missing_helper_project")" &&
+if missing_helper_output="$(./list.sh --source agents --wrapper copilot --project-dir "$missing_helper_project")" &&
   grep -q 'developer (incomplete package)' <<<"$missing_helper_output" &&
   grep -q 'product-manager (incomplete package)' <<<"$missing_helper_output"; then
   pass "Agent listing detects missing helper agents"
@@ -223,7 +224,7 @@ thin_adapter_project="$tmp_root/thin-adapter-project"
 mkdir -p "$thin_adapter_project/.github/agents" "$thin_adapter_project/agents/reviewer"
 printf '%s\n' 'Read agents/reviewer/README.md' > "$thin_adapter_project/.github/agents/reviewer.agent.md"
 printf '%s\n' 'Existing role guidance' > "$thin_adapter_project/agents/reviewer/README.md"
-if ./list.sh --source agents --project-dir "$thin_adapter_project" | grep -q 'reviewer (legacy install;' &&
+if ./list.sh --source agents --wrapper copilot --project-dir "$thin_adapter_project" | grep -q 'reviewer (legacy install;' &&
    ! ./install.sh --source local --agent reviewer --project-dir "$thin_adapter_project" >/dev/null 2>&1 &&
    grep -q 'Existing role guidance' "$thin_adapter_project/agents/reviewer/README.md" &&
    grep -q 'Read agents/reviewer/README.md' "$thin_adapter_project/.github/agents/reviewer.agent.md"; then
@@ -263,7 +264,7 @@ if ./install.sh --source local --agent local-code-review --project-dir "$agent_p
   [[ -f "$agent_project/.github/agents/reviewer.agent.md" ]] &&
   [[ ! -e "$agent_project/agents" && ! -e "$agent_project/skills" ]] &&
   grep -q '^# Code Review' "$agent_project/.github/agents/reviewer.agent.md" &&
-   agent_list_output="$(./list.sh --source agents --project-dir "$agent_project")" &&
+  agent_list_output="$(./list.sh --source agents --wrapper copilot --project-dir "$agent_project")" &&
   grep -q "reviewer" <<<"$agent_list_output" &&
   ./uninstall.sh --source local --agent reviewer --project-dir "$agent_project" >/dev/null &&
   [[ ! -e "$agent_project/.github/agents/reviewer.agent.md" ]] &&
@@ -337,7 +338,7 @@ if ./install.sh --source local --agent test-validator --project-dir "$validator_
   [[ -f "$validator_project/.github/agents/test-validator.agent.md" ]] &&
   [[ ! -e "$validator_project/agents" && ! -e "$validator_project/skills" ]] &&
   grep -q '^# Testing' "$validator_project/.github/agents/test-validator.agent.md" &&
-  ./list.sh --source agents --project-dir "$validator_project" | grep -q "test-validator" &&
+  ./list.sh --source agents --wrapper copilot --project-dir "$validator_project" | grep -q "test-validator" &&
   ./uninstall.sh --source local --agent test-validator --project-dir "$validator_project" >/dev/null &&
   [[ ! -e "$validator_project/.github/agents/test-validator.agent.md" ]] &&
   [[ ! -e "$validator_project/agents/test-validator/README.md" ]] &&
@@ -357,7 +358,7 @@ if ./install.sh --source local --agent developer --project-dir "$developer_proje
   [[ ! -e "$developer_project/agents" && ! -e "$developer_project/skills" ]] &&
   grep -q '^## Completion checks' "$developer_project/.github/agents/developer.agent.md" &&
   grep -Fq 'agents: ["Test Validator", "Code Reviewer", "Solutions Architect"]' "$developer_project/.github/agents/developer.agent.md" &&
-  ./list.sh --source agents --project-dir "$developer_project" | grep -qx "developer" &&
+  ./list.sh --source agents --wrapper copilot --project-dir "$developer_project" | grep -qx "developer" &&
   ./uninstall.sh --source local --agent developer --project-dir "$developer_project" >/dev/null &&
   [[ ! -e "$developer_project/.github/agents/developer.agent.md" ]] &&
   [[ ! -e "$developer_project/.github/agents/solutions-architect.agent.md" ]] &&
@@ -382,7 +383,7 @@ if ./install.sh --source local --agent johnny-5-alive --project-dir "$johnny_pro
    grep -Fq 'Automatically address actionable `P1` and `P2` findings' "$johnny_project/.github/agents/johnny-5-alive.agent.md" &&
    grep -Fq 'Do not fix them without selection' "$johnny_project/.github/agents/johnny-5-alive.agent.md" &&
    grep -Fq 'repeated reviews make no progress' "$johnny_project/.github/agents/johnny-5-alive.agent.md" &&
-   johnny_list="$(./list.sh --source agents --project-dir "$johnny_project")" &&
+  johnny_list="$(./list.sh --source agents --wrapper copilot --project-dir "$johnny_project")" &&
    grep -qx 'johnny-5-alive' <<<"$johnny_list" &&
    ./uninstall.sh --source local --agent johnny-5-alive --project-dir "$johnny_project" >/dev/null &&
    [[ ! -e "$johnny_project/.github/agents/johnny-5-alive.agent.md" ]] &&
@@ -419,7 +420,7 @@ if ./install.sh --source local --agent product-manager --project-dir "$product_p
    grep -Fq 'agents: ["Solutions Architect"]' "$product_project/.github/agents/product-manager.agent.md" &&
    grep -q 'Relay its focused questions to the user' "$product_project/.github/agents/product-manager.agent.md" &&
    grep -q 'return the focused questions to the parent' "$product_project/.github/agents/solutions-architect.agent.md" &&
-   ./list.sh --source agents --project-dir "$product_project" | grep -qx 'product-manager' &&
+  ./list.sh --source agents --wrapper copilot --project-dir "$product_project" | grep -qx 'product-manager' &&
    ./uninstall.sh --source local --agent product-manager --project-dir "$product_project" >/dev/null &&
    [[ ! -e "$product_project/.github/agents/product-manager.agent.md" && ! -e "$product_project/.github/agents/solutions-architect.agent.md" ]]; then
   pass "Product Manager installs and removes its architect dependency"
@@ -576,11 +577,14 @@ else
 fi
 
 : > "$COMBINED_NPX_LOG"
-if (cd "$combined_project" && "$ROOT_DIR/install.sh" --skills golang --skills ub-mode --wrapper claude >/dev/null) &&
-   grep -Fxq "$(cd "$combined_project" && pwd -P)|--yes skills add https://github.com/samber/cc-skills-golang --skill * --agent claude-code --yes" "$COMBINED_NPX_LOG" &&
-   grep -Fxq "$(cd "$combined_project" && pwd -P)|--yes skills add https://github.com/unclebob/ub-mode --skill * --agent claude-code --yes" "$COMBINED_NPX_LOG" &&
-   "$ROOT_DIR/install.sh" --skills golang --wrapper none --project-dir "$combined_project" >/dev/null &&
-   grep -Fxq "$(cd "$combined_project" && pwd -P)|--yes skills add https://github.com/samber/cc-skills-golang --all" "$COMBINED_NPX_LOG"; then
+claude_reference_project="$tmp_root/claude-reference-project"
+base_reference_project="$tmp_root/base-reference-project"
+mkdir -p "$claude_reference_project" "$base_reference_project"
+if (cd "$claude_reference_project" && "$ROOT_DIR/install.sh" --skills golang --skills ub-mode --wrapper claude >/dev/null) &&
+  grep -Fxq "$(cd "$claude_reference_project" && pwd -P)|--yes skills add https://github.com/samber/cc-skills-golang --skill * --agent claude-code --yes" "$COMBINED_NPX_LOG" &&
+  grep -Fxq "$(cd "$claude_reference_project" && pwd -P)|--yes skills add https://github.com/unclebob/ub-mode --skill * --agent claude-code --yes" "$COMBINED_NPX_LOG" &&
+  "$ROOT_DIR/install.sh" --skills golang --wrapper none --project-dir "$base_reference_project" >/dev/null &&
+  grep -Fxq "$(cd "$base_reference_project" && pwd -P)|--yes skills add https://github.com/samber/cc-skills-golang --all" "$COMBINED_NPX_LOG"; then
   pass "Standalone reference shorthand respects the project and selected wrapper"
 else
   fail "Standalone reference shorthand or wrapper targeting failed"
@@ -699,6 +703,7 @@ fi
 unset COMBINED_NPX_LOG
 
 if grep -Fxq 'name: "johnny-5-alive"' .claude/agents/johnny-5-alive.md &&
+  grep -Fxq 'user-invocable: false' .claude/agents/johnny-5-alive.md &&
    grep -Fq '"Read", "Grep", "Glob", "Edit", "Write", "Bash", "Agent"' .claude/agents/johnny-5-alive.md &&
    grep -Fq 'Invoke required Claude agents by their IDs: test-validator, reviewer, solutions-architect.' .claude/agents/johnny-5-alive.md &&
    grep -Fq 'return questions and approval requests to the parent agent' .claude/agents/johnny-5-alive.md &&
@@ -708,18 +713,33 @@ else
   fail "Claude agent generation or guidance failed"
 fi
 
+copilot_project="$tmp_root/copilot-project"
+mkdir -p "$copilot_project"
+if ./install.sh --agent reviewer --project-dir "$copilot_project" >/dev/null &&
+   ! ./install.sh --agent developer --wrapper claude --project-dir "$copilot_project" >/dev/null 2>&1 &&
+   ./list.sh --source agents --project-dir "$copilot_project" | grep -Fqx 'reviewer: Copilot (.github/agents/reviewer.agent.md); Claude (not installed)' &&
+   ./list.sh --source agents --wrapper copilot --project-dir "$copilot_project" | grep -qx reviewer &&
+   [[ -f "$copilot_project/.github/agents/reviewer.agent.md" && ! -e "$copilot_project/.claude/agents/developer.md" ]] &&
+   ./uninstall.sh --source local --agent reviewer --project-dir "$copilot_project" >/dev/null &&
+   [[ ! -e "$copilot_project/.github/agents/reviewer.agent.md" ]]; then
+  pass "Copilot install rejects mixed Claude agents and lists its harness"
+else
+  fail "Copilot harness exclusivity or listing failed"
+fi
+
 claude_project="$tmp_root/claude-project"
 mkdir -p "$claude_project"
-if ./install.sh --agent reviewer --project-dir "$claude_project" >/dev/null &&
-   ./install.sh --agent reviewer --skills docker --wrapper claude --project-dir "$claude_project" >/dev/null &&
+if ./install.sh --agent reviewer --skills docker --wrapper claude --project-dir "$claude_project" >/dev/null &&
+   ! ./install.sh --agent developer --project-dir "$claude_project" >/dev/null 2>&1 &&
+   ./list.sh --source agents --project-dir "$claude_project" | grep -Fqx 'reviewer: Copilot (not installed); Claude (.claude/agents/reviewer.md)' &&
    ./list.sh --source agents --wrapper claude --project-dir "$claude_project" | grep -qx reviewer &&
-   ./uninstall.sh --source local --agent reviewer --wrapper claude --project-dir "$claude_project" >/dev/null &&
-   [[ -f "$claude_project/.github/agents/reviewer.agent.md" && ! -e "$claude_project/.claude/agents/reviewer.md" ]] &&
-   ./uninstall.sh --source local --agent reviewer --project-dir "$claude_project" >/dev/null &&
-   [[ ! -e "$claude_project/.github/agents/reviewer.agent.md" ]]; then
-  pass "Claude and Copilot ownership and removal are independent"
+   [[ -f "$claude_project/.claude/agents/reviewer.md" && ! -e "$claude_project/.github/agents/developer.agent.md" ]] &&
+   mkdir -p "$claude_project/.github/agents" &&
+   cp .github/agents/reviewer.agent.md "$claude_project/.github/agents/reviewer.agent.md" &&
+   ./list.sh --source agents --project-dir "$claude_project" | grep -Fqx 'reviewer: Copilot (.github/agents/reviewer.agent.md); Claude (.claude/agents/reviewer.md) [DUPLICATE: mixed formats]'; then
+  pass "Claude install rejects mixed Copilot agents and lists duplicates"
 else
-  fail "Claude and Copilot lifecycle isolation failed"
+  fail "Claude harness exclusivity or duplicate listing failed"
 fi
 
 claude_shared_project="$tmp_root/claude-shared-project"
