@@ -66,11 +66,11 @@ done
 
 package_dirs=()
 while IFS= read -r package_dir; do
-  package_dirs+=("$package_dir")
-done < <(find references -mindepth 1 -maxdepth 1 -type d | sort)
+  [[ -f "$package_dir/install.sh" || -d "$package_dir/wrappers" ]] && package_dirs+=("$package_dir")
+done < <(find skills -mindepth 1 -maxdepth 1 -type d | sort)
 
 if [[ ${#package_dirs[@]} -eq 0 ]]; then
-  fail "No reference packages found under references/"
+  fail "No external packages found under skills/"
 fi
 
 for package_dir in "${package_dirs[@]}"; do
@@ -113,7 +113,7 @@ done
 
 placeholder_packages=(python docker vue)
 for package in "${placeholder_packages[@]}"; do
-  package_dir="references/$package"
+  package_dir="skills/$package"
   install_script="$package_dir/install.sh"
   readme="$package_dir/README.md"
 

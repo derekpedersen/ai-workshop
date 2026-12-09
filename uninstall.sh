@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-REFERENCES_DIR="$ROOT_DIR/references"
+REFERENCES_DIR="$ROOT_DIR/skills"
 AGENT_MANIFEST_TOOL="$ROOT_DIR/agents/manifest.py"
 SKILLS_DIR="$ROOT_DIR/skills"
 WORKSHOP_TARGET_DIR="${AI_WORKSHOP_TARGET_DIR:-$HOME/.ai-workshop}"

@@ -15,7 +15,12 @@ ai-workshop/
 │   ├── frontend-development/
 │   ├── backend-development/
 │   ├── code-review/
-│   └── testing/
+│   ├── testing/
+│   ├── golang/
+│   ├── ub-mode/
+│   ├── docker/
+│   ├── python/
+│   └── vue/
 │
 ├── .github/
 │   └── agents/
@@ -36,7 +41,6 @@ ai-workshop/
 │   ├── product-manager/
 │   ├── solutions-architect/
 │
-├── references/
 └── README.md
 ```
 
@@ -222,9 +226,9 @@ The installer also includes Solutions Architect, Test Validator, and Code Review
 
 The generator discovers roles in `agents/<id>/README.md` and creates their checked-in `.github/agents/` artifacts. Add an entry to [`agents/manifest.json`](agents/manifest.json) when a role needs explicit metadata, tool restrictions, skill guidance, or helper dependencies; otherwise its name and description are derived from its directory and README, and VS Code supplies default tools. Run `python3 agents/manifest.py generate` after changing sources, or `python3 agents/manifest.py generate --check` to detect stale artifacts. Install, list, uninstall, and CI use the discovered roles and manifest; CI also checks generated content and dependency cycles.
 
-## References
+## Skill Packages
 
-The `references/` directory is for research, design notes, external resources, and supporting documentation.
+Each upstream package under `skills/` documents its source, installation, and status. Supporting materials for local skills live alongside the relevant skill.
 
 ## How to use this workshop
 

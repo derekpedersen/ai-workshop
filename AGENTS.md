@@ -11,14 +11,13 @@ Use this repo as a learning and experimentation space for AI-assisted product, a
 - Keep skills focused and reusable.
 - Keep agents role-based and task-oriented.
 - Keep agent processes end-to-end and clear.
-- Document supporting material in the references directory.
+- Keep supporting material with its relevant skill.
 - Favor modular structure over monolithic implementations.
 
 ## Project structure
 
-- `skills/`: reusable capability modules
+- `skills/`: local capability modules and upstream skill packages
 - `agents/`: role-oriented AI helpers
-- `references/`: supporting notes and resources
 
 ## Expectations
 

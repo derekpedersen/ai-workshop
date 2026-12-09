@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-REFERENCES_DIR="$ROOT_DIR/references"
+REFERENCES_DIR="$ROOT_DIR/skills"
 SKILLS_DIR="$ROOT_DIR/skills"
 AGENTS_DIR="$ROOT_DIR/.github/agents"
 AGENTS_MANIFEST_TOOL="$ROOT_DIR/agents/manifest.py"
@@ -97,7 +97,9 @@ list_local_skills() {
   local names=()
   if [[ -d "$SKILLS_DIR" ]]; then
     while IFS= read -r skill; do
-      names+=("$skill")
+      if [[ ! -f "$SKILLS_DIR/$skill/install.sh" ]]; then
+        names+=("$skill")
+      fi
     done < <(find "$SKILLS_DIR" -mindepth 1 -maxdepth 1 -type d | sed 's|.*/||' | sort)
   fi
   printf '%s\n' "${names[@]}"
@@ -181,7 +183,7 @@ install_local_skills() {
   echo "Installing local workshop skills into $target_dir"
   for skill in "${selected[@]}"; do
     local source_dir="$SKILLS_DIR/$skill"
-    if [[ ! -d "$source_dir" ]]; then
+    if [[ ! -d "$source_dir" || -f "$source_dir/install.sh" ]]; then
       echo "Local skill not found: $skill" >&2
       exit 1
     fi

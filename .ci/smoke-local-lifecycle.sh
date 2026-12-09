@@ -235,6 +235,8 @@ mkdir -p "$AI_WORKSHOP_TARGET_DIR"
 if ./install.sh --source local --all >/dev/null &&
    [[ -d "$AI_WORKSHOP_TARGET_DIR/skills/testing" ]] &&
    [[ -d "$AI_WORKSHOP_TARGET_DIR/skills/code-review" ]] &&
+  [[ ! -e "$AI_WORKSHOP_TARGET_DIR/skills/golang" && ! -e "$AI_WORKSHOP_TARGET_DIR/skills/docker" ]] &&
+  ! ./install.sh --source local --skill golang >/dev/null 2>&1 &&
    ./uninstall.sh --source local --all >/dev/null &&
    [[ -z "$(find "$AI_WORKSHOP_TARGET_DIR/skills" -mindepth 1 -maxdepth 1 -print -quit 2>/dev/null)" ]]; then
   pass "All-skills install/list/uninstall lifecycle"
@@ -616,8 +618,8 @@ fi
 delegation_root="$tmp_root/delegation-workshop"
 mkdir -p "$delegation_root"
 cp "$ROOT_DIR/install.sh" "$delegation_root/"
-cp -R "$ROOT_DIR/references" "$delegation_root/"
-printf '#!/usr/bin/env bash\nnpx fake-docker\n' > "$delegation_root/references/docker/install.sh"
+cp -R "$ROOT_DIR/skills" "$delegation_root/"
+printf '#!/usr/bin/env bash\nnpx fake-docker\n' > "$delegation_root/skills/docker/install.sh"
 : > "$COMBINED_NPX_LOG"
 if "$delegation_root/install.sh" --skills docker --wrapper copilot --project-dir "$combined_project" >/dev/null &&
    grep -Fxq "$(cd "$combined_project" && pwd -P)|fake-docker" "$COMBINED_NPX_LOG"; then
