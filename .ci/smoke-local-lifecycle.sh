@@ -33,7 +33,7 @@ write_report() {
   if [[ "$failures" -eq 0 ]]; then
     cat >"$junit_file" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="local-lifecycle-smoke" tests="31" failures="0">
+<testsuite name="local-lifecycle-smoke" tests="33" failures="0">
   <testcase classname="ci.smoke" name="specific skill lifecycle"/>
   <testcase classname="ci.smoke" name="all skills lifecycle"/>
   <testcase classname="ci.smoke" name="specific agent lifecycle"/>
@@ -65,6 +65,8 @@ write_report() {
   <testcase classname="ci.smoke" name="product manager architect lifecycle"/>
   <testcase classname="ci.smoke" name="shared architect retention"/>
   <testcase classname="ci.smoke" name="generated plan handoff guidance"/>
+  <testcase classname="ci.smoke" name="johnny 5 agent lifecycle"/>
+  <testcase classname="ci.smoke" name="johnny 5 shared helper retention"/>
 </testsuite>
 EOF
   else
@@ -77,7 +79,7 @@ EOF
     done
     cat >"$junit_file" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="local-lifecycle-smoke" tests="31" failures="${failures}">
+<testsuite name="local-lifecycle-smoke" tests="33" failures="${failures}">
 ${failure_xml}</testsuite>
 EOF
   fi
@@ -285,6 +287,7 @@ fi
 all_agents_project="$tmp_root/all-agents-project"
 mkdir -p "$all_agents_project"
 if ./install.sh --source local --all-agents --project-dir "$all_agents_project" >/dev/null &&
+  [[ -f "$all_agents_project/.github/agents/johnny-5-alive.agent.md" ]] &&
   [[ -f "$all_agents_project/.github/agents/solutions-architect.agent.md" ]] &&
   [[ -f "$all_agents_project/.github/agents/product-manager.agent.md" ]] &&
   [[ -f "$all_agents_project/.github/agents/developer.agent.md" ]] &&
@@ -292,6 +295,7 @@ if ./install.sh --source local --all-agents --project-dir "$all_agents_project" 
   [[ -f "$all_agents_project/.github/agents/test-validator.agent.md" ]] &&
   [[ ! -e "$all_agents_project/agents" && ! -e "$all_agents_project/skills" ]] &&
    ./uninstall.sh --source local --all-agents --project-dir "$all_agents_project" >/dev/null &&
+  [[ ! -e "$all_agents_project/.github/agents/johnny-5-alive.agent.md" ]] &&
   [[ ! -e "$all_agents_project/.github/agents/developer.agent.md" ]] &&
   [[ ! -e "$all_agents_project/.github/agents/solutions-architect.agent.md" ]] &&
   [[ ! -e "$all_agents_project/.github/agents/product-manager.agent.md" ]] &&
@@ -343,6 +347,48 @@ if ./install.sh --source local --agent developer --project-dir "$developer_proje
   pass "Developer dependency install/list/uninstall lifecycle"
 else
   fail "Developer dependency lifecycle failed"
+fi
+
+johnny_project="$tmp_root/johnny-project"
+mkdir -p "$johnny_project"
+if ./install.sh --source local --agent johnny-5-alive --project-dir "$johnny_project" >/dev/null &&
+   [[ -f "$johnny_project/.github/agents/johnny-5-alive.agent.md" ]] &&
+   [[ -f "$johnny_project/.github/agents/solutions-architect.agent.md" ]] &&
+   [[ -f "$johnny_project/.github/agents/test-validator.agent.md" ]] &&
+   [[ -f "$johnny_project/.github/agents/reviewer.agent.md" ]] &&
+   grep -Fq 'agents: ["Test Validator", "Code Reviewer", "Solutions Architect"]' "$johnny_project/.github/agents/johnny-5-alive.agent.md" &&
+   grep -Fq 'wait for explicit user approval' "$johnny_project/.github/agents/johnny-5-alive.agent.md" &&
+   grep -Fq 'Automatically address actionable `P1` and `P2` findings' "$johnny_project/.github/agents/johnny-5-alive.agent.md" &&
+   grep -Fq 'Do not fix them without selection' "$johnny_project/.github/agents/johnny-5-alive.agent.md" &&
+   grep -Fq 'repeated reviews make no progress' "$johnny_project/.github/agents/johnny-5-alive.agent.md" &&
+   johnny_list="$(./list.sh --source agents --project-dir "$johnny_project")" &&
+   grep -qx 'johnny-5-alive' <<<"$johnny_list" &&
+   ./uninstall.sh --source local --agent johnny-5-alive --project-dir "$johnny_project" >/dev/null &&
+   [[ ! -e "$johnny_project/.github/agents/johnny-5-alive.agent.md" ]] &&
+   [[ ! -e "$johnny_project/.github/agents/solutions-architect.agent.md" ]] &&
+   [[ ! -e "$johnny_project/.github/agents/test-validator.agent.md" ]] &&
+   [[ ! -e "$johnny_project/.github/agents/reviewer.agent.md" ]]; then
+  pass "Johnny-5 installs with its helpers and review policy"
+else
+  fail "Johnny-5 lifecycle or review policy failed"
+fi
+
+johnny_shared_project="$tmp_root/johnny-shared-project"
+mkdir -p "$johnny_shared_project"
+if ./install.sh --source local --agent johnny-5-alive --project-dir "$johnny_shared_project" >/dev/null &&
+   ./install.sh --source local --agent developer --project-dir "$johnny_shared_project" >/dev/null &&
+   ./uninstall.sh --source local --agent johnny-5-alive --project-dir "$johnny_shared_project" >/dev/null &&
+   [[ -f "$johnny_shared_project/.github/agents/developer.agent.md" ]] &&
+   [[ -f "$johnny_shared_project/.github/agents/solutions-architect.agent.md" ]] &&
+   [[ -f "$johnny_shared_project/.github/agents/test-validator.agent.md" ]] &&
+   [[ -f "$johnny_shared_project/.github/agents/reviewer.agent.md" ]] &&
+   ./uninstall.sh --source local --agent developer --project-dir "$johnny_shared_project" >/dev/null &&
+   [[ ! -e "$johnny_shared_project/.github/agents/solutions-architect.agent.md" ]] &&
+   [[ ! -e "$johnny_shared_project/.github/agents/test-validator.agent.md" ]] &&
+   [[ ! -e "$johnny_shared_project/.github/agents/reviewer.agent.md" ]]; then
+  pass "Johnny-5 removal preserves Developer's shared helpers"
+else
+  fail "Johnny-5 shared helper retention failed"
 fi
 
 product_project="$tmp_root/product-project"

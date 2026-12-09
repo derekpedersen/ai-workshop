@@ -19,6 +19,7 @@ ai-workshop/
 │
 ├── .github/
 │   └── agents/
+│       ├── johnny-5-alive.agent.md
 │       ├── solutions-architect.agent.md
 │       ├── product-manager.agent.md
 │       ├── reviewer.agent.md
@@ -28,6 +29,7 @@ ai-workshop/
 ├── agents/
 │   ├── manifest.json
 │   ├── manifest.py
+│   ├── johnny-5-alive/README.md
 │   ├── reviewer/README.md
 │   ├── test-validator/README.md
 │   └── developer/README.md
@@ -130,6 +132,7 @@ The `agents/` section contains role-based assistants that coordinate and apply s
 - product-manager
 - solutions-architect
 - developer
+- johnny-5-alive
 
 Each agent is intended to represent a specific perspective or execution role in the software lifecycle.
 
@@ -209,6 +212,16 @@ Install the developer and its helper agents into another project with:
 The installer resolves helper dependencies automatically. When copying the Developer file manually, also install the Solutions Architect, Test Validator, and Code Reviewer agent files. Uninstalling the developer releases its dependency references and removes unchanged helpers only when no other installed agent still needs them. Directly installed or customized helper files are preserved.
 
 The [Product Manager](.github/agents/product-manager.agent.md) also consults Solutions Architect when technical feasibility or architectural tradeoffs matter. Install it with `./install.sh --source local --agent product-manager --project-dir /path/to/project`; the installer includes Solutions Architect. Both roles skip architecture consultation for work that does not need it.
+
+### Use Johnny-5 Alive
+
+[Johnny-5 Alive](.github/agents/johnny-5-alive.agent.md) is an experimental development agent. It always consults Solutions Architect, relays its questions, and waits for plan approval before implementing. After validation, it automatically fixes in-scope P1 and P2 review findings and repeats validation and review until none remain. It then asks which P3 findings to fix. It stops and reports blockers if it cannot make safe progress; it does not commit or publish changes.
+
+```bash
+./install.sh --source local --agent johnny-5-alive --project-dir /path/to/project
+```
+
+The installer also includes Solutions Architect, Test Validator, and Code Reviewer. Review and validation reports are linked in the final response.
 
 The generator discovers roles in `agents/<id>/README.md` and creates their checked-in `.github/agents/` artifacts. Add an entry to [`agents/manifest.json`](agents/manifest.json) when a role needs explicit metadata, tool restrictions, skill guidance, or helper dependencies; otherwise its name and description are derived from its directory and README, and VS Code supplies default tools. Run `python3 agents/manifest.py generate` after changing sources, or `python3 agents/manifest.py generate --check` to detect stale artifacts. Install, list, uninstall, and CI use the discovered roles and manifest; CI also checks generated content and dependency cycles.
 

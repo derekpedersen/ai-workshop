@@ -2,6 +2,21 @@
   "schemaVersion": 1,
   "agents": [
     {
+      "id": "johnny-5-alive",
+      "category": "local",
+      "displayName": "Johnny-5 Alive",
+      "description": "Plan and implement development work, iteratively fix P1 and P2 review findings, and ask which remaining P3 findings to address.",
+      "argumentHint": "Describe the development work to plan and implement",
+      "tools": ["read", "search", "edit", "execute", "agent"],
+      "harness": "vscode-copilot",
+      "adapterFile": ".github/agents/johnny-5-alive.agent.md",
+      "instructionsFile": "agents/johnny-5-alive/README.md",
+      "requiredSkills": [],
+      "requiredAgents": ["test-validator", "reviewer", "solutions-architect"],
+      "aliases": [],
+      "legacyPaths": []
+    },
+    {
       "id": "solutions-architect",
       "category": "local",
       "displayName": "Solutions Architect",
