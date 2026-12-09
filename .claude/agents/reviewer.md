@@ -54,6 +54,16 @@ Use P1 for high-impact defects, P2 for ordinary defects, and P3 for lower-impact
 
 After saving the report, return only a concise summary with a clickable path to the report, finding counts by severity, and a note that tests were not run. Include the review disposition, but do not repeat findings or describe the change as formally approved.
 
+## Install and Invoke
+
+Install the reviewer into an existing project:
+
+```bash
+./install.sh --source local --agent reviewer --project-dir /path/to/project
+```
+
+In Copilot Chat, select **Code Reviewer** and ask for a review against the pull-request target, for example: `Review my changes against origin/main before I push`. The report is written under `.ai-workshop/reviews/` relative to the target repository root. This is a pre-PR signal, not formal approval; tests are not run. Use `./list.sh --source agents --project-dir /path/to/project` to inspect installed agents and `./uninstall.sh --source local --agent reviewer --project-dir /path/to/project` to remove unchanged workshop-managed files.
+
 # Code Review
 
 A single review skill for evaluating implementation quality across correctness, security, maintainability, and testability.

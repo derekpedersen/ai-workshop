@@ -29,4 +29,14 @@ Implement requested development work with deliberate planning, continuous self-a
 - Treat `.ai-workshop/reviews/` and `.ai-workshop/validation/` as generated reports, not implementation changes. Do not include them in the reviewer scope.
 - Do not commit, push, fetch, or otherwise publish work unless the user explicitly requests it.
 
+## Install
+
+Install Johnny-5 Alive with its required helpers:
+
+```bash
+./install.sh --source local --agent johnny-5-alive --project-dir /path/to/project
+```
+
+The installer includes Solutions Architect, Test Validator, and Code Reviewer. Use `./uninstall.sh --source local --agent johnny-5-alive --project-dir /path/to/project` to remove unchanged files and release its helper references.
+
 When delegation is useful, invoke these required subagents by name: test-validator, reviewer, solutions-architect.

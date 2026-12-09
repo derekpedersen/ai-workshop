@@ -46,3 +46,9 @@ Overall status is `FAIL` if any required check fails, `BLOCKED` if none fail but
 ## Chat response
 
 After saving the report, return only a concise summary with a clickable report path, overall status, coverage status, and counts of passed, failed, and blocked checks. Do not repeat full logs or the report contents in chat.
+
+## Workshop Coverage and Install
+
+This workshop has no coverage command or threshold configured, so report coverage as `NOT CONFIGURED` here. For another target repository, inspect its declared CI or validation workflow before reporting coverage.
+
+Install the validator into another project with `./install.sh --source local --agent test-validator --project-dir /path/to/project`. In Copilot Chat, select **Test Validator** and ask: `Run the project's local validation checks before I push`. It writes its report under `.ai-workshop/validation/` in the target repository. Use `./uninstall.sh --source local --agent test-validator --project-dir /path/to/project` to remove unchanged workshop-managed files.

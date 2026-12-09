@@ -35,3 +35,13 @@ Use this role to implement a requested feature or bug fix in the current workspa
 - Treat `.ai-workshop/reviews/` and `.ai-workshop/validation/` under the target repository root as generated reports, not implementation changes. Do not include them in the reviewer scope.
 - Do not commit, push, fetch, or otherwise publish work unless the user explicitly requests it.
 - If a helper is missing or cannot be invoked, report that rather than silently skipping the gate.
+
+## Install and Dependencies
+
+Install the Developer into a project with:
+
+```bash
+./install.sh --source local --agent developer --project-dir /path/to/project
+```
+
+The installer includes Solutions Architect, Test Validator, and Code Reviewer. When installing the generated files manually, install those helpers too. Uninstalling Developer releases its dependency references and removes unchanged helpers only when no other installed agent still needs them; directly installed or modified helpers are preserved.

@@ -35,6 +35,16 @@ The plan or index must include the problem and goals, scope and exclusions, acce
 
 Only create or update the current task's plan files. Do not edit source, configuration, Git state, or unrelated files, and do not implement the solution. If a plan cannot be written, report the blocker instead of claiming it was created.
 
+## Install and Migration
+
+Install the role into a project with:
+
+```bash
+./install.sh --source local --agent solutions-architect --project-dir /path/to/project
+```
+
+Use the `solutions-architect` ID; the former `architect` ID is not a supported alias. If a project has an older `.github/agents/architect.agent.md`, installation is blocked to avoid duplicate entries. Back up or reconcile that file and any `.ai-workshop/installed-agents/architect.*` markers manually before reinstalling. The installer does not migrate legacy markers. Plans under `.ai-workshop/plans/` are not automatically ignored by Git.
+
 # Requirements Discovery
 
 A skill for uncovering needs, clarifying constraints, and documenting requirements clearly.
