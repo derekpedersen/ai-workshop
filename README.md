@@ -6,17 +6,21 @@ The goal is to create a reusable, modular environment for experimenting with pra
 
 ## Quick Start
 
-From the root of your application repository, download the workshop beside your project files:
+From the root of your application repository, run the interactive installer:
 
 ```bash
-mkdir ai-workshop && curl -fsSL https://github.com/derekpedersen/ai-workshop/archive/refs/heads/main.tar.gz | tar -xz --strip-components=1 -C ai-workshop
+installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer"
 ```
 
-Install an agent into the current project:
+Or install an agent without prompts:
 
 ```bash
-./ai-workshop/install.sh --agent developer --wrapper cursor --project-dir .
+installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --agent developer --wrapper cursor --project-dir .
 ```
+
+The installer downloads workshop files to a temporary directory and removes them after use; installed content remains in its target location. Forced termination may leave temporary files behind. It requires Bash, curl, tar, and mktemp. Python 3 is required for agents and native Codex or Cursor skills; upstream packages may have additional prerequisites. The commands run the current `main` branch.
+
+To inspect or remove installed content with `list.sh` and `uninstall.sh`, use a workshop checkout or copy.
 
 | Wrapper | Agent files | Local skill destination |
 |---|---|---|

@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+ROOT_DIR=""
+if [[ -n "${BASH_SOURCE[0]:-}" ]]; then
+  ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+fi
 REFERENCES_DIR="$ROOT_DIR/skills"
 SKILLS_DIR="$ROOT_DIR/skills"
 AGENTS_DIR="$ROOT_DIR/.github/agents"
@@ -63,6 +66,39 @@ Interactive mode:
   In combined installs, --wrapper is required and omitted selections default to all.
 EOF
 }
+
+if [[ -z "$ROOT_DIR" || ! -f "$ROOT_DIR/agents/manifest.py" || ! -f "$ROOT_DIR/agents/manifest.json" ||
+      ! -f "$ROOT_DIR/skills/manifest.py" || ! -d "$ROOT_DIR/.github/agents" ]]; then
+  if [[ $# -eq 1 && ( "$1" == "--help" || "$1" == "-h" ) ]]; then
+    show_help
+    exit 0
+  fi
+  if [[ "${AI_WORKSHOP_BOOTSTRAPPED:-}" == 1 ]]; then
+    echo "The downloaded workshop archive is missing required files." >&2
+    exit 1
+  fi
+  bootstrap_dir="$(mktemp -d "${TMPDIR:-/tmp}/ai-workshop.XXXXXXXX")"
+  trap 'rm -rf -- "$bootstrap_dir"' EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+  archive="$bootstrap_dir/workshop.tar.gz"
+  bundle="$bootstrap_dir/workshop"
+  mkdir "$bundle"
+  if ! curl -fsSL https://github.com/derekpedersen/ai-workshop/archive/refs/heads/main.tar.gz -o "$archive"; then
+    echo "Failed to download the AI Workshop archive." >&2
+    exit 1
+  fi
+  if ! tar -xzf "$archive" --strip-components=1 -C "$bundle"; then
+    echo "Failed to extract the AI Workshop archive." >&2
+    exit 1
+  fi
+  if [[ ! -f "$bundle/install.sh" ]]; then
+    echo "The downloaded workshop archive is missing install.sh." >&2
+    exit 1
+  fi
+  AI_WORKSHOP_BOOTSTRAPPED=1 bash "$bundle/install.sh" "$@"
+  exit $?
+fi
 
 agent_target_dir() {
 

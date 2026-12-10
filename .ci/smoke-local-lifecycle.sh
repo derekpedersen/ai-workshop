@@ -33,7 +33,13 @@ write_report() {
   if [[ "$failures" -eq 0 ]]; then
     cat >"$junit_file" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="local-lifecycle-smoke" tests="58" failures="0">
+<testsuite name="local-lifecycle-smoke" tests="64" failures="0">
+  <testcase classname="ci.smoke" name="standalone agent bootstrap"/>
+  <testcase classname="ci.smoke" name="curl interactive bootstrap"/>
+  <testcase classname="ci.smoke" name="curl headless bootstrap"/>
+  <testcase classname="ci.smoke" name="standalone native skill bootstrap"/>
+  <testcase classname="ci.smoke" name="bootstrap failure cleanup"/>
+  <testcase classname="ci.smoke" name="offline checkout and help"/>
   <testcase classname="ci.smoke" name="specific skill lifecycle"/>
   <testcase classname="ci.smoke" name="all skills lifecycle"/>
   <testcase classname="ci.smoke" name="specific agent lifecycle"/>
@@ -104,7 +110,7 @@ EOF
     done
     cat >"$junit_file" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="local-lifecycle-smoke" tests="58" failures="${failures}">
+<testsuite name="local-lifecycle-smoke" tests="64" failures="${failures}">
 ${failure_xml}</testsuite>
 EOF
   fi
@@ -115,6 +121,92 @@ tmp_root="$(mktemp -d)"
 trap 'rm -rf "$tmp_root"' EXIT
 export AI_WORKSHOP_TARGET_DIR="$tmp_root/workshop-target"
 mkdir -p "$AI_WORKSHOP_TARGET_DIR"
+
+bootstrap_root="$tmp_root/bootstrap"
+mkdir -p "$bootstrap_root/tmp" "$bootstrap_root/standalone" "$bootstrap_root/agent-project" \
+  "$bootstrap_root/interactive-project" "$bootstrap_root/curl-project" \
+  "$bootstrap_root/skill-project" "$bootstrap_root/checkout-project"
+tar -czf "$bootstrap_root/workshop.tar.gz" --exclude .git -C "$ROOT_DIR" .
+cp "$ROOT_DIR/install.sh" "$bootstrap_root/standalone/install.sh"
+export BOOTSTRAP_ARCHIVE="$bootstrap_root/workshop.tar.gz"
+export BOOTSTRAP_INSTALLER="$ROOT_DIR/install.sh"
+curl() {
+  if [[ "${BOOTSTRAP_CURL_FAIL:-}" == 1 ]]; then
+    return 1
+  fi
+  case "$2" in
+    https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)
+      cat "$BOOTSTRAP_INSTALLER"
+      ;;
+    https://github.com/derekpedersen/ai-workshop/archive/refs/heads/main.tar.gz)
+      cp "$BOOTSTRAP_ARCHIVE" "$4"
+      ;;
+    *) return 1 ;;
+  esac
+}
+export -f curl
+
+if (cd "$bootstrap_root/agent-project" && TMPDIR="$bootstrap_root/tmp" bash "$bootstrap_root/standalone/install.sh" --agent developer --wrapper cursor --project-dir . >/dev/null) &&
+   [[ -f "$bootstrap_root/agent-project/.cursor/agents/developer.md" && -f "$bootstrap_root/agent-project/.cursor/agents/reviewer.md" ]] &&
+   [[ -z "$(ls -A "$bootstrap_root/tmp")" ]]; then
+  pass "Standalone agent bootstrap preserves the project and cleans up"
+else
+  fail "Standalone agent bootstrap or cleanup failed"
+fi
+
+if (cd "$bootstrap_root/interactive-project" &&
+    installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" &&
+    printf '2\n2\n1\n1\n' | TMPDIR="$bootstrap_root/tmp" bash -c "$installer" >/dev/null 2>&1) &&
+   [[ -n "$(find "$bootstrap_root/interactive-project/.github/agents" -name '*.agent.md' -print -quit 2>/dev/null)" ]] &&
+   [[ -z "$(ls -A "$bootstrap_root/tmp")" ]]; then
+  pass "Curl bootstrap supports interactive input"
+else
+  fail "Curl bootstrap failed to preserve interactive input or cleanup"
+fi
+
+if (cd "$bootstrap_root/curl-project" &&
+    installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" &&
+    TMPDIR="$bootstrap_root/tmp" bash -c "$installer" -- --agent developer --wrapper cursor --project-dir . >/dev/null) &&
+   [[ -f "$bootstrap_root/curl-project/.cursor/agents/developer.md" ]] &&
+   [[ -z "$(ls -A "$bootstrap_root/tmp")" ]]; then
+  pass "Curl bootstrap supports headless arguments"
+else
+  fail "Curl bootstrap failed to preserve headless arguments or cleanup"
+fi
+
+if TMPDIR="$bootstrap_root/tmp" bash "$bootstrap_root/standalone/install.sh" --skill testing --wrapper codex --project-dir "$bootstrap_root/skill-project" >/dev/null &&
+   [[ -f "$bootstrap_root/skill-project/.agents/skills/testing/SKILL.md" ]] &&
+   [[ -z "$(ls -A "$bootstrap_root/tmp")" ]]; then
+  pass "Standalone bootstrap installs native skills"
+else
+  fail "Standalone native skill bootstrap or cleanup failed"
+fi
+
+printf 'not an archive\n' > "$bootstrap_root/invalid.tar.gz"
+tar -czf "$bootstrap_root/incomplete.tar.gz" -C "$bootstrap_root" standalone
+printf 'keep\n' > "$bootstrap_root/agent-project/keep.txt"
+if ! BOOTSTRAP_CURL_FAIL=1 TMPDIR="$bootstrap_root/tmp" bash "$bootstrap_root/standalone/install.sh" --agent developer >/dev/null 2>&1 &&
+   ! BOOTSTRAP_ARCHIVE="$bootstrap_root/invalid.tar.gz" TMPDIR="$bootstrap_root/tmp" bash "$bootstrap_root/standalone/install.sh" --agent developer >/dev/null 2>&1 &&
+  ! BOOTSTRAP_ARCHIVE="$bootstrap_root/incomplete.tar.gz" TMPDIR="$bootstrap_root/tmp" bash "$bootstrap_root/standalone/install.sh" --agent developer >/dev/null 2>&1 &&
+   ! TMPDIR="$bootstrap_root/tmp" bash "$bootstrap_root/standalone/install.sh" --agent invalid-agent --project-dir "$bootstrap_root/agent-project" >/dev/null 2>&1 &&
+   [[ "$(cat "$bootstrap_root/agent-project/keep.txt")" == keep ]] &&
+   [[ -f "$bootstrap_root/agent-project/.cursor/agents/developer.md" ]] &&
+   [[ -z "$(ls -A "$bootstrap_root/tmp")" ]]; then
+  pass "Bootstrap failures preserve user files and clean up"
+else
+  fail "Bootstrap failure handling or cleanup failed"
+fi
+
+if BOOTSTRAP_CURL_FAIL=1 bash "$bootstrap_root/standalone/install.sh" --help >/dev/null &&
+  BOOTSTRAP_CURL_FAIL=1 bash "$ROOT_DIR/install.sh" --skill testing --wrapper cursor --project-dir "$bootstrap_root/checkout-project" >/dev/null &&
+  [[ -f "$bootstrap_root/checkout-project/.cursor/skills/testing/SKILL.md" ]] &&
+   [[ -z "$(ls -A "$bootstrap_root/tmp")" ]]; then
+  pass "Standalone help and checkout mode work offline"
+else
+  fail "Standalone help or checkout mode unexpectedly required a download"
+fi
+unset -f curl
+unset BOOTSTRAP_ARCHIVE BOOTSTRAP_INSTALLER
 
 generator_project="$tmp_root/generator-project"
 mkdir -p "$generator_project/.github" "$generator_project/.claude" "$generator_project/.codex" "$generator_project/.cursor"
