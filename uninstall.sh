@@ -229,19 +229,16 @@ resolve_agent() {
   local requested_agent="$1"
   local record
   AGENT_ID=""
-  AGENT_DISPLAY_NAME=""
-  AGENT_HARNESS=""
   AGENT_FILE=""
   AGENT_INSTRUCTIONS_FILE=""
   AGENT_SKILLS=""
   AGENT_REQUIRED_AGENTS=""
-  AGENT_ALIASES=""
   AGENT_LEGACY_PATHS=""
 
   if ! record="$(manifest_cli get "$requested_agent")"; then
     return 1
   fi
-  IFS=$'\t' read -r AGENT_ID AGENT_DISPLAY_NAME AGENT_HARNESS AGENT_FILE AGENT_INSTRUCTIONS_FILE AGENT_SKILLS AGENT_REQUIRED_AGENTS AGENT_ALIASES AGENT_LEGACY_PATHS <<< "$record"
+  IFS=$'\t' read -r AGENT_ID _ _ AGENT_FILE AGENT_INSTRUCTIONS_FILE AGENT_SKILLS AGENT_REQUIRED_AGENTS _ AGENT_LEGACY_PATHS <<< "$record"
 
   [[ -n "$AGENT_ID" ]]
 }

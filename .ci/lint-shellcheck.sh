@@ -39,6 +39,7 @@ shellcheck_status=$?
 set -e
 
 if [[ "$shellcheck_status" -ne 0 ]]; then
+  shellcheck --severity=warning "${shell_scripts[@]}" >&2 || true
   if [[ "$required" == "true" ]]; then
     echo "shellcheck reported issues (exit code: $shellcheck_status)." >&2
     exit "$shellcheck_status"

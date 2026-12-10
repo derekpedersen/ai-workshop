@@ -382,7 +382,7 @@ resolve_agent() {
   if ! record="$(manifest_cli get "$1")"; then
     return 1
   fi
-  IFS=$'\t' read -r AGENT_ID AGENT_DISPLAY_NAME AGENT_HARNESS AGENT_FILE AGENT_INSTRUCTIONS_FILE AGENT_SKILLS AGENT_REQUIRED_AGENTS AGENT_ALIASES AGENT_LEGACY_PATHS <<< "$record"
+  IFS=$'\t' read -r AGENT_ID _ _ AGENT_FILE AGENT_INSTRUCTIONS_FILE _ AGENT_REQUIRED_AGENTS _ AGENT_LEGACY_PATHS <<< "$record"
 }
 
 resolve_reference_url() {

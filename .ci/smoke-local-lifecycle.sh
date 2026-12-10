@@ -637,7 +637,8 @@ npx() {
 export -f npx
 external_project="$tmp_root/external-project"
 mkdir -p "$external_project"
-export EXPECTED_NPX_DIR="$(cd "$external_project" && pwd -P)"
+EXPECTED_NPX_DIR="$(cd "$external_project" && pwd -P)"
+export EXPECTED_NPX_DIR
 export EXPECTED_NPX_ARGS='--yes skills add https://github.com/samber/cc-skills-golang --skill * --agent github-copilot --yes'
 if ./install.sh --package golang --wrapper copilot --all --project-dir "$external_project" >/dev/null; then
   pass "External install targets the requested project and assistant"
@@ -652,7 +653,8 @@ else
   fail "External base install did not delegate all skills"
 fi
 
-export EXPECTED_NPX_DIR="$(pwd -P)"
+EXPECTED_NPX_DIR="$(pwd -P)"
+export EXPECTED_NPX_DIR
 export EXPECTED_NPX_ARGS='--yes skills add https://github.com/samber/cc-skills-golang --skill golang-testing --agent github-copilot --yes'
 if printf '1\n1\n2\n2\ngolang-testing\n' | ./install.sh >/dev/null 2>&1; then
   pass "Interactive external install selects one skill"
