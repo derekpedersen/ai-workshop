@@ -64,6 +64,12 @@ for automation in .ci/*.sh; do
   fi
 done
 
+if grep -Fq 'shellcheck' .ci/bootstrap-ci-tools.sh && grep -Fq 'python3' .ci/bootstrap-ci-tools.sh; then
+  pass "CI tool bootstrap provisions ShellCheck and Python 3"
+else
+  fail "CI tool bootstrap does not provision both ShellCheck and Python 3"
+fi
+
 package_dirs=()
 while IFS= read -r package_dir; do
   [[ -f "$package_dir/install.sh" || -d "$package_dir/wrappers" ]] && package_dirs+=("$package_dir")
