@@ -1,116 +1,75 @@
 # AI Workshop
 
-This repository is my AI Workshop: a structured space for building, testing, and refining AI-driven skills, agents, and workflows.
+This repository is my AI Workshop: a structured space for building, testing, and refining AI-driven skills and agents.
 
 The goal is to create a reusable, modular environment for experimenting with practical AI patterns across product, architecture, engineering, and delivery work.
 
-## Repository structure
+## Quick Start
 
-```text
-ai-workshop/
-├── skills/
-│   ├── project-planning/
-│   ├── requirements-discovery/
-│   ├── architecture-design/
-│   ├── frontend-development/
-│   ├── backend-development/
-│   ├── code-review/
-│   └── testing/
-│
-├── agents/
-│   ├── product-manager/
-│   ├── architect/
-│   └── developer/
-│
-├── workflows/
-│   ├── new-project/
-│   ├── feature-development/
-│   └── code-review/
-│
-├── prompts/
-├── references/
-└── README.md
+From the root of your application repository, run the interactive installer:
+
+```bash
+installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer"
 ```
+
+Or install an agent without prompts:
+
+```bash
+installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --agent developer --wrapper cursor --project-dir .
+```
+
+The installer downloads workshop files to a temporary directory and removes them after use; installed content remains in its target location. Forced termination may leave temporary files behind. It requires Bash, curl, tar, and mktemp. Python 3 is required for agents and native Codex or Cursor skills; upstream packages may have additional prerequisites. The commands run the current `main` branch.
+
+To inspect or remove installed content with `list.sh` and `uninstall.sh`, use a workshop checkout or copy.
+
+| Wrapper | Agent files | Local skill destination |
+|---|---|---|
+| Copilot | Project `.github/agents/*.agent.md` | Workshop store `$AI_WORKSHOP_TARGET_DIR/skills/` |
+| Claude | Project `.claude/agents/*.md` | Workshop store `$AI_WORKSHOP_TARGET_DIR/skills/` |
+| Codex | Project `.codex/agents/*.toml`; user `$CODEX_HOME/agents/` | Project `.agents/skills/`; user `~/.agents/skills/` |
+| Cursor | Project `.cursor/agents/*.md`; user `~/.cursor/agents/` | Project `.cursor/skills/`; user `~/.cursor/skills/` |
+
+## Repository Layout
+
+- `skills/` contains local guidance and upstream package installers.
+- `agents/` contains canonical role guidance, the agent manifest, and generator.
+- `.github/agents/`, `.claude/agents/`, `.codex/agents/`, and `.cursor/agents/` contain generated wrapper artifacts.
+- `.ci/` contains repository validation scripts and CI documentation.
 
 ## Purpose
 
-This workshop is organized to support:
+The workshop organizes reusable skills, role-focused agents, and verified upstream packages for practical product and engineering workflows.
 
-- reusable skills for focused technical and product work
-- specialized agents that embody different roles and responsibilities
-- repeatable workflows for common delivery patterns
-- prompt libraries and reference materials for experimentation
-- practical learning through real project-oriented examples
+## Upstream Sources
 
-## Upstream skill sources
+The workshop curates verified upstream packages rather than reimplementing mature skill libraries. See [skills/README.md](skills/README.md) for sources, package status, and installation details.
 
-This repository acts as the central workshop hub for organizing, curating, and applying reusable AI skills. It is not intended to replace proven upstream skill libraries; instead, it brings them together with project-specific workflows and prompts.
+## Installation
 
-For Go-focused capabilities, this workshop uses [samber/cc-skills-golang](https://github.com/samber/cc-skills-golang/) as a primary upstream source of reusable skills. The repository can be used as a central installation point for Go knowledge, while this workshop adds custom workflow orchestration, role-based agents, and project-specific patterns.
-
-Example install patterns:
-
-```bash
-npx skills add https://github.com/samber/cc-skills-golang --all
-# or a specific skill
-npx skills add https://github.com/samber/cc-skills-golang --skill golang-project-layout
-```
-
-This keeps the workshop focused on integration, selection, and usage, while avoiding the maintenance burden of re-creating large upstream skill libraries from scratch.
-
-## Skill installation pattern
-
-This repo is intended to be the central place where you install, inspect, and curate external skill sources for your tooling and workflows.
-
-```bash
-# install all Go skills from the upstream library
-npx skills add https://github.com/samber/cc-skills-golang --all
-
-# install only a specific skill needed for a task
-npx skills add https://github.com/samber/cc-skills-golang --skill golang-project-layout
-npx skills add https://github.com/samber/cc-skills-golang --skill golang-testing
-```
-
-This lets the workshop stay lightweight while still giving you access to mature upstream skill sets when you need them.
+`install.sh`, `list.sh`, and `uninstall.sh` support interactive and headless workflows. Use `--wrapper` to select Copilot, Claude, Codex, or Cursor, and `--project-dir` to target another project. See [agents/README.md](agents/README.md) and [skills/README.md](skills/README.md) for command details and lifecycle behavior.
 
 ## Skills
 
-The `skills/` section contains focused capability modules. Each skill is intended to represent a reusable pattern or competency, such as:
-
-- project planning
-- requirements discovery
-- architecture design
-- frontend development
-- backend development
-- code review
-- testing
-
-These are designed to be composable and reusable across multiple workflows and agents.
+The `skills/` directory contains local capability guidance and upstream packages. See [skills/README.md](skills/README.md) for the catalog, package status, and installation details.
 
 ## Agents
 
-The `agents/` section contains role-based assistants that coordinate and apply skills in context. Examples in this workshop include:
+The `agents/` directory contains focused roles for architecture, product, implementation, review, and validation. Their behavior, workflow, and usage live with each role:
 
-- product-manager
-- architect
-- developer
+| Role | Guidance |
+|---|---|
+| Product Manager | [agents/product-manager/README.md](agents/product-manager/README.md) |
+| Solutions Architect | [agents/solutions-architect/README.md](agents/solutions-architect/README.md) |
+| Developer | [agents/developer/README.md](agents/developer/README.md) |
+| Johnny-5 Alive | [agents/johnny-5-alive/README.md](agents/johnny-5-alive/README.md) |
+| Code Reviewer | [agents/reviewer/README.md](agents/reviewer/README.md) |
+| Test Validator | [agents/test-validator/README.md](agents/test-validator/README.md) |
 
-Each agent is intended to represent a specific perspective or execution role in the software lifecycle.
+Install, inspect, or remove agents with `install.sh`, `list.sh`, and `uninstall.sh`. The generator discovers roles in `agents/<id>/README.md` and creates Copilot, Claude, Codex, and Cursor artifacts. Update source READMEs and run `python3 agents/manifest.py generate`; verify with `python3 agents/manifest.py generate --check`. See [agents/README.md](agents/README.md) for formats and lifecycle details.
 
-## Workflows
+## CI and Validation
 
-The `workflows/` section captures end-to-end delivery patterns such as:
-
-- new-project
-- feature-development
-- code-review
-
-These workflows connect skills and agents into structured execution paths for common tasks.
-
-## prompts and references
-
-- `prompts/` is for reusable prompts, templates, and role instructions.
-- `references/` is for research, design notes, external resources, and supporting documentation.
+CI runs shell syntax, ShellCheck, workshop policy, and lifecycle checks. See [.ci/README.md](.ci/README.md) for prerequisites, pipeline stages, local commands, and optional external checks.
 
 ## How to use this workshop
 
@@ -118,78 +77,12 @@ This repository is meant to evolve over time. The pattern is simple:
 
 1. define a useful skill
 2. assign it to an agent role
-3. connect the combination to a workflow
-4. capture prompts and references that support the work
+3. capture references that support the work
 
 The structure is intentionally modular so new capabilities can be added without disrupting the overall system.
 
 ## Current focus
 
-This is a living workshop and a foundation for future AI-assisted development patterns. The current structure is intended to grow into a practical library of reusable capabilities and team workflows.
+This is a living workshop and a foundation for future AI-assisted development patterns. The current structure is intended to grow into a practical library of reusable capabilities and agents.
 
-## CI and validation
-
-The Jenkins pipeline is defined in `Jenkinsfile`. It validates shell scripts and lifecycle behavior without introducing a general-purpose build system.
-
-Stages:
-
-1. **Prepare** — clears old reports and makes repository automation scripts executable.
-2. **Bash Syntax** — runs `bash -n` across all repository shell scripts.
-3. **Bootstrap CI Tools** — installs ShellCheck when missing on supported Linux package managers.
-4. **ShellCheck** — runs warning-level linting and writes `reports/shellcheck-checkstyle.xml`.
-5. **Policy Validation** — verifies lifecycle entry points, package layout, wrapper delegation, executable scripts, and placeholder package rules.
-6. **Lifecycle Smoke Tests** — tests specific and all-skill install/list/uninstall flows in an isolated temporary target.
-7. **Optional External Checks** — runs only when `RUN_EXTERNAL_SKILL_CHECKS=true`.
-
-The pipeline disables concurrent builds, keeps the most recent build metadata, and limits the overall build and external-check stages with timeouts. `reports/**/*` is archived and JUnit XML reports are published on every build.
-
-Pipeline helper scripts live in `.ci/` because they are repository automation utilities, not workshop skill content.
-
-### Jenkins agent prerequisites
-
-Required:
-
-- `bash`
-- `shellcheck`, or a supported package manager for `.ci/bootstrap-ci-tools.sh`
-
-Supported ShellCheck bootstrap package managers:
-
-- `apk`
-- `apt-get`
-- `dnf`
-- `yum`
-
-ShellCheck is required by default. Builds fail when it cannot be installed or reports warning-level findings.
-
-Optional external checks require:
-
-- `node`
-- `npx`
-
-External checks are disabled by default. Enable them for a Jenkins build with:
-
-```groovy
-environment {
-  RUN_EXTERNAL_SKILL_CHECKS = 'true'
-}
-```
-
-Python, Docker, and Vue are placeholder packages. External validation must preserve their no-upstream status and must not install or contact invented repositories.
-
-### Run CI locally
-
-```bash
-rm -rf reports && mkdir -p reports
-.ci/lint-bash-syntax.sh
-.ci/lint-shellcheck.sh
-.ci/verify-workshop-policy.sh
-.ci/smoke-local-lifecycle.sh
-```
-
-Run optional external validation:
-
-```bash
-RUN_EXTERNAL_SKILL_CHECKS=true .ci/smoke-external-references.sh
-```
-
-The external script skips network/install activity unless the environment switch is enabled. CI report files are written to `reports/` and are safe to inspect or archive.
+Detailed skill and agent guidance lives in the linked documentation for each capability and role.

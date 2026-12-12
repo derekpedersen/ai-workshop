@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "agents": [
+    {
+      "id": "johnny-5-alive",
+      "category": "local",
+      "displayName": "Johnny-5 Alive",
+      "description": "Plan and implement development work, iteratively fix P1 and P2 review findings, and ask which remaining P3 findings to address.",
+      "argumentHint": "Describe the development work to plan and implement",
+      "tools": ["read", "search", "edit", "execute", "agent"],
+      "harness": "vscode-copilot",
+      "adapterFile": ".github/agents/johnny-5-alive.agent.md",
+      "instructionsFile": "agents/johnny-5-alive/README.md",
+      "requiredSkills": [],
+      "requiredAgents": ["test-validator", "reviewer", "solutions-architect"],
+      "aliases": [],
+      "legacyPaths": []
+    },
+    {
+      "id": "solutions-architect",
+      "category": "local",
+      "displayName": "Solutions Architect",
+      "description": "Analyze architecture requests, ask focused discovery questions, and write actionable implementation plans with clear tradeoffs.",
+      "argumentHint": "Describe the architecture challenge or proposed solution",
+      "tools": null,
+      "harness": "vscode-copilot",
+      "adapterFile": ".github/agents/solutions-architect.agent.md",
+      "instructionsFile": "agents/solutions-architect/README.md",
+      "requiredSkills": ["requirements-discovery", "architecture-design", "project-planning"],
+      "requiredAgents": [],
+      "aliases": [],
+      "legacyPaths": [".github/agents/architect.agent.md"]
+    },
+    {
+      "id": "product-manager",
+      "category": "local",
+      "displayName": "Product Manager",
+      "description": "Clarify business goals, scope, requirements, priorities, and product tradeoffs.",
+      "argumentHint": "Describe the product decision or requirements",
+      "tools": null,
+      "harness": "vscode-copilot",
+      "adapterFile": ".github/agents/product-manager.agent.md",
+      "instructionsFile": "agents/product-manager/README.md",
+      "requiredSkills": [],
+      "requiredAgents": ["solutions-architect"],
+      "aliases": [],
+      "legacyPaths": []
+    },
+    {
+      "id": "reviewer",
+      "category": "local",
+      "displayName": "Code Reviewer",
+      "description": "Use before pushing a branch or opening a pull request to inspect local Git changes and review them. Writes one findings report.",
+      "argumentHint": "Review my changes against <base-branch> before I push",
+      "tools": ["read", "search", "execute"],
+      "harness": "vscode-copilot",
+      "adapterFile": ".github/agents/reviewer.agent.md",
+      "instructionsFile": "agents/reviewer/README.md",
+      "requiredSkills": ["code-review"],
+      "requiredAgents": [],
+      "aliases": ["local-code-review"],
+      "legacyPaths": [
+        ".github/agents/local-code-review.agent.md",
+        "agents/local-code-review/README.md",
+        "agents/local/reviewer/README.md"
+      ]
+    },
+    {
+      "id": "test-validator",
+      "category": "local",
+      "displayName": "Test Validator",
+      "description": "Use before pushing to run project-declared tests, lint, policy, and coverage checks. Reports validation results.",
+      "argumentHint": "Run the project's local validation checks before I push",
+      "tools": ["read", "search", "execute"],
+      "harness": "vscode-copilot",
+      "adapterFile": ".github/agents/test-validator.agent.md",
+      "instructionsFile": "agents/test-validator/README.md",
+      "requiredSkills": ["testing"],
+      "requiredAgents": [],
+      "aliases": ["local-test-validator"],
+      "legacyPaths": [
+        ".github/agents/local-test-validator.agent.md",
+        "agents/local-test-validator/README.md",
+        "agents/local/test-validator/README.md"
+      ]
+    },
+    {
+      "id": "developer",
+      "category": "local",
+      "displayName": "Developer",
+      "description": "Implement a feature or bug fix, then run the local test validator and code reviewer before reporting completion.",
+      "argumentHint": "Implement this feature or fix, then validate and review it before I push",
+      "tools": ["read", "search", "edit", "execute", "agent"],
+      "harness": "vscode-copilot",
+      "adapterFile": ".github/agents/developer.agent.md",
+      "instructionsFile": "agents/developer/README.md",
+      "requiredSkills": [],
+      "requiredAgents": ["test-validator", "reviewer", "solutions-architect"],
+      "aliases": ["local-developer"],
+      "legacyPaths": [
+        ".github/agents/local-developer.agent.md",
+        "agents/local/developer/README.md"
+      ]
+    }
+  ]
+}

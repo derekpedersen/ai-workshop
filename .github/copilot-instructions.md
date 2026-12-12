@@ -9,8 +9,8 @@ This repository is a workshop for organizing reusable AI skill libraries, wrappe
 The workshop supports both external reference installs and local workshop skill installs.
 
 - a root-level `install.sh` may install either external reference packages or local skill content from this repo
-- `references/*/install.sh` installs real external skill libraries when a verified upstream source exists
-- `references/*/wrappers/` contains assistant-specific setup scripts such as `copilot.sh`, `claude.sh`, and `codex.sh`
+- `skills/*/install.sh` installs real external skill libraries when a verified upstream source exists
+- `skills/*/wrappers/` contains assistant-specific setup scripts such as `copilot.sh`, `claude.sh`, and `codex.sh`
 - the wrapper script must call the real install path, not reimplement the base setup
 - do not invent upstream repos or skill libraries that have not been verified
 - the root installer is allowed to delegate to both external references and local workshop skill directories
@@ -58,7 +58,7 @@ Before treating a package as complete:
 Valid pattern:
 
 ```text
-references/
+skills/
   golang/
     install.sh
     wrappers/
@@ -70,7 +70,7 @@ references/
 Placeholder pattern:
 
 ```text
-references/
+skills/
   python/
     install.sh
     wrappers/

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "skills": [
+    {
+      "id": "project-planning",
+      "name": "project-planning",
+      "description": "Use to turn vague ideas into structured project direction, milestones, priorities, and execution plans."
+    },
+    {
+      "id": "requirements-discovery",
+      "name": "requirements-discovery",
+      "description": "Use to clarify goals, users, workflows, constraints, requirements, and acceptance criteria before implementation."
+    },
+    {
+      "id": "architecture-design",
+      "name": "architecture-design",
+      "description": "Use to define system boundaries, components, interfaces, data flows, and architecture tradeoffs."
+    },
+    {
+      "id": "code-review",
+      "name": "code-review",
+      "description": "Use to review code changes for correctness, security, maintainability, and testing risks."
+    },
+    {
+      "id": "testing",
+      "name": "testing",
+      "description": "Use to design and evaluate unit, integration, and system tests that validate behavior and reduce regression risk."
+    }
+  ]
+}

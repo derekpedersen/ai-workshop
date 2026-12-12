@@ -44,6 +44,17 @@ for script in "${required_root_scripts[@]}"; do
   fi
 done
 
+manifest_validator="agents/manifest.py"
+if [[ ! -f "$manifest_validator" ]]; then
+  fail "Missing agent manifest validator: $manifest_validator"
+elif ! command -v python3 >/dev/null 2>&1; then
+  fail "Python 3 is required to validate agents/manifest.json"
+elif ! python3 "$manifest_validator" validate; then
+  fail "Agent JSON manifest validation failed"
+else
+  pass "Agent JSON manifest, adapters, packages, skills, aliases, and dependencies are valid"
+fi
+
 for automation in .ci/*.sh; do
   [[ -f "$automation" ]] || continue
   if [[ ! -x "$automation" ]]; then
@@ -53,13 +64,19 @@ for automation in .ci/*.sh; do
   fi
 done
 
+if grep -Fq 'shellcheck' .ci/bootstrap-ci-tools.sh && grep -Fq 'python3' .ci/bootstrap-ci-tools.sh; then
+  pass "CI tool bootstrap provisions ShellCheck and Python 3"
+else
+  fail "CI tool bootstrap does not provision both ShellCheck and Python 3"
+fi
+
 package_dirs=()
 while IFS= read -r package_dir; do
-  package_dirs+=("$package_dir")
-done < <(find references -mindepth 1 -maxdepth 1 -type d | sort)
+  [[ -f "$package_dir/install.sh" || -d "$package_dir/wrappers" ]] && package_dirs+=("$package_dir")
+done < <(find skills -mindepth 1 -maxdepth 1 -type d | sort)
 
 if [[ ${#package_dirs[@]} -eq 0 ]]; then
-  fail "No reference packages found under references/"
+  fail "No external packages found under skills/"
 fi
 
 for package_dir in "${package_dirs[@]}"; do
@@ -102,7 +119,7 @@ done
 
 placeholder_packages=(python docker vue)
 for package in "${placeholder_packages[@]}"; do
-  package_dir="references/$package"
+  package_dir="skills/$package"
   install_script="$package_dir/install.sh"
   readme="$package_dir/README.md"
 
