@@ -39,4 +39,4 @@ Install Johnny-5 Alive with its required helpers:
 
 The installer includes Solutions Architect, Test Validator, and Code Reviewer. Use `./uninstall.sh --source local --agent johnny-5-alive --project-dir /path/to/project` to remove unchanged files and release its helper references.
 
-When delegation is useful, invoke these required subagents by name: test-validator, reviewer, solutions-architect.
+When delegation is useful, invoke these required subagents by name: test-validator, code-reviewer, solutions-architect.

@@ -12,7 +12,7 @@
       "adapterFile": ".github/agents/johnny-5-alive.agent.md",
       "instructionsFile": "agents/johnny-5-alive/README.md",
       "requiredSkills": [],
-      "requiredAgents": ["test-validator", "reviewer", "solutions-architect"],
+      "requiredAgents": ["test-validator", "code-reviewer", "solutions-architect"],
       "aliases": [],
       "legacyPaths": []
     },
@@ -47,22 +47,22 @@
       "legacyPaths": []
     },
     {
-      "id": "reviewer",
+      "id": "code-reviewer",
       "category": "local",
       "displayName": "Code Reviewer",
       "description": "Use before pushing a branch or opening a pull request to inspect local Git changes and review them. Writes one findings report.",
       "argumentHint": "Review my changes against <base-branch> before I push",
       "tools": ["read", "search", "execute"],
       "harness": "vscode-copilot",
-      "adapterFile": ".github/agents/reviewer.agent.md",
-      "instructionsFile": "agents/reviewer/README.md",
+      "adapterFile": ".github/agents/code-reviewer.agent.md",
+      "instructionsFile": "agents/code-reviewer/README.md",
       "requiredSkills": ["code-review"],
       "requiredAgents": [],
       "aliases": ["local-code-review"],
       "legacyPaths": [
         ".github/agents/local-code-review.agent.md",
         "agents/local-code-review/README.md",
-        "agents/local/reviewer/README.md"
+        "agents/local/code-reviewer/README.md"
       ]
     },
     {
@@ -95,7 +95,7 @@
       "adapterFile": ".github/agents/developer.agent.md",
       "instructionsFile": "agents/developer/README.md",
       "requiredSkills": [],
-      "requiredAgents": ["test-validator", "reviewer", "solutions-architect"],
+      "requiredAgents": ["test-validator", "code-reviewer", "solutions-architect"],
       "aliases": ["local-developer"],
       "legacyPaths": [
         ".github/agents/local-developer.agent.md",

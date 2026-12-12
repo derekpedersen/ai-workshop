@@ -1,6 +1,6 @@
 # Code Reviewer
 
-Use this role to inspect changes being prepared for a pull request. Find actionable defects and risks in the current branch and working tree; do not implement fixes or change source files.
+Use this role for an independent, read-only review of changes prepared for a pull request. It focuses on actionable correctness, security, maintainability, and testing risks, then reports findings without implementing fixes or changing source files.
 
 ## Review scope
 
@@ -47,10 +47,10 @@ After saving the report, return only a concise summary with a clickable path to 
 
 ## Install and Invoke
 
-Install the reviewer into an existing project:
+Install the Code Reviewer into an existing project:
 
 ```bash
-./install.sh --source local --agent reviewer --project-dir /path/to/project
+./install.sh --source local --agent code-reviewer --project-dir /path/to/project
 ```
 
-In Copilot Chat, select **Code Reviewer** and ask for a review against the pull-request target, for example: `Review my changes against origin/main before I push`. The report is written under `.ai-workshop/reviews/` relative to the target repository root. This is a pre-PR signal, not formal approval; tests are not run. Use `./list.sh --source agents --project-dir /path/to/project` to inspect installed agents and `./uninstall.sh --source local --agent reviewer --project-dir /path/to/project` to remove unchanged workshop-managed files.
+In Copilot Chat, select **Code Reviewer** and ask for a review against the pull-request target, for example: `Review my changes against origin/main before I push`. The report is written under `.ai-workshop/reviews/` relative to the target repository root. This is a pre-PR signal, not formal approval; tests are not run. Use `./list.sh --source agents --project-dir /path/to/project` to inspect installed agents and `./uninstall.sh --source local --agent code-reviewer --project-dir /path/to/project` to remove unchanged workshop-managed files.

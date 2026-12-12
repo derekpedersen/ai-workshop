@@ -62,7 +62,7 @@ The `agents/` directory contains focused roles for architecture, product, implem
 | Solutions Architect | [agents/solutions-architect/README.md](agents/solutions-architect/README.md) |
 | Developer | [agents/developer/README.md](agents/developer/README.md) |
 | Johnny-5 Alive | [agents/johnny-5-alive/README.md](agents/johnny-5-alive/README.md) |
-| Code Reviewer | [agents/reviewer/README.md](agents/reviewer/README.md) |
+| Code Reviewer | [agents/code-reviewer/README.md](agents/code-reviewer/README.md) |
 | Test Validator | [agents/test-validator/README.md](agents/test-validator/README.md) |
 
 Install, inspect, or remove agents with `install.sh`, `list.sh`, and `uninstall.sh`. The generator discovers roles in `agents/<id>/README.md` and creates Copilot, Claude, Codex, and Cursor artifacts. Update source READMEs and run `python3 agents/manifest.py generate`; verify with `python3 agents/manifest.py generate --check`. See [agents/README.md](agents/README.md) for formats and lifecycle details.

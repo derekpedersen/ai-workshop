@@ -5,7 +5,7 @@ user-invocable: false
 tools: ["Read", "Grep", "Glob", "Edit", "Write", "Bash", "Agent"]
 ---
 
-When running as a subagent, return questions and approval requests to the parent agent for the user; do not assume approval. Continue only when the parent supplies the user's answers or approval. Invoke required Claude agents by their IDs: test-validator, reviewer, solutions-architect.
+When running as a subagent, return questions and approval requests to the parent agent for the user; do not assume approval. Continue only when the parent supplies the user's answers or approval. Invoke required Claude agents by their IDs: test-validator, code-reviewer, solutions-architect.
 
 # Developer
 

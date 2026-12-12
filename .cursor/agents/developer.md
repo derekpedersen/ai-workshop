@@ -42,4 +42,4 @@ Install the Developer into a project with:
 
 The installer includes Solutions Architect, Test Validator, and Code Reviewer. When installing the generated files manually, install those helpers too. Uninstalling Developer releases its dependency references and removes unchanged helpers only when no other installed agent still needs them; directly installed or modified helpers are preserved.
 
-When delegation is useful, invoke these required subagents by name: test-validator, reviewer, solutions-architect.
+When delegation is useful, invoke these required subagents by name: test-validator, code-reviewer, solutions-architect.
