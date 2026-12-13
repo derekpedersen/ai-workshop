@@ -1,5 +1,5 @@
 ---
-name: "developer"
+name: "software-developer"
 description: "Implement a feature or bug fix, then run the local test validator and code reviewer before reporting completion."
 user-invocable: false
 tools: ["Read", "Grep", "Glob", "Edit", "Write", "Bash", "Agent"]
@@ -7,7 +7,7 @@ tools: ["Read", "Grep", "Glob", "Edit", "Write", "Bash", "Agent"]
 
 When running as a subagent, return questions and approval requests to the parent agent for the user; do not assume approval. Continue only when the parent supplies the user's answers or approval. Invoke required Claude agents by their IDs: test-validator, code-reviewer, solutions-architect.
 
-# Developer
+# Software Developer
 
 Use this role to implement a requested feature or bug fix in the current workspace and finish with test validation and code review. Keep changes scoped to the request and do not publish or commit them.
 
@@ -38,10 +38,10 @@ Use this role to implement a requested feature or bug fix in the current workspa
 
 ## Install and Dependencies
 
-Install the Developer into a project with:
+Install the Software Developer into a project with:
 
 ```bash
-./install.sh --source local --agent developer --project-dir /path/to/project
+./install.sh --source local --agent software-developer --project-dir /path/to/project
 ```
 
-The installer includes Solutions Architect, Test Validator, and Code Reviewer. When installing the generated files manually, install those helpers too. Uninstalling Developer releases its dependency references and removes unchanged helpers only when no other installed agent still needs them; directly installed or modified helpers are preserved.
+The installer includes Solutions Architect, Test Validator, and Code Reviewer. When installing the generated files manually, install those helpers too. Uninstalling Software Developer releases its dependency references and removes unchanged helpers only when no other installed agent still needs them; directly installed or modified helpers are preserved.

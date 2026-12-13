@@ -19,7 +19,7 @@ show_help() {
   cat <<'EOF'
 Usage:
   ./install.sh
-  ./install.sh --agent developer
+  ./install.sh --agent software-developer
   ./install.sh --all-agents --project-dir /path/to/project
   ./install.sh --skill testing
   ./install.sh --package golang --wrapper copilot --all

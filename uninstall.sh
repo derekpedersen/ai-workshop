@@ -20,7 +20,7 @@ Usage:
   ./uninstall.sh --source local --skill testing
   ./uninstall.sh --source local --skill project-planning --wrapper claude
   ./uninstall.sh --source local --agent code-reviewer --project-dir /path/to/project
-  ./uninstall.sh --source local --agent developer --project-dir /path/to/project
+  ./uninstall.sh --source local --agent software-developer --project-dir /path/to/project
   ./uninstall.sh --source local --all-agents --project-dir /path/to/project
 
 Options:

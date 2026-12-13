@@ -47,7 +47,7 @@ write_report() {
   <testcase classname="ci.smoke" name="default all agents project directory"/>
   <testcase classname="ci.smoke" name="interactive default project directory"/>
   <testcase classname="ci.smoke" name="test validator lifecycle"/>
-  <testcase classname="ci.smoke" name="developer dependency lifecycle"/>
+  <testcase classname="ci.smoke" name="software-developer dependency lifecycle"/>
   <testcase classname="ci.smoke" name="shared dependency retention"/>
   <testcase classname="ci.smoke" name="all agents lifecycle"/>
   <testcase classname="ci.smoke" name="agent conflict safety"/>
@@ -146,8 +146,8 @@ curl() {
 }
 export -f curl
 
-if (cd "$bootstrap_root/agent-project" && TMPDIR="$bootstrap_root/tmp" bash "$bootstrap_root/standalone/install.sh" --agent developer --wrapper cursor --project-dir . >/dev/null) &&
-   [[ -f "$bootstrap_root/agent-project/.cursor/agents/developer.md" && -f "$bootstrap_root/agent-project/.cursor/agents/code-reviewer.md" ]] &&
+if (cd "$bootstrap_root/agent-project" && TMPDIR="$bootstrap_root/tmp" bash "$bootstrap_root/standalone/install.sh" --agent software-developer --wrapper cursor --project-dir . >/dev/null) &&
+   [[ -f "$bootstrap_root/agent-project/.cursor/agents/software-developer.md" && -f "$bootstrap_root/agent-project/.cursor/agents/code-reviewer.md" ]] &&
    [[ -z "$(ls -A "$bootstrap_root/tmp")" ]]; then
   pass "Standalone agent bootstrap preserves the project and cleans up"
 else
@@ -166,8 +166,8 @@ fi
 
 if (cd "$bootstrap_root/curl-project" &&
     installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" &&
-    TMPDIR="$bootstrap_root/tmp" bash -c "$installer" -- --agent developer --wrapper cursor --project-dir . >/dev/null) &&
-   [[ -f "$bootstrap_root/curl-project/.cursor/agents/developer.md" ]] &&
+    TMPDIR="$bootstrap_root/tmp" bash -c "$installer" -- --agent software-developer --wrapper cursor --project-dir . >/dev/null) &&
+   [[ -f "$bootstrap_root/curl-project/.cursor/agents/software-developer.md" ]] &&
    [[ -z "$(ls -A "$bootstrap_root/tmp")" ]]; then
   pass "Curl bootstrap supports headless arguments"
 else
@@ -185,12 +185,12 @@ fi
 printf 'not an archive\n' > "$bootstrap_root/invalid.tar.gz"
 tar -czf "$bootstrap_root/incomplete.tar.gz" -C "$bootstrap_root" standalone
 printf 'keep\n' > "$bootstrap_root/agent-project/keep.txt"
-if ! BOOTSTRAP_CURL_FAIL=1 TMPDIR="$bootstrap_root/tmp" bash "$bootstrap_root/standalone/install.sh" --agent developer >/dev/null 2>&1 &&
-   ! BOOTSTRAP_ARCHIVE="$bootstrap_root/invalid.tar.gz" TMPDIR="$bootstrap_root/tmp" bash "$bootstrap_root/standalone/install.sh" --agent developer >/dev/null 2>&1 &&
-  ! BOOTSTRAP_ARCHIVE="$bootstrap_root/incomplete.tar.gz" TMPDIR="$bootstrap_root/tmp" bash "$bootstrap_root/standalone/install.sh" --agent developer >/dev/null 2>&1 &&
+if ! BOOTSTRAP_CURL_FAIL=1 TMPDIR="$bootstrap_root/tmp" bash "$bootstrap_root/standalone/install.sh" --agent software-developer >/dev/null 2>&1 &&
+   ! BOOTSTRAP_ARCHIVE="$bootstrap_root/invalid.tar.gz" TMPDIR="$bootstrap_root/tmp" bash "$bootstrap_root/standalone/install.sh" --agent software-developer >/dev/null 2>&1 &&
+  ! BOOTSTRAP_ARCHIVE="$bootstrap_root/incomplete.tar.gz" TMPDIR="$bootstrap_root/tmp" bash "$bootstrap_root/standalone/install.sh" --agent software-developer >/dev/null 2>&1 &&
    ! TMPDIR="$bootstrap_root/tmp" bash "$bootstrap_root/standalone/install.sh" --agent invalid-agent --project-dir "$bootstrap_root/agent-project" >/dev/null 2>&1 &&
    [[ "$(cat "$bootstrap_root/agent-project/keep.txt")" == keep ]] &&
-   [[ -f "$bootstrap_root/agent-project/.cursor/agents/developer.md" ]] &&
+   [[ -f "$bootstrap_root/agent-project/.cursor/agents/software-developer.md" ]] &&
    [[ -z "$(ls -A "$bootstrap_root/tmp")" ]]; then
   pass "Bootstrap failures preserve user files and clean up"
 else
@@ -218,13 +218,13 @@ cp -R .cursor/agents "$generator_project/.cursor/"
 if python3 "$generator_project/agents/manifest.py" generate --check >/dev/null &&
    printf '\nGeneration test guidance\n' >> "$generator_project/skills/testing/README.md" &&
    ! python3 "$generator_project/agents/manifest.py" generate --check >/dev/null 2>&1 &&
-   rm "$generator_project/.github/agents/developer.agent.md" &&
-  rm "$generator_project/.claude/agents/developer.md" &&
+   rm "$generator_project/.github/agents/software-developer.agent.md" &&
+  rm "$generator_project/.claude/agents/software-developer.md" &&
    python3 "$generator_project/agents/manifest.py" generate >/dev/null &&
    python3 "$generator_project/agents/manifest.py" validate >/dev/null &&
    grep -q 'Generation test guidance' "$generator_project/.github/agents/test-validator.agent.md" &&
   grep -q 'Generation test guidance' "$generator_project/.claude/agents/test-validator.md" &&
-  [[ -f "$generator_project/.github/agents/developer.agent.md" && -f "$generator_project/.claude/agents/developer.md" ]]; then
+  [[ -f "$generator_project/.github/agents/software-developer.agent.md" && -f "$generator_project/.claude/agents/software-developer.md" ]]; then
   pass "Agent generation detects source drift and recreates missing artifacts"
 else
   fail "Agent generation or drift detection failed"
@@ -235,8 +235,8 @@ if grep -Fq '.ai-workshop/plans/' .github/agents/solutions-architect.agent.md &&
    grep -Fq 'Never overwrite another plan' .github/agents/solutions-architect.agent.md &&
    grep -Fq 'Only create or update the current task' .github/agents/solutions-architect.agent.md &&
    grep -q '^# Project Planning' .github/agents/solutions-architect.agent.md &&
-   grep -Fq 'wait for explicit user approval' .github/agents/developer.agent.md &&
-   grep -Fq 'record blockers' .github/agents/developer.agent.md &&
+   grep -Fq 'wait for explicit user approval' .github/agents/software-developer.agent.md &&
+   grep -Fq 'record blockers' .github/agents/software-developer.agent.md &&
    grep -Fq 'Share the plan links' .github/agents/product-manager.agent.md; then
   pass "Generated agents contain the scoped plan handoff guidance"
 else
@@ -312,11 +312,11 @@ fi
 
 missing_helper_project="$tmp_root/missing-helper-project"
 mkdir -p "$missing_helper_project/.github/agents"
-cp .github/agents/developer.agent.md "$missing_helper_project/.github/agents/"
+cp .github/agents/software-developer.agent.md "$missing_helper_project/.github/agents/"
 cp .github/agents/code-reviewer.agent.md .github/agents/test-validator.agent.md "$missing_helper_project/.github/agents/"
 cp .github/agents/product-manager.agent.md "$missing_helper_project/.github/agents/"
 if missing_helper_output="$(./list.sh --source agents --wrapper copilot --project-dir "$missing_helper_project")" &&
-  grep -q 'developer (incomplete package)' <<<"$missing_helper_output" &&
+  grep -q 'software-developer (incomplete package)' <<<"$missing_helper_output" &&
   grep -q 'product-manager (incomplete package)' <<<"$missing_helper_output"; then
   pass "Agent listing detects missing helper agents"
 else
@@ -392,7 +392,7 @@ fi
 default_all_project="$tmp_root/default-all-project"
 mkdir -p "$default_all_project"
 if (cd "$default_all_project" && "$ROOT_DIR/install.sh" --source local --all-agents >/dev/null) &&
-   [[ -f "$default_all_project/.github/agents/developer.agent.md" ]] &&
+   [[ -f "$default_all_project/.github/agents/software-developer.agent.md" ]] &&
    [[ -f "$default_all_project/.github/agents/code-reviewer.agent.md" ]] &&
    [[ -f "$default_all_project/.github/agents/test-validator.agent.md" ]]; then
   pass "All-agents install defaults to the current directory"
@@ -415,16 +415,16 @@ if ./install.sh --source local --all-agents --project-dir "$all_agents_project" 
   [[ -f "$all_agents_project/.github/agents/johnny-5-alive.agent.md" ]] &&
   [[ -f "$all_agents_project/.github/agents/solutions-architect.agent.md" ]] &&
   [[ -f "$all_agents_project/.github/agents/product-manager.agent.md" ]] &&
-  [[ -f "$all_agents_project/.github/agents/developer.agent.md" ]] &&
+  [[ -f "$all_agents_project/.github/agents/software-developer.agent.md" ]] &&
   [[ -f "$all_agents_project/.github/agents/code-reviewer.agent.md" ]] &&
   [[ -f "$all_agents_project/.github/agents/test-validator.agent.md" ]] &&
   [[ ! -e "$all_agents_project/agents" && ! -e "$all_agents_project/skills" ]] &&
    ./uninstall.sh --source local --all-agents --project-dir "$all_agents_project" >/dev/null &&
   [[ ! -e "$all_agents_project/.github/agents/johnny-5-alive.agent.md" ]] &&
-  [[ ! -e "$all_agents_project/.github/agents/developer.agent.md" ]] &&
+  [[ ! -e "$all_agents_project/.github/agents/software-developer.agent.md" ]] &&
   [[ ! -e "$all_agents_project/.github/agents/solutions-architect.agent.md" ]] &&
   [[ ! -e "$all_agents_project/.github/agents/product-manager.agent.md" ]] &&
-  [[ ! -e "$all_agents_project/agents/developer/README.md" ]] &&
+  [[ ! -e "$all_agents_project/agents/software-developer/README.md" ]] &&
   [[ ! -e "$all_agents_project/.github/agents/code-reviewer.agent.md" ]] &&
   [[ ! -e "$all_agents_project/agents/code-reviewer/README.md" ]] &&
   [[ ! -e "$all_agents_project/.github/agents/test-validator.agent.md" ]] &&
@@ -453,17 +453,17 @@ fi
 
 developer_project="$tmp_root/developer-project"
 mkdir -p "$developer_project"
-if ./install.sh --source local --agent developer --project-dir "$developer_project" >/dev/null &&
-  [[ -f "$developer_project/.github/agents/developer.agent.md" ]] &&
+if ./install.sh --source local --agent software-developer --project-dir "$developer_project" >/dev/null &&
+  [[ -f "$developer_project/.github/agents/software-developer.agent.md" ]] &&
   [[ -f "$developer_project/.github/agents/solutions-architect.agent.md" ]] &&
   [[ -f "$developer_project/.github/agents/code-reviewer.agent.md" ]] &&
   [[ -f "$developer_project/.github/agents/test-validator.agent.md" ]] &&
   [[ ! -e "$developer_project/agents" && ! -e "$developer_project/skills" ]] &&
-  grep -q '^## Completion checks' "$developer_project/.github/agents/developer.agent.md" &&
-  grep -Fq 'agents: ["Test Validator", "Code Reviewer", "Solutions Architect"]' "$developer_project/.github/agents/developer.agent.md" &&
-  ./list.sh --source agents --wrapper copilot --project-dir "$developer_project" | grep -qx "developer" &&
-  ./uninstall.sh --source local --agent developer --project-dir "$developer_project" >/dev/null &&
-  [[ ! -e "$developer_project/.github/agents/developer.agent.md" ]] &&
+  grep -q '^## Completion checks' "$developer_project/.github/agents/software-developer.agent.md" &&
+  grep -Fq 'agents: ["Test Validator", "Code Reviewer", "Solutions Architect"]' "$developer_project/.github/agents/software-developer.agent.md" &&
+  ./list.sh --source agents --wrapper copilot --project-dir "$developer_project" | grep -qx "software-developer" &&
+  ./uninstall.sh --source local --agent software-developer --project-dir "$developer_project" >/dev/null &&
+  [[ ! -e "$developer_project/.github/agents/software-developer.agent.md" ]] &&
   [[ ! -e "$developer_project/.github/agents/solutions-architect.agent.md" ]] &&
   [[ ! -e "$developer_project/.github/agents/code-reviewer.agent.md" ]] &&
   [[ ! -e "$developer_project/.github/agents/test-validator.agent.md" ]] &&
@@ -471,7 +471,7 @@ if ./install.sh --source local --agent developer --project-dir "$developer_proje
    [[ ! -e "$developer_project/skills/testing" ]]; then
   pass "Developer dependency install/list/uninstall lifecycle"
 else
-  fail "Developer dependency lifecycle failed"
+  fail "Software Developer dependency lifecycle failed"
 fi
 
 johnny_project="$tmp_root/johnny-project"
@@ -501,13 +501,13 @@ fi
 johnny_shared_project="$tmp_root/johnny-shared-project"
 mkdir -p "$johnny_shared_project"
 if ./install.sh --source local --agent johnny-5-alive --project-dir "$johnny_shared_project" >/dev/null &&
-   ./install.sh --source local --agent developer --project-dir "$johnny_shared_project" >/dev/null &&
+   ./install.sh --source local --agent software-developer --project-dir "$johnny_shared_project" >/dev/null &&
    ./uninstall.sh --source local --agent johnny-5-alive --project-dir "$johnny_shared_project" >/dev/null &&
-   [[ -f "$johnny_shared_project/.github/agents/developer.agent.md" ]] &&
+   [[ -f "$johnny_shared_project/.github/agents/software-developer.agent.md" ]] &&
    [[ -f "$johnny_shared_project/.github/agents/solutions-architect.agent.md" ]] &&
    [[ -f "$johnny_shared_project/.github/agents/test-validator.agent.md" ]] &&
    [[ -f "$johnny_shared_project/.github/agents/code-reviewer.agent.md" ]] &&
-   ./uninstall.sh --source local --agent developer --project-dir "$johnny_shared_project" >/dev/null &&
+   ./uninstall.sh --source local --agent software-developer --project-dir "$johnny_shared_project" >/dev/null &&
    [[ ! -e "$johnny_shared_project/.github/agents/solutions-architect.agent.md" ]] &&
    [[ ! -e "$johnny_shared_project/.github/agents/test-validator.agent.md" ]] &&
    [[ ! -e "$johnny_shared_project/.github/agents/code-reviewer.agent.md" ]]; then
@@ -533,9 +533,9 @@ fi
 
 shared_architect_project="$tmp_root/shared-architect-project"
 mkdir -p "$shared_architect_project"
-if ./install.sh --source local --agent developer --project-dir "$shared_architect_project" >/dev/null &&
+if ./install.sh --source local --agent software-developer --project-dir "$shared_architect_project" >/dev/null &&
    ./install.sh --source local --agent product-manager --project-dir "$shared_architect_project" >/dev/null &&
-   ./uninstall.sh --source local --agent developer --project-dir "$shared_architect_project" >/dev/null &&
+   ./uninstall.sh --source local --agent software-developer --project-dir "$shared_architect_project" >/dev/null &&
    [[ -f "$shared_architect_project/.github/agents/solutions-architect.agent.md" ]] &&
    ./uninstall.sh --source local --agent product-manager --project-dir "$shared_architect_project" >/dev/null &&
    [[ ! -e "$shared_architect_project/.github/agents/solutions-architect.agent.md" ]]; then
@@ -547,11 +547,11 @@ fi
 shared_dependency_project="$tmp_root/shared-dependency-project"
 mkdir -p "$shared_dependency_project"
 if ./install.sh --source local --agent code-reviewer --project-dir "$shared_dependency_project" >/dev/null &&
-  ./install.sh --source local --agent developer --project-dir "$shared_dependency_project" >/dev/null &&
-  ./uninstall.sh --source local --agent developer --project-dir "$shared_dependency_project" >/dev/null &&
+  ./install.sh --source local --agent software-developer --project-dir "$shared_dependency_project" >/dev/null &&
+  ./uninstall.sh --source local --agent software-developer --project-dir "$shared_dependency_project" >/dev/null &&
   [[ -f "$shared_dependency_project/.github/agents/code-reviewer.agent.md" ]] &&
   [[ ! -e "$shared_dependency_project/.github/agents/test-validator.agent.md" ]] &&
-  [[ ! -e "$shared_dependency_project/.github/agents/developer.agent.md" ]] &&
+  [[ ! -e "$shared_dependency_project/.github/agents/software-developer.agent.md" ]] &&
    [[ ! -e "$shared_dependency_project/skills/testing" ]] &&
   ./uninstall.sh --source local --agent code-reviewer --project-dir "$shared_dependency_project" >/dev/null; then
   pass "Uninstall preserves independently installed dependencies"
@@ -823,10 +823,10 @@ fi
 copilot_project="$tmp_root/copilot-project"
 mkdir -p "$copilot_project"
 if ./install.sh --agent code-reviewer --project-dir "$copilot_project" >/dev/null &&
-   ! ./install.sh --agent developer --wrapper claude --project-dir "$copilot_project" >/dev/null 2>&1 &&
+   ! ./install.sh --agent software-developer --wrapper claude --project-dir "$copilot_project" >/dev/null 2>&1 &&
   ./list.sh --source agents --project-dir "$copilot_project" | grep -Fqx 'code-reviewer: Copilot (.github/agents/code-reviewer.agent.md); Claude (not installed); Codex (not installed); Cursor (not installed)' &&
    ./list.sh --source agents --wrapper copilot --project-dir "$copilot_project" | grep -qx code-reviewer &&
-   [[ -f "$copilot_project/.github/agents/code-reviewer.agent.md" && ! -e "$copilot_project/.claude/agents/developer.md" ]] &&
+   [[ -f "$copilot_project/.github/agents/code-reviewer.agent.md" && ! -e "$copilot_project/.claude/agents/software-developer.md" ]] &&
    ./uninstall.sh --source local --agent code-reviewer --project-dir "$copilot_project" >/dev/null &&
    [[ ! -e "$copilot_project/.github/agents/code-reviewer.agent.md" ]]; then
   pass "Copilot install rejects mixed Claude agents and lists its harness"
@@ -837,10 +837,10 @@ fi
 claude_project="$tmp_root/claude-project"
 mkdir -p "$claude_project"
 if ./install.sh --agent code-reviewer --skills docker --wrapper claude --project-dir "$claude_project" >/dev/null &&
-   ! ./install.sh --agent developer --project-dir "$claude_project" >/dev/null 2>&1 &&
+   ! ./install.sh --agent software-developer --project-dir "$claude_project" >/dev/null 2>&1 &&
   ./list.sh --source agents --project-dir "$claude_project" | grep -Fqx 'code-reviewer: Copilot (not installed); Claude (.claude/agents/code-reviewer.md); Codex (not installed); Cursor (not installed)' &&
    ./list.sh --source agents --wrapper claude --project-dir "$claude_project" | grep -qx code-reviewer &&
-   [[ -f "$claude_project/.claude/agents/code-reviewer.md" && ! -e "$claude_project/.github/agents/developer.agent.md" ]] &&
+   [[ -f "$claude_project/.claude/agents/code-reviewer.md" && ! -e "$claude_project/.github/agents/software-developer.agent.md" ]] &&
    mkdir -p "$claude_project/.github/agents" &&
    cp .github/agents/code-reviewer.agent.md "$claude_project/.github/agents/code-reviewer.agent.md" &&
   ./list.sh --source agents --project-dir "$claude_project" | grep -Fqx 'code-reviewer: Copilot (.github/agents/code-reviewer.agent.md); Claude (.claude/agents/code-reviewer.md) [DUPLICATE: mixed VS Code formats]; Codex (not installed); Cursor (not installed)'; then
@@ -852,10 +852,10 @@ fi
 claude_shared_project="$tmp_root/claude-shared-project"
 mkdir -p "$claude_shared_project"
 if ./install.sh --agent johnny-5-alive --skills docker --wrapper claude --project-dir "$claude_shared_project" >/dev/null &&
-   ./install.sh --agent developer --skills docker --wrapper claude --project-dir "$claude_shared_project" >/dev/null &&
+   ./install.sh --agent software-developer --skills docker --wrapper claude --project-dir "$claude_shared_project" >/dev/null &&
    ./uninstall.sh --source local --agent johnny-5-alive --wrapper claude --project-dir "$claude_shared_project" >/dev/null &&
    [[ ! -e "$claude_shared_project/.claude/agents/johnny-5-alive.md" && -f "$claude_shared_project/.claude/agents/code-reviewer.md" && -f "$claude_shared_project/.claude/agents/solutions-architect.md" ]] &&
-   ./uninstall.sh --source local --agent developer --wrapper claude --project-dir "$claude_shared_project" >/dev/null &&
+   ./uninstall.sh --source local --agent software-developer --wrapper claude --project-dir "$claude_shared_project" >/dev/null &&
    [[ ! -e "$claude_shared_project/.claude/agents/code-reviewer.md" && ! -e "$claude_shared_project/.claude/agents/solutions-architect.md" ]]; then
   pass "Claude shared helpers remain until their last owner is removed"
 else
@@ -920,15 +920,15 @@ if ! ./install.sh --agent code-reviewer --wrapper codex --project-dir "$codex_co
   [[ ! -e "$codex_conflict_project/.ai-workshop/installed-agents/codex/code-reviewer.agent" ]] &&
   ./install.sh --agent code-reviewer --project-dir "$codex_agent_project" >/dev/null &&
    ! ./install.sh --agent code-reviewer --skills docker --wrapper codex >/dev/null 2>&1 &&
-   ./install.sh --agent developer --wrapper codex --project-dir "$codex_agent_project" >/dev/null &&
+   ./install.sh --agent software-developer --wrapper codex --project-dir "$codex_agent_project" >/dev/null &&
    [[ -f "$codex_agent_project/.github/agents/code-reviewer.agent.md" ]] &&
-   [[ -f "$codex_agent_project/.codex/agents/developer.toml" ]] &&
+   [[ -f "$codex_agent_project/.codex/agents/software-developer.toml" ]] &&
    [[ -f "$codex_agent_project/.codex/agents/solutions-architect.toml" ]] &&
    [[ -f "$codex_agent_project/.codex/agents/test-validator.toml" ]] &&
-   ./list.sh --source agents --wrapper codex --project-dir "$codex_agent_project" | grep -q 'developer (' &&
-   ./list.sh --source agents --project-dir "$codex_agent_project" | grep -Fq 'Codex (.codex/agents/developer.toml)' &&
-   ./uninstall.sh --source local --agent developer --wrapper codex --project-dir "$codex_agent_project" >/dev/null &&
-   [[ ! -e "$codex_agent_project/.codex/agents/developer.toml" && -f "$codex_agent_project/.github/agents/code-reviewer.agent.md" ]]; then
+   ./list.sh --source agents --wrapper codex --project-dir "$codex_agent_project" | grep -q 'software-developer (' &&
+   ./list.sh --source agents --project-dir "$codex_agent_project" | grep -Fq 'Codex (.codex/agents/software-developer.toml)' &&
+   ./uninstall.sh --source local --agent software-developer --wrapper codex --project-dir "$codex_agent_project" >/dev/null &&
+   [[ ! -e "$codex_agent_project/.codex/agents/software-developer.toml" && -f "$codex_agent_project/.github/agents/code-reviewer.agent.md" ]]; then
   pass "Codex project agents preserve Copilot coexistence and combined-install scope"
 else
   fail "Codex project agent lifecycle or combined-install behavior failed"
@@ -1034,7 +1034,7 @@ interactive_all_project="$tmp_root/interactive-all-project"
 mkdir -p "$interactive_all_project"
 all_agents_choice="$(($(python3 "$ROOT_DIR/agents/manifest.py" list | wc -l) + 1))"
 if (cd "$interactive_all_project" && printf '2\n2\n1\n%s\n' "$all_agents_choice" | "$ROOT_DIR/install.sh" >/dev/null 2>&1) &&
-   [[ -f "$interactive_all_project/.github/agents/developer.agent.md" ]] &&
+   [[ -f "$interactive_all_project/.github/agents/software-developer.agent.md" ]] &&
    [[ -f "$interactive_all_project/.github/agents/code-reviewer.agent.md" ]] &&
    [[ -f "$interactive_all_project/.github/agents/test-validator.agent.md" ]]; then
   pass "Interactive install can select all agents"

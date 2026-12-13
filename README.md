@@ -15,7 +15,7 @@ installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-works
 Or install an agent without prompts:
 
 ```bash
-installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --agent developer --wrapper cursor --project-dir .
+installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --agent software-developer --wrapper cursor --project-dir .
 ```
 
 The installer downloads workshop files to a temporary directory and removes them after use; installed content remains in its target location. Forced termination may leave temporary files behind. It requires Bash, curl, tar, and mktemp. Python 3 is required for agents and native Codex or Cursor skills; upstream packages may have additional prerequisites. The commands run the current `main` branch.
@@ -60,7 +60,7 @@ The `agents/` directory contains focused roles for architecture, product, implem
 |---|---|
 | Product Manager | [agents/product-manager/README.md](agents/product-manager/README.md) |
 | Solutions Architect | [agents/solutions-architect/README.md](agents/solutions-architect/README.md) |
-| Developer | [agents/developer/README.md](agents/developer/README.md) |
+| Software Developer | [agents/software-developer/README.md](agents/software-developer/README.md) |
 | Johnny-5 Alive | [agents/johnny-5-alive/README.md](agents/johnny-5-alive/README.md) |
 | Code Reviewer | [agents/code-reviewer/README.md](agents/code-reviewer/README.md) |
 | Test Validator | [agents/test-validator/README.md](agents/test-validator/README.md) |
