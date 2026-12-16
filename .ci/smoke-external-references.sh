@@ -76,7 +76,7 @@ fi
 active_upstream_packages=(golang ub-mode)
 
 for package_dir in skills/*; do
-  [[ -d "$package_dir" && ( -f "$package_dir/install.sh" || -d "$package_dir/wrappers" ) ]] || continue
+  [[ -d "$package_dir" && -f "$package_dir/install.sh" ]] || continue
   package_name="${package_dir##*/}"
   install_script="$package_dir/install.sh"
 

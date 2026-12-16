@@ -18,9 +18,9 @@ From the target project:
 
 The command reports the placeholder status and installs no skills.
 
-## Wrappers
+## Assistant Targeting
 
-The `copilot`, `claude`, `codex`, and `cursor` wrappers delegate to the package installer. The root installer applies assistant targeting.
+The root installer applies assistant targeting and calls this package's `install.sh` directly.
 
 ## Verification
 

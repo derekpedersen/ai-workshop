@@ -546,14 +546,8 @@ install_reference_package() {
     return
   fi
 
-  local wrapper_script="$package_dir/wrappers/${wrapper}.sh"
-  if [[ ! -f "$wrapper_script" ]]; then
-    echo "Missing wrapper script for $wrapper on package $package" >&2
-    exit 1
-  fi
-
   printf 'Installing external reference package: %s using %s wrapper\n' "$package" "$wrapper"
-  "$wrapper_script" "${install_args[@]}"
+  "$install_script" "${install_args[@]}"
 }
 
 source=""
@@ -792,8 +786,8 @@ if [[ "$combined_requested" == true ]]; then
       echo "Unsupported reference package: $package_name" >&2
       exit 1
     fi
-    if [[ ! -f "$REFERENCES_DIR/$package_name/install.sh" || ( "$wrapper" != "none" && ! -f "$REFERENCES_DIR/$package_name/wrappers/$wrapper.sh" ) ]]; then
-      echo "Missing install script or $wrapper wrapper for package: $package_name" >&2
+    if [[ ! -f "$REFERENCES_DIR/$package_name/install.sh" ]]; then
+      echo "Missing install script for package: $package_name" >&2
       exit 1
     fi
   done

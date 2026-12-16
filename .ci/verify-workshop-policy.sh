@@ -72,7 +72,7 @@ fi
 
 package_dirs=()
 while IFS= read -r package_dir; do
-  [[ -f "$package_dir/install.sh" || -d "$package_dir/wrappers" ]] && package_dirs+=("$package_dir")
+  [[ -f "$package_dir/install.sh" ]] && package_dirs+=("$package_dir")
 done < <(find skills -mindepth 1 -maxdepth 1 -type d | sort)
 
 if [[ ${#package_dirs[@]} -eq 0 ]]; then
@@ -81,7 +81,6 @@ fi
 
 for package_dir in "${package_dirs[@]}"; do
   install_script="$package_dir/install.sh"
-  wrappers_dir="$package_dir/wrappers"
 
   if [[ ! -f "$install_script" ]]; then
     fail "Missing install script: $install_script"
@@ -90,30 +89,6 @@ for package_dir in "${package_dirs[@]}"; do
   else
     pass "Install script present and executable: $install_script"
   fi
-
-  if [[ ! -d "$wrappers_dir" ]]; then
-    fail "Missing wrappers directory: $wrappers_dir"
-    continue
-  fi
-
-  wrappers=()
-  while IFS= read -r wrapper; do
-    wrappers+=("$wrapper")
-  done < <(find "$wrappers_dir" -mindepth 1 -maxdepth 1 -type f -name '*.sh' | sort)
-
-  if [[ ${#wrappers[@]} -eq 0 ]]; then
-    fail "No wrapper scripts found in: $wrappers_dir"
-  fi
-
-  for wrapper in "${wrappers[@]}"; do
-    if [[ ! -x "$wrapper" ]]; then
-      fail "Wrapper script is not executable: $wrapper"
-    elif ! grep -q '"$TOOL_DIR/install.sh" "$@"' "$wrapper"; then
-      fail "Wrapper does not delegate to package install.sh: $wrapper"
-    else
-      pass "Wrapper delegates to package install.sh: $wrapper"
-    fi
-  done
 
 done
 

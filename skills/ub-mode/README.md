@@ -19,9 +19,9 @@ From the target project:
 
 Node.js and network access are required. The package's `install.sh` also forwards arguments to `npx skills add`.
 
-## Wrappers
+## Assistant Targeting
 
-The `copilot`, `claude`, `codex`, and `cursor` wrappers delegate to the package installer. The root installer applies assistant targeting.
+The root installer applies assistant targeting and calls this package's `install.sh` directly.
 
 ## Verification
 

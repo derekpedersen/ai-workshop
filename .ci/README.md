@@ -8,7 +8,7 @@ The Jenkins pipeline is defined in `Jenkinsfile`. It validates shell scripts, wo
 2. **Bash Syntax** runs `.ci/lint-bash-syntax.sh` across repository shell scripts.
 3. **Bootstrap CI Tools** installs ShellCheck when missing on a supported Linux package manager.
 4. **ShellCheck** runs warning-level linting and writes `reports/shellcheck-checkstyle.xml`.
-5. **Policy Validation** validates the agent manifest and dependency graph, then checks lifecycle entry points, package layout, wrapper delegation, executable scripts, and placeholder package rules.
+5. **Policy Validation** validates the agent manifest and dependency graph, then checks lifecycle entry points, package layout, executable install scripts, and placeholder package rules.
 6. **Lifecycle Smoke Tests** exercises specific and all-skill install/list/uninstall flows in an isolated temporary target.
 7. **Optional External Checks** runs only when `RUN_EXTERNAL_SKILL_CHECKS=true`.
 

@@ -52,4 +52,4 @@ Python, Docker, and Vue are placeholders with no configured upstream library; th
 
 Local skills are copied to `$AI_WORKSHOP_TARGET_DIR/skills` (default `~/.ai-workshop/skills`) for the workshop-private, Copilot, and Claude flows. Codex renders `SKILL.md` packages to project `.agents/skills/` or user `~/.agents/skills/`; Cursor uses project `.cursor/skills/` or user `~/.cursor/skills/`. Both native packagers preserve resource directories and refuse to overwrite existing targets. Uninstall preserves modified or unmanaged files.
 
-Package directories contain `install.sh` and assistant-specific `wrappers/`; local skill directories do not. Root `--skill` and local `--all` select only local skills. Use root `--package` or `--skills` for upstream packages.
+Reference package directories contain a single `install.sh`; the root installer applies assistant targeting before delegating to it. Local skill directories do not contain package installers. Root `--skill` and local `--all` select only local skills. Use root `--package` or `--skills` for upstream packages.
