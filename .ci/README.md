@@ -32,4 +32,4 @@ Coverage is not configured in this repository. Optional external package checks 
 RUN_EXTERNAL_SKILL_CHECKS=true .ci/smoke-external-references.sh
 ```
 
-Python and Docker are placeholders. External validation must preserve their no-upstream status and must not install or contact invented repositories. Pipeline helpers live in `.ci/` because they are repository automation utilities, not skill content.
+Python is a placeholder. External validation must preserve its no-upstream status and must not install or contact invented repositories. Pipeline helpers live in `.ci/` because they are repository automation utilities, not skill content.

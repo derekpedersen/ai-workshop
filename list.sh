@@ -412,7 +412,7 @@ resolve_reference_url() {
       golang)
         printf '%s\n' "https://github.com/samber/cc-skills-golang"
         ;;
-      python|docker)
+      python)
         return 1
         ;;
       *)

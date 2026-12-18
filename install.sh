@@ -31,7 +31,7 @@ Options:
     Choose an external reference package or local workshop content. Inferred
     from --package (external) or --agent, --all-agents, --skill, or --all (local).
   --package <name>
-    External reference package: golang, ub-mode, vue; python and docker are placeholders.
+    External reference package: golang, ub-mode, vue, docker; python is a placeholder.
   --wrapper <name>
     Assistant target: none, copilot, claude, codex, cursor. With none,
     --all installs to all assistants; a specific skill uses upstream auto-detection.
@@ -672,7 +672,7 @@ if [[ ${#initial_args[@]} -eq 0 ]]; then
       exit 1
     fi
 
-    echo "Python and Docker are placeholders; Go, ub-mode, and Vue install upstream skills."
+    echo "Python is a placeholder; Go, ub-mode, Vue, and Docker install upstream skills."
     package="$(prompt_choice "Select a reference package" "${available_packages[@]}")"
     wrapper="$(prompt_choice "Select a wrapper" "none" "copilot" "claude" "codex" "cursor")"
     echo "Install all skills in this package or choose specific skills?"

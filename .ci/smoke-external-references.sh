@@ -73,7 +73,7 @@ else
   fi
 fi
 
-active_upstream_packages=(golang ub-mode vue)
+active_upstream_packages=(golang ub-mode vue docker)
 
 for package_dir in skills/*; do
   [[ -d "$package_dir" && -f "$package_dir/install.sh" ]] || continue

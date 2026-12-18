@@ -685,10 +685,10 @@ if ./install.sh --agent johnny-5-alive --skills docker golang ub-mode golang --w
    [[ -f "$combined_project/.github/agents/code-reviewer.agent.md" ]] &&
    [[ -f "$combined_project/.github/agents/test-validator.agent.md" ]] &&
    [[ -f "$combined_project/.github/agents/solutions-architect.agent.md" ]] &&
-   [[ "$(wc -l < "$COMBINED_NPX_LOG" | tr -d ' ')" == 2 ]] &&
+   [[ "$(wc -l < "$COMBINED_NPX_LOG" | tr -d ' ')" == 3 ]] &&
    grep -Fxq "$(cd "$combined_project" && pwd -P)|--yes skills add https://github.com/samber/cc-skills-golang --skill * --agent github-copilot --yes" "$COMBINED_NPX_LOG" &&
    grep -Fxq "$(cd "$combined_project" && pwd -P)|--yes skills add https://github.com/unclebob/ub-mode --skill * --agent github-copilot --yes" "$COMBINED_NPX_LOG" &&
-  grep -Fq 'Docker reference package placeholder: no upstream library is currently referenced.' "$combined_output" &&
+   grep -Fxq "$(cd "$combined_project" && pwd -P)|--yes skills add https://github.com/docker/skills --skill docker-build-strategies --agent github-copilot --yes" "$COMBINED_NPX_LOG" &&
   grep -Fq 'Processed reference packages: docker golang ub-mode' "$combined_output"; then
   pass "Combined install targets the project and Copilot and reports placeholders"
 else
@@ -736,7 +736,7 @@ mkdir -p "$defaults_project"
 : > "$COMBINED_NPX_LOG"
 if ./install.sh --wrapper copilot --project-dir "$defaults_project" >"$combined_output" 2>&1 &&
    [[ -f "$defaults_project/.github/agents/johnny-5-alive.agent.md" && -f "$defaults_project/.github/agents/product-manager.agent.md" ]] &&
-  [[ "$(wc -l < "$COMBINED_NPX_LOG" | tr -d ' ')" == 3 ]] &&
+  [[ "$(wc -l < "$COMBINED_NPX_LOG" | tr -d ' ')" == 4 ]] &&
    grep -Fq 'Processed reference packages: golang ub-mode python docker vue' "$combined_output"; then
   pass "Wrapper alone selects all agents and external packages"
 else
@@ -748,7 +748,7 @@ mkdir -p "$selected_agent_project"
 : > "$COMBINED_NPX_LOG"
 if ./install.sh --agent johnny-5-alive --wrapper copilot --project-dir "$selected_agent_project" >"$combined_output" 2>&1 &&
    [[ -f "$selected_agent_project/.github/agents/johnny-5-alive.agent.md" && ! -e "$selected_agent_project/.github/agents/product-manager.agent.md" ]] &&
-  [[ "$(wc -l < "$COMBINED_NPX_LOG" | tr -d ' ')" == 3 ]] &&
+  [[ "$(wc -l < "$COMBINED_NPX_LOG" | tr -d ' ')" == 4 ]] &&
    grep -Fq 'Processed reference packages: golang ub-mode python docker vue' "$combined_output"; then
   pass "Selected agent defaults to all external packages"
 else

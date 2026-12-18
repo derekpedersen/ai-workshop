@@ -15,7 +15,8 @@ The code-review skill is intentionally structured as a single capability with su
 - [golang](golang/README.md): Go skills from samber/cc-skills-golang.
 - [ub-mode](ub-mode/README.md): engineering practice skill from unclebob/ub-mode.
 - [vue](vue/README.md): Vue ecosystem skills from antfu/skills, defaulting to Vue core.
-- [docker](docker/README.md) and [python](python/README.md): placeholders with no selected upstream library.
+- [docker](docker/README.md): Docker build, Compose, and containerization skills from docker/skills, defaulting to build optimization.
+- [python](python/README.md): placeholder with no selected upstream library.
 
 ## Install Upstream References
 
@@ -34,9 +35,10 @@ Or use the workshop package installer:
 ./install.sh --source external --package ub-mode --wrapper claude --all
 ./install.sh --package golang --wrapper copilot --skill golang-testing
 ./install.sh --package vue --wrapper copilot --skill vue
+./install.sh --package docker --wrapper copilot --skill docker-build-strategies
 ```
 
-Python and Docker are placeholders with no configured upstream library; their install commands report the placeholder status without contacting a repository.
+Python is a placeholder with no configured upstream library; their install commands report the placeholder status without contacting a repository.
 
 ## Install Local Skills
 
