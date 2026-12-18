@@ -398,6 +398,12 @@ resolve_reference_url() {
   repo_value="$(grep '^REPO_URL=' "$install_script" 2>/dev/null | head -n 1 || true)"
   if [[ -n "$repo_value" ]]; then
     repo_value="${repo_value#REPO_URL=}"
+    repo_value="${repo_value#\"}"
+    repo_value="${repo_value%\"}"
+    if [[ "$repo_value" == *':-'* && "$repo_value" == *'}' ]]; then
+      repo_value="${repo_value#*:-}"
+      repo_value="${repo_value%\}}"
+    fi
     printf '%s\n' "$repo_value"
     return 0
   fi
@@ -406,7 +412,7 @@ resolve_reference_url() {
       golang)
         printf '%s\n' "https://github.com/samber/cc-skills-golang"
         ;;
-      python|docker|vue)
+      python|docker)
         return 1
         ;;
       *)

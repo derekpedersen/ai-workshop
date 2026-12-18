@@ -92,7 +92,7 @@ for package_dir in "${package_dirs[@]}"; do
 
 done
 
-placeholder_packages=(python docker vue)
+placeholder_packages=(python docker)
 for package in "${placeholder_packages[@]}"; do
   package_dir="skills/$package"
   install_script="$package_dir/install.sh"

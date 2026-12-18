@@ -33,7 +33,7 @@ write_report() {
   if [[ "$failures" -eq 0 ]]; then
     cat >"$junit_file" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="local-lifecycle-smoke" tests="64" failures="0">
+<testsuite name="local-lifecycle-smoke" tests="65" failures="0">
   <testcase classname="ci.smoke" name="standalone agent bootstrap"/>
   <testcase classname="ci.smoke" name="curl interactive bootstrap"/>
   <testcase classname="ci.smoke" name="curl headless bootstrap"/>
@@ -57,6 +57,7 @@ write_report() {
   <testcase classname="ci.smoke" name="headless argument validation"/>
   <testcase classname="ci.smoke" name="headless option errors"/>
   <testcase classname="ci.smoke" name="external assistant and project targeting"/>
+  <testcase classname="ci.smoke" name="Vue upstream selection and targeting"/>
   <testcase classname="ci.smoke" name="external base installation"/>
   <testcase classname="ci.smoke" name="interactive external specific skill"/>
   <testcase classname="ci.smoke" name="interactive all agents"/>
@@ -653,6 +654,18 @@ else
   fail "External base install did not delegate all skills"
 fi
 
+export EXPECTED_NPX_ARGS='--yes skills add https://github.com/antfu/skills --skill vue --agent github-copilot --yes'
+if ./install.sh --package vue --wrapper copilot --all --project-dir "$external_project" >/dev/null &&
+   EXPECTED_NPX_ARGS='--yes skills add https://github.com/antfu/skills --skill pinia --agent cursor --yes' ./install.sh --package vue --wrapper cursor --skill pinia --project-dir "$external_project" >/dev/null &&
+  EXPECTED_NPX_ARGS='--yes skills add https://github.com/antfu/skills --skill vue --agent * --yes' ./install.sh --package vue --all --project-dir "$external_project" >/dev/null &&
+  (cd "$external_project" && EXPECTED_NPX_ARGS='--yes skills add https://github.com/antfu/skills --skill vue --agent * --yes' "$ROOT_DIR/skills/vue/install.sh" >/dev/null) &&
+  (cd "$external_project" && EXPECTED_NPX_ARGS='skills list' "$ROOT_DIR/list.sh" --source external --package vue | grep -Fxq 'External skills from https://github.com/antfu/skills') &&
+  (cd "$external_project" && EXPECTED_NPX_ARGS='skills remove https://github.com/antfu/skills --skill vue' "$ROOT_DIR/uninstall.sh" --source external --package vue --skill vue >/dev/null); then
+  pass "Vue installs selected skills for the requested assistants"
+else
+  fail "Vue skill selection or assistant targeting failed"
+fi
+
 EXPECTED_NPX_DIR="$(pwd -P)"
 export EXPECTED_NPX_DIR
 export EXPECTED_NPX_ARGS='--yes skills add https://github.com/samber/cc-skills-golang --skill golang-testing --agent github-copilot --yes'
@@ -722,7 +735,7 @@ mkdir -p "$defaults_project"
 : > "$COMBINED_NPX_LOG"
 if ./install.sh --wrapper copilot --project-dir "$defaults_project" >"$combined_output" 2>&1 &&
    [[ -f "$defaults_project/.github/agents/johnny-5-alive.agent.md" && -f "$defaults_project/.github/agents/product-manager.agent.md" ]] &&
-   [[ "$(wc -l < "$COMBINED_NPX_LOG" | tr -d ' ')" == 2 ]] &&
+  [[ "$(wc -l < "$COMBINED_NPX_LOG" | tr -d ' ')" == 3 ]] &&
    grep -Fq 'Processed reference packages: golang ub-mode python docker vue' "$combined_output"; then
   pass "Wrapper alone selects all agents and external packages"
 else
@@ -734,7 +747,7 @@ mkdir -p "$selected_agent_project"
 : > "$COMBINED_NPX_LOG"
 if ./install.sh --agent johnny-5-alive --wrapper copilot --project-dir "$selected_agent_project" >"$combined_output" 2>&1 &&
    [[ -f "$selected_agent_project/.github/agents/johnny-5-alive.agent.md" && ! -e "$selected_agent_project/.github/agents/product-manager.agent.md" ]] &&
-   [[ "$(wc -l < "$COMBINED_NPX_LOG" | tr -d ' ')" == 2 ]] &&
+  [[ "$(wc -l < "$COMBINED_NPX_LOG" | tr -d ' ')" == 3 ]] &&
    grep -Fq 'Processed reference packages: golang ub-mode python docker vue' "$combined_output"; then
   pass "Selected agent defaults to all external packages"
 else
