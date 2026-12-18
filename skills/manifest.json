@@ -2,12 +2,6 @@
   "schemaVersion": 1,
   "skills": [
     {
-      "id": "project-planning",
-      "name": "project-planning",
-      "description": "Use to turn vague ideas into structured project direction, milestones, priorities, and execution plans."
-    },
-
-    {
       "id": "architecture-design",
       "name": "architecture-design",
       "description": "Use to define system boundaries, components, interfaces, data flows, and architecture tradeoffs."

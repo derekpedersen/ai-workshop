@@ -175,8 +175,8 @@ else
   fail "Curl bootstrap failed to preserve headless arguments or cleanup"
 fi
 
-if TMPDIR="$bootstrap_root/tmp" bash "$bootstrap_root/standalone/install.sh" --skill project-planning --wrapper codex --project-dir "$bootstrap_root/skill-project" >/dev/null &&
-   [[ -f "$bootstrap_root/skill-project/.agents/skills/project-planning/SKILL.md" ]] &&
+if TMPDIR="$bootstrap_root/tmp" bash "$bootstrap_root/standalone/install.sh" --skill architecture-design --wrapper codex --project-dir "$bootstrap_root/skill-project" >/dev/null &&
+   [[ -f "$bootstrap_root/skill-project/.agents/skills/architecture-design/SKILL.md" ]] &&
    [[ -z "$(ls -A "$bootstrap_root/tmp")" ]]; then
   pass "Standalone bootstrap installs native skills"
 else
@@ -199,8 +199,8 @@ else
 fi
 
 if BOOTSTRAP_CURL_FAIL=1 bash "$bootstrap_root/standalone/install.sh" --help >/dev/null &&
-  BOOTSTRAP_CURL_FAIL=1 bash "$ROOT_DIR/install.sh" --skill project-planning --wrapper cursor --project-dir "$bootstrap_root/checkout-project" >/dev/null &&
-  [[ -f "$bootstrap_root/checkout-project/.cursor/skills/project-planning/SKILL.md" ]] &&
+  BOOTSTRAP_CURL_FAIL=1 bash "$ROOT_DIR/install.sh" --skill architecture-design --wrapper cursor --project-dir "$bootstrap_root/checkout-project" >/dev/null &&
+  [[ -f "$bootstrap_root/checkout-project/.cursor/skills/architecture-design/SKILL.md" ]] &&
    [[ -z "$(ls -A "$bootstrap_root/tmp")" ]]; then
   pass "Standalone help and checkout mode work offline"
 else
@@ -235,7 +235,6 @@ if grep -Fq '.ai-workshop/plans/' .github/agents/solutions-architect.agent.md &&
    grep -Fq 'ordered phase files' .github/agents/solutions-architect.agent.md &&
    grep -Fq 'Never overwrite another plan' .github/agents/solutions-architect.agent.md &&
    grep -Fq 'Only create or update the current task' .github/agents/solutions-architect.agent.md &&
-   grep -q '^# Project Planning' .github/agents/solutions-architect.agent.md &&
    grep -Fq 'wait for explicit user approval' .github/agents/software-developer.agent.md &&
    grep -Fq 'record blockers' .github/agents/software-developer.agent.md &&
    grep -Fq 'Share the plan links' .github/agents/product-manager.agent.md; then
@@ -336,7 +335,7 @@ else
   fail "Legacy thin adapter detection or preservation failed"
 fi
 
-skill_name="project-planning"
+skill_name="architecture-design"
 if ./install.sh --skill "$skill_name" >/dev/null &&
    [[ -d "$AI_WORKSHOP_TARGET_DIR/skills/$skill_name" ]] &&
    list_output="$(./list.sh --source local)" && grep -q "$skill_name" <<<"$list_output" &&
@@ -350,7 +349,7 @@ fi
 rm -rf "$AI_WORKSHOP_TARGET_DIR"
 mkdir -p "$AI_WORKSHOP_TARGET_DIR"
 if ./install.sh --source local --all >/dev/null &&
-   [[ -d "$AI_WORKSHOP_TARGET_DIR/skills/project-planning" ]] &&
+   [[ -d "$AI_WORKSHOP_TARGET_DIR/skills/architecture-design" ]] &&
    [[ -d "$AI_WORKSHOP_TARGET_DIR/skills/code-review" ]] &&
   [[ ! -e "$AI_WORKSHOP_TARGET_DIR/skills/golang" && ! -e "$AI_WORKSHOP_TARGET_DIR/skills/docker" ]] &&
   ! ./install.sh --source local --skill golang >/dev/null 2>&1 &&
@@ -429,7 +428,7 @@ if ./install.sh --source local --all-agents --project-dir "$all_agents_project" 
   [[ ! -e "$all_agents_project/agents/code-reviewer/README.md" ]] &&
   [[ ! -e "$all_agents_project/.github/agents/test-validator.agent.md" ]] &&
   [[ ! -e "$all_agents_project/agents/test-validator/README.md" ]] &&
-   [[ ! -e "$all_agents_project/skills/project-planning" ]]; then
+   [[ ! -e "$all_agents_project/skills/architecture-design" ]]; then
   pass "All-agents install/uninstall lifecycle"
 else
   fail "All-agents lifecycle failed"
@@ -445,7 +444,7 @@ if ./install.sh --source local --agent test-validator --project-dir "$validator_
   ./uninstall.sh --source local --agent test-validator --project-dir "$validator_project" >/dev/null &&
   [[ ! -e "$validator_project/.github/agents/test-validator.agent.md" ]] &&
   [[ ! -e "$validator_project/agents/test-validator/README.md" ]] &&
-   [[ ! -e "$validator_project/skills/project-planning" ]]; then
+   [[ ! -e "$validator_project/skills/architecture-design" ]]; then
   pass "Test validator install/list/uninstall lifecycle"
 else
   fail "Test validator lifecycle failed"
@@ -468,7 +467,7 @@ if ./install.sh --source local --agent software-developer --project-dir "$develo
   [[ ! -e "$developer_project/.github/agents/code-reviewer.agent.md" ]] &&
   [[ ! -e "$developer_project/.github/agents/test-validator.agent.md" ]] &&
    [[ ! -e "$developer_project/skills/code-review" ]] &&
-   [[ ! -e "$developer_project/skills/project-planning" ]]; then
+   [[ ! -e "$developer_project/skills/architecture-design" ]]; then
   pass "Developer dependency install/list/uninstall lifecycle"
 else
   fail "Software Developer dependency lifecycle failed"
@@ -552,7 +551,7 @@ if ./install.sh --source local --agent code-reviewer --project-dir "$shared_depe
   [[ -f "$shared_dependency_project/.github/agents/code-reviewer.agent.md" ]] &&
   [[ ! -e "$shared_dependency_project/.github/agents/test-validator.agent.md" ]] &&
   [[ ! -e "$shared_dependency_project/.github/agents/software-developer.agent.md" ]] &&
-   [[ ! -e "$shared_dependency_project/skills/project-planning" ]] &&
+   [[ ! -e "$shared_dependency_project/skills/architecture-design" ]] &&
   ./uninstall.sh --source local --agent code-reviewer --project-dir "$shared_dependency_project" >/dev/null; then
   pass "Uninstall preserves independently installed dependencies"
 else
@@ -591,7 +590,7 @@ if ./install.sh --source local --agent test-validator --project-dir "$instructio
   fail "Agent install unexpectedly replaced conflicting canonical instructions"
 elif grep -q "user-owned instructions" "$instructions_conflict_project/agents/local/test-validator/README.md" &&
   [[ ! -e "$instructions_conflict_project/.github/agents/test-validator.agent.md" ]] &&
-     [[ ! -e "$instructions_conflict_project/skills/project-planning" ]]; then
+     [[ ! -e "$instructions_conflict_project/skills/architecture-design" ]]; then
   pass "Canonical instructions conflict preserves existing project files"
 else
   fail "Canonical instructions conflict changed project contents"
@@ -618,7 +617,7 @@ fi
 if ! ./install.sh --source local </dev/null >/dev/null 2>&1 &&
    ! ./install.sh --agent </dev/null >/dev/null 2>&1 &&
    ! ./install.sh --package golang --agent code-reviewer </dev/null >/dev/null 2>&1 &&
-   ! ./install.sh --skill project-planning --all </dev/null >/dev/null 2>&1; then
+   ! ./install.sh --skill architecture-design --all </dev/null >/dev/null 2>&1; then
   pass "Invalid headless options are rejected without prompting"
 else
   fail "Invalid headless options were accepted"
@@ -718,7 +717,7 @@ if ! ./install.sh --skills >/dev/null 2>&1 &&
    ! ./install.sh --agent johnny-5-alive --skills golang unknown --wrapper copilot --project-dir "$invalid_project" >/dev/null 2>&1 &&
    ! ./install.sh --skills golang --wrapper invalid >/dev/null 2>&1 &&
    ! ./install.sh --skills golang --wrapper copilot --project-dir "$tmp_root/missing" >/dev/null 2>&1 &&
-   ! ./install.sh --skills golang --wrapper copilot --skill project-planning >/dev/null 2>&1 &&
+   ! ./install.sh --skills golang --wrapper copilot --skill architecture-design >/dev/null 2>&1 &&
    ! ./install.sh --skills golang --wrapper copilot --all >/dev/null 2>&1 &&
    ! ./install.sh --skills golang --wrapper copilot --package golang >/dev/null 2>&1 &&
    ! ./install.sh --skills golang --wrapper copilot --source external >/dev/null 2>&1 &&
@@ -898,12 +897,12 @@ fi
 
 codex_skill_project="$tmp_root/codex-skill-project"
 mkdir -p "$codex_skill_project"
-if ./install.sh --source local --skill project-planning --wrapper codex --project-dir "$codex_skill_project" >/dev/null &&
-   grep -Fxq 'name: "project-planning"' "$codex_skill_project/.agents/skills/project-planning/SKILL.md" &&
+if ./install.sh --source local --skill architecture-design --wrapper codex --project-dir "$codex_skill_project" >/dev/null &&
+   grep -Fxq 'name: "architecture-design"' "$codex_skill_project/.agents/skills/architecture-design/SKILL.md" &&
   codex_skill_listing="$(./list.sh --source local --wrapper codex --project-dir "$codex_skill_project")" &&
-  grep -qx project-planning <<<"$codex_skill_listing" &&
-   ./uninstall.sh --source local --skill project-planning --wrapper codex --project-dir "$codex_skill_project" >/dev/null &&
-   [[ ! -e "$codex_skill_project/.agents/skills/project-planning" ]]; then
+  grep -qx architecture-design <<<"$codex_skill_listing" &&
+   ./uninstall.sh --source local --skill architecture-design --wrapper codex --project-dir "$codex_skill_project" >/dev/null &&
+   [[ ! -e "$codex_skill_project/.agents/skills/architecture-design" ]]; then
   pass "Codex project skill install/list/uninstall lifecycle"
 else
   fail "Codex project skill lifecycle failed"
@@ -911,13 +910,13 @@ fi
 
 codex_user_home="$tmp_root/codex-user-home"
 mkdir -p "$codex_user_home"
-if HOME="$codex_user_home" ./install.sh --source local --skill project-planning --wrapper codex >/dev/null &&
-   HOME="$codex_user_home" ./list.sh --source local --wrapper codex | grep -qx project-planning &&
-  mkdir -p "$codex_user_home/.agents/skills/project-planning/user-empty-dir" &&
-   printf '\nuser edit\n' >> "$codex_user_home/.agents/skills/project-planning/SKILL.md" &&
-   ! HOME="$codex_user_home" ./uninstall.sh --source local --skill project-planning --wrapper codex >/dev/null 2>&1 &&
-  grep -Fq 'user edit' "$codex_user_home/.agents/skills/project-planning/SKILL.md" &&
-  [[ -d "$codex_user_home/.agents/skills/project-planning/user-empty-dir" ]]; then
+if HOME="$codex_user_home" ./install.sh --source local --skill architecture-design --wrapper codex >/dev/null &&
+   HOME="$codex_user_home" ./list.sh --source local --wrapper codex | grep -qx architecture-design &&
+  mkdir -p "$codex_user_home/.agents/skills/architecture-design/user-empty-dir" &&
+   printf '\nuser edit\n' >> "$codex_user_home/.agents/skills/architecture-design/SKILL.md" &&
+   ! HOME="$codex_user_home" ./uninstall.sh --source local --skill architecture-design --wrapper codex >/dev/null 2>&1 &&
+  grep -Fq 'user edit' "$codex_user_home/.agents/skills/architecture-design/SKILL.md" &&
+  [[ -d "$codex_user_home/.agents/skills/architecture-design/user-empty-dir" ]]; then
   pass "Codex user skill uninstall preserves modified files"
 else
   fail "Codex user skill lifecycle or modified-file preservation failed"
@@ -972,12 +971,12 @@ fi
 
 cursor_skill_project="$tmp_root/cursor-skill-project"
 mkdir -p "$cursor_skill_project"
-if ./install.sh --skill project-planning --wrapper cursor --project-dir "$cursor_skill_project" >/dev/null &&
-   grep -Fxq 'name: "project-planning"' "$cursor_skill_project/.cursor/skills/project-planning/SKILL.md" &&
+if ./install.sh --skill architecture-design --wrapper cursor --project-dir "$cursor_skill_project" >/dev/null &&
+   grep -Fxq 'name: "architecture-design"' "$cursor_skill_project/.cursor/skills/architecture-design/SKILL.md" &&
   cursor_skill_listing="$(./list.sh --source local --wrapper cursor --project-dir "$cursor_skill_project")" &&
-  grep -qx project-planning <<<"$cursor_skill_listing" &&
-   ./uninstall.sh --source local --skill project-planning --wrapper cursor --project-dir "$cursor_skill_project" >/dev/null &&
-   [[ ! -e "$cursor_skill_project/.cursor/skills/project-planning" ]]; then
+  grep -qx architecture-design <<<"$cursor_skill_listing" &&
+   ./uninstall.sh --source local --skill architecture-design --wrapper cursor --project-dir "$cursor_skill_project" >/dev/null &&
+   [[ ! -e "$cursor_skill_project/.cursor/skills/architecture-design" ]]; then
   pass "Cursor project skill install/list/uninstall lifecycle"
 else
   fail "Cursor project skill lifecycle failed"
@@ -985,14 +984,14 @@ fi
 
 cursor_skill_home="$tmp_root/cursor-skill-home"
 mkdir -p "$cursor_skill_home"
-if HOME="$cursor_skill_home" ./install.sh --skill project-planning --wrapper cursor >/dev/null &&
+if HOME="$cursor_skill_home" ./install.sh --skill architecture-design --wrapper cursor >/dev/null &&
   cursor_user_skill_listing="$(HOME="$cursor_skill_home" ./list.sh --source local --wrapper cursor)" &&
-  grep -qx project-planning <<<"$cursor_user_skill_listing" &&
-   mkdir -p "$cursor_skill_home/.cursor/skills/project-planning/user-empty-dir" &&
-   printf '\nuser edit\n' >> "$cursor_skill_home/.cursor/skills/project-planning/SKILL.md" &&
-   ! HOME="$cursor_skill_home" ./uninstall.sh --source local --skill project-planning --wrapper cursor >/dev/null 2>&1 &&
-   grep -Fq 'user edit' "$cursor_skill_home/.cursor/skills/project-planning/SKILL.md" &&
-   [[ -d "$cursor_skill_home/.cursor/skills/project-planning/user-empty-dir" ]]; then
+  grep -qx architecture-design <<<"$cursor_user_skill_listing" &&
+   mkdir -p "$cursor_skill_home/.cursor/skills/architecture-design/user-empty-dir" &&
+   printf '\nuser edit\n' >> "$cursor_skill_home/.cursor/skills/architecture-design/SKILL.md" &&
+   ! HOME="$cursor_skill_home" ./uninstall.sh --source local --skill architecture-design --wrapper cursor >/dev/null 2>&1 &&
+   grep -Fq 'user edit' "$cursor_skill_home/.cursor/skills/architecture-design/SKILL.md" &&
+   [[ -d "$cursor_skill_home/.cursor/skills/architecture-design/user-empty-dir" ]]; then
   pass "Cursor user skill uninstall preserves modified content and directories"
 else
   fail "Cursor user skill lifecycle or preservation failed"
