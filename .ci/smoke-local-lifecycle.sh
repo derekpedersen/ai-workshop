@@ -233,7 +233,11 @@ fi
 
 if grep -Fq '.ai-workshop/plans/' .github/agents/solutions-architect.agent.md &&
    grep -Fq 'ordered phase files' .github/agents/solutions-architect.agent.md &&
-   grep -Fq 'Never overwrite another plan' .github/agents/solutions-architect.agent.md &&
+   grep -Fq 'YYYY_MM_DD_HHMMSS_<lowercase-kebab-slug>.md' .github/agents/solutions-architect.agent.md &&
+   grep -Fq 'Task ID: <UUIDv4>' .github/agents/solutions-architect.agent.md &&
+   grep -Fq 'reuse the UUIDv4' .github/agents/test-validator.agent.md &&
+   grep -Fq 'Task ID: Not provided' .github/agents/code-reviewer.agent.md &&
+   grep -Fq 'Never overwrite an existing plan' .github/agents/solutions-architect.agent.md &&
    grep -Fq 'Only create or update the current task' .github/agents/solutions-architect.agent.md &&
    grep -Fq 'wait for explicit user approval' .github/agents/software-developer.agent.md &&
    grep -Fq 'record blockers' .github/agents/software-developer.agent.md &&

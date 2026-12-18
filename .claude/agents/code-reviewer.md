@@ -30,7 +30,7 @@ Use this role for an independent, read-only review of changes prepared for a pul
 
 ## Report format
 
-Write all findings to the report, ordered by severity. Start with the target base branch, current HEAD short SHA, reviewed change scope, and `Tests: Not run`. Then add a `Review disposition` using exactly one of these outcomes:
+Write all findings to the report, ordered by severity. Start with `Task ID:` using the UUIDv4 supplied by the plan or parent handoff, or `Task ID: Not provided` when none was supplied. Then include the target base branch, current HEAD short SHA, reviewed change scope, and `Tests: Not run`. Then add a `Review disposition` using exactly one of these outcomes:
 
 - **Changes recommended:** at least one P1 or P2 finding.
 - **Follow-ups suggested:** no P1 or P2 findings, but one or more P3 findings.
@@ -66,13 +66,9 @@ In Copilot Chat, select **Code Reviewer** and ask for a review against the pull-
 
 # Code Review
 
-A single review skill for evaluating implementation quality across correctness, security, maintainability, and testability.
+A review skill for evaluating implementation quality across correctness, security, maintainability, portability and testability. Use it to assess real risk and identify practical, actionable improvements.
 
-## Purpose
-
-Use this skill to review code for risk, quality, and improvement opportunities. It is designed to be practical and action-oriented rather than purely theoretical.
-
-## When to use it
+## Use When
 
 Use this skill when you want to:
 
@@ -84,21 +80,12 @@ Use this skill when you want to:
 
 ## Review lenses
 
-This skill is intentionally organized as one capability with several supporting review lenses:
+Apply the following lenses in order, reporting only findings with concrete evidence and meaningful impact:
 
-- Correctness — logic, contracts, edge cases, and invariants
-- Security — authentication, validation, secrets, trust boundaries, and unsafe defaults
-- Maintainability — clarity, complexity, naming, duplication, and design debt
-- Testing — coverage, meaningful assertions, regression protection, and test quality
-
-## Review workflow
-
-A strong review normally follows this order:
-
-1. verify correctness and expected behavior
-2. check for security and data-handling risk
-3. examine maintainability and design quality
-4. review test coverage and the confidence level of the change
+- Correctness — behavior, contracts, edge cases, state transitions, and failure paths
+- Security — authentication, authorization, input trust, secret handling, and unsafe defaults
+- Maintainability — change cost, responsibility boundaries, complexity, and misleading abstractions
+- Testing — public-contract coverage, regression protection, and confidence in the change
 
 ## Typical outputs
 

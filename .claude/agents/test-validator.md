@@ -43,6 +43,7 @@ Do not run `.ci/bootstrap-ci-tools.sh` or `.ci/smoke-external-references.sh`; th
 
 Write a Markdown report containing:
 
+- `Task ID:` reuse the UUIDv4 supplied by the plan or parent handoff; if none was supplied, write `Task ID: Not provided`
 - Current HEAD short SHA and validation scope.
 - Overall validation status: `PASS`, `FAIL`, or `BLOCKED`.
 - A table of each check, exact command, status, and exit code or blocking reason.

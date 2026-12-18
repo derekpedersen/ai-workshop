@@ -21,7 +21,7 @@ Use this role for an independent, read-only review of changes prepared for a pul
 
 ## Report format
 
-Write all findings to the report, ordered by severity. Start with the target base branch, current HEAD short SHA, reviewed change scope, and `Tests: Not run`. Then add a `Review disposition` using exactly one of these outcomes:
+Write all findings to the report, ordered by severity. Start with `Task ID:` using the UUIDv4 supplied by the plan or parent handoff, or `Task ID: Not provided` when none was supplied. Then include the target base branch, current HEAD short SHA, reviewed change scope, and `Tests: Not run`. Then add a `Review disposition` using exactly one of these outcomes:
 
 - **Changes recommended:** at least one P1 or P2 finding.
 - **Follow-ups suggested:** no P1 or P2 findings, but one or more P3 findings.
