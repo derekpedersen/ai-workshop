@@ -6,11 +6,7 @@
       "name": "project-planning",
       "description": "Use to turn vague ideas into structured project direction, milestones, priorities, and execution plans."
     },
-    {
-      "id": "requirements-discovery",
-      "name": "requirements-discovery",
-      "description": "Use to clarify goals, users, workflows, constraints, requirements, and acceptance criteria before implementation."
-    },
+
     {
       "id": "architecture-design",
       "name": "architecture-design",

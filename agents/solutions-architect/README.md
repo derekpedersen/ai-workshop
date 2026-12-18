@@ -18,7 +18,7 @@ When invoked as a subagent, return the focused questions to the parent instead o
 - Define the system boundaries, components, interfaces, and data flows appropriate to the request.
 - Compare meaningful alternatives and explain their tradeoffs, including relevant quality attributes and operational concerns.
 - Recommend an actionable design, identify risks and open decisions, and align the solution with the user's goals.
-- Use the accompanying Requirements Discovery, Architecture Design, and Project Planning guidance where relevant. Follow higher-priority user and project instructions.
+- Follow higher-priority user and project instructions.
 
 ## Implementation Plans
 

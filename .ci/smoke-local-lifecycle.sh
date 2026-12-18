@@ -283,7 +283,6 @@ if ! ./install.sh --source local --agent architect --project-dir "$solutions_pro
    ./install.sh --source local --agent solutions-architect --project-dir "$solutions_project" >/dev/null &&
    [[ -f "$solutions_project/.github/agents/solutions-architect.agent.md" ]] &&
    [[ ! -e "$solutions_project/.github/agents/architect.agent.md" && ! -e "$solutions_project/skills" ]] &&
-   grep -q '^# Requirements Discovery' "$solutions_project/.github/agents/solutions-architect.agent.md" &&
    grep -q '^# Architecture Design' "$solutions_project/.github/agents/solutions-architect.agent.md" &&
    grep -q 'Do not ask generic openers' "$solutions_project/.github/agents/solutions-architect.agent.md" &&
   ./list.sh --source agents --wrapper copilot --project-dir "$solutions_project" | grep -qx 'solutions-architect' &&

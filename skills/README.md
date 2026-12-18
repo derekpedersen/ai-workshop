@@ -5,8 +5,7 @@ This directory contains local capability modules and packages that install upstr
 ## Included skills
 
 - project-planning
-- requirements-discovery
-- architecture-design
+- - architecture-design
 - code-review
 
 Each skill should focus on a specific responsibility and be reusable across multiple workflows and agents.
@@ -45,7 +44,6 @@ Python and Docker are placeholders with no configured upstream library; their in
 
 ```bash
 ./install.sh --skill project-planning --wrapper cursor --project-dir /path/to/project
-./install.sh --skill requirements-discovery --wrapper codex
 ./list.sh --source local --wrapper codex
 ./uninstall.sh --source local --skill project-planning --wrapper cursor --project-dir /path/to/project
 ```

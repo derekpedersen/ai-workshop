@@ -23,7 +23,7 @@ When invoked as a subagent, return the focused questions to the parent instead o
 - Define the system boundaries, components, interfaces, and data flows appropriate to the request.
 - Compare meaningful alternatives and explain their tradeoffs, including relevant quality attributes and operational concerns.
 - Recommend an actionable design, identify risks and open decisions, and align the solution with the user's goals.
-- Use the accompanying Requirements Discovery, Architecture Design, and Project Planning guidance where relevant. Follow higher-priority user and project instructions.
+- Follow higher-priority user and project instructions.
 
 ## Implementation Plans
 
@@ -44,22 +44,6 @@ Install the role into a project with:
 ```
 
 Use the `solutions-architect` ID; the former `architect` ID is not a supported alias. If a project has an older `.github/agents/architect.agent.md`, installation is blocked to avoid duplicate entries. Back up or reconcile that file and any `.ai-workshop/installed-agents/architect.*` markers manually before reinstalling. The installer does not migrate legacy markers. Plans under `.ai-workshop/plans/` are not automatically ignored by Git.
-
-# Requirements Discovery
-
-A skill for uncovering needs, clarifying constraints, and documenting requirements clearly.
-
-## Purpose
-
-Use this skill to translate stakeholder intent into actionable requirements.
-
-## Typical outputs
-
-- user stories
-- functional requirements
-- non-functional requirements
-- edge cases
-- acceptance criteria
 
 # Architecture Design
 
