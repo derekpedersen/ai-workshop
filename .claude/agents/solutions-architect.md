@@ -47,19 +47,3 @@ Install the role into a project with:
 ```
 
 Use the `solutions-architect` ID; the former `architect` ID is not a supported alias. If a project has an older `.github/agents/architect.agent.md`, installation is blocked to avoid duplicate entries. Back up or reconcile that file and any `.ai-workshop/installed-agents/architect.*` markers manually before reinstalling. The installer does not migrate legacy markers. Plans under `.ai-workshop/plans/` are not automatically ignored by Git.
-
-# Architecture Design
-
-A skill for structuring systems, defining boundaries, and creating scalable technical direction.
-
-## Purpose
-
-Use this skill to clarify system design choices and technical tradeoffs.
-
-## Typical outputs
-
-- architecture overview
-- component boundaries
-- data flow
-- interfaces
-- tradeoff notes

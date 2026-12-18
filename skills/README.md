@@ -4,7 +4,6 @@ This directory contains local capability modules and packages that install upstr
 
 ## Included skills
 
-- - architecture-design
 - code-review
 
 Each skill should focus on a specific responsibility and be reusable across multiple workflows and agents.

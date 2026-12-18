@@ -36,9 +36,7 @@
       "harness": "vscode-copilot",
       "adapterFile": ".github/agents/solutions-architect.agent.md",
       "instructionsFile": "agents/solutions-architect/README.md",
-      "requiredSkills": [
-        "architecture-design"
-      ],
+      "requiredSkills": [],
       "requiredAgents": [],
       "aliases": [],
       "legacyPaths": [

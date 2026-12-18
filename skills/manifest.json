@@ -2,11 +2,6 @@
   "schemaVersion": 1,
   "skills": [
     {
-      "id": "architecture-design",
-      "name": "architecture-design",
-      "description": "Use to define system boundaries, components, interfaces, data flows, and architecture tradeoffs."
-    },
-    {
       "id": "code-review",
       "name": "code-review",
       "description": "Use to review code changes for correctness, security, maintainability, and testing risks."
