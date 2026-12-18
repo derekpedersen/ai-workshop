@@ -21,7 +21,6 @@ Usage:
   ./install.sh
   ./install.sh --agent software-developer
   ./install.sh --all-agents --project-dir /path/to/project
-  ./install.sh --skill testing
   ./install.sh --package golang --wrapper copilot --all
   ./install.sh --package golang --wrapper copilot --skill golang-testing
   ./install.sh --wrapper copilot

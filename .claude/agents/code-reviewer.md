@@ -118,8 +118,6 @@ A strong review normally follows this order:
 
 ## Related skill
 
-- Testing
-
 # Correctness review
 
 ## Purpose
@@ -245,12 +243,6 @@ The reviewer should identify the real attack surface, clarify the likely impact,
 "Review this change for security risk. Focus on input validation, trust boundaries, secret handling, authorization checks, and unsafe defaults. Flag only issues that are likely to matter in production and suggest concrete mitigation steps."
 
 # Testing review note
-
-This guidance is intentionally shared with the broader testing skill, not duplicated as a separate canonical document.
-
-For the full guidance on how to evaluate test quality, coverage, and regression protection, see:
-
-- Testing
 
 ## Code-review focus
 

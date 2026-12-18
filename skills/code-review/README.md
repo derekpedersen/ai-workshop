@@ -51,5 +51,3 @@ A strong review normally follows this order:
 - prefer evidence and examples over vague criticism
 
 ## Related skill
-
-- [Testing](../testing/README.md)

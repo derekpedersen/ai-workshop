@@ -8,7 +8,6 @@ This directory contains local capability modules and packages that install upstr
 - requirements-discovery
 - architecture-design
 - code-review
-- testing
 
 Each skill should focus on a specific responsibility and be reusable across multiple workflows and agents.
 
@@ -45,11 +44,10 @@ Python and Docker are placeholders with no configured upstream library; their in
 ## Install Local Skills
 
 ```bash
-./install.sh --skill testing
-./install.sh --skill testing --wrapper cursor --project-dir /path/to/project
-./install.sh --skill project-planning --wrapper codex
+./install.sh --skill project-planning --wrapper cursor --project-dir /path/to/project
+./install.sh --skill requirements-discovery --wrapper codex
 ./list.sh --source local --wrapper codex
-./uninstall.sh --source local --skill testing --wrapper cursor --project-dir /path/to/project
+./uninstall.sh --source local --skill project-planning --wrapper cursor --project-dir /path/to/project
 ```
 
 Local skills are copied to `$AI_WORKSHOP_TARGET_DIR/skills` (default `~/.ai-workshop/skills`) for the workshop-private, Copilot, and Claude flows. Codex renders `SKILL.md` packages to project `.agents/skills/` or user `~/.agents/skills/`; Cursor uses project `.cursor/skills/` or user `~/.cursor/skills/`. Both native packagers preserve resource directories and refuse to overwrite existing targets. Uninstall preserves modified or unmanaged files.

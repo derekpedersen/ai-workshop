@@ -75,7 +75,7 @@
       "harness": "vscode-copilot",
       "adapterFile": ".github/agents/test-validator.agent.md",
       "instructionsFile": "agents/test-validator/README.md",
-      "requiredSkills": ["testing"],
+      "requiredSkills": [],
       "requiredAgents": [],
       "aliases": ["local-test-validator"],
       "legacyPaths": [

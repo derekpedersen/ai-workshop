@@ -20,11 +20,6 @@
       "id": "code-review",
       "name": "code-review",
       "description": "Use to review code changes for correctness, security, maintainability, and testing risks."
-    },
-    {
-      "id": "testing",
-      "name": "testing",
-      "description": "Use to design and evaluate unit, integration, and system tests that validate behavior and reduce regression risk."
     }
   ]
 }
