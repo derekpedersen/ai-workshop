@@ -4,11 +4,7 @@ This directory contains local capability modules and packages that install upstr
 
 ## Included skills
 
-- project-planning
-- requirements-discovery
-- architecture-design
 - code-review
-- testing
 
 Each skill should focus on a specific responsibility and be reusable across multiple workflows and agents.
 
@@ -18,7 +14,9 @@ The code-review skill is intentionally structured as a single capability with su
 
 - [golang](golang/README.md): Go skills from samber/cc-skills-golang.
 - [ub-mode](ub-mode/README.md): engineering practice skill from unclebob/ub-mode.
-- [docker](docker/README.md), [python](python/README.md), and [vue](vue/README.md): placeholders with no selected upstream library.
+- [vue](vue/README.md): Vue ecosystem skills from antfu/skills, defaulting to Vue core.
+- [docker](docker/README.md): Docker build, Compose, and containerization skills from docker/skills, defaulting to build optimization.
+- [python](python/README.md): placeholder with no selected upstream library.
 
 ## Install Upstream References
 
@@ -36,20 +34,18 @@ Or use the workshop package installer:
 ```bash
 ./install.sh --source external --package ub-mode --wrapper claude --all
 ./install.sh --package golang --wrapper copilot --skill golang-testing
+./install.sh --package vue --wrapper copilot --skill vue
+./install.sh --package docker --wrapper copilot --skill docker-build-strategies
 ```
 
-Python, Docker, and Vue are placeholders with no configured upstream library; their install commands report the placeholder status without contacting a repository.
+Python is a placeholder with no configured upstream library; their install commands report the placeholder status without contacting a repository.
 
 ## Install Local Skills
 
 ```bash
-./install.sh --skill testing
-./install.sh --skill testing --wrapper cursor --project-dir /path/to/project
-./install.sh --skill project-planning --wrapper codex
 ./list.sh --source local --wrapper codex
-./uninstall.sh --source local --skill testing --wrapper cursor --project-dir /path/to/project
 ```
 
 Local skills are copied to `$AI_WORKSHOP_TARGET_DIR/skills` (default `~/.ai-workshop/skills`) for the workshop-private, Copilot, and Claude flows. Codex renders `SKILL.md` packages to project `.agents/skills/` or user `~/.agents/skills/`; Cursor uses project `.cursor/skills/` or user `~/.cursor/skills/`. Both native packagers preserve resource directories and refuse to overwrite existing targets. Uninstall preserves modified or unmanaged files.
 
-Package directories contain `install.sh` and assistant-specific `wrappers/`; local skill directories do not. Root `--skill` and local `--all` select only local skills. Use root `--package` or `--skills` for upstream packages.
+Reference package directories contain a single `install.sh`; the root installer applies assistant targeting before delegating to it. Local skill directories do not contain package installers. Root `--skill` and local `--all` select only local skills. Use root `--package` or `--skills` for upstream packages.

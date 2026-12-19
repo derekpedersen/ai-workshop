@@ -2,11 +2,15 @@
 
 ## Status
 
-Placeholder: no upstream Docker skill library is currently referenced. The installer does not install skills or Docker on the machine.
+Available as an opt-in upstream skill package. This package does not install Docker or application dependencies.
 
 ## Upstream Source
 
-None selected. Add a verified upstream library before enabling installation.
+[docker/skills](https://github.com/docker/skills) is Docker's Apache-2.0 collection of agent skills for Dockerfiles, builds, Compose, documentation, and Docker platforms.
+
+## Size Policy
+
+Favor the smallest practical final runtime image. Prefer multi-stage builds, minimal runtime bases, copied artifacts instead of build tools, pinned base versions, and `.dockerignore` coverage. Measure final image size and report the reason for each size increase or tradeoff.
 
 ## Install
 
@@ -14,14 +18,15 @@ From the target project:
 
 ```bash
 /path/to/ai-workshop/install.sh --package docker --wrapper copilot --all
+/path/to/ai-workshop/install.sh --package docker --wrapper copilot --skill docker-compose-patterns
 ```
 
-The command reports the placeholder status and installs no skills.
+The default installs `docker-build-strategies`. The package remains focused on Docker build optimization; request `docker-project-foundations` or another Docker skill explicitly when needed.
 
-## Wrappers
+## Assistant Targeting
 
-The `copilot`, `claude`, `codex`, and `cursor` wrappers delegate to the package installer. The root installer applies assistant targeting.
+The root installer applies assistant targeting and calls this package's `install.sh` directly.
 
 ## Verification
 
-Check the install output for the placeholder message; there is no upstream skill to list yet.
+Run `npx skills list` and inspect the installed Docker skills. Review final image size, runtime behavior, and the final Dockerfile stage before approving container changes.

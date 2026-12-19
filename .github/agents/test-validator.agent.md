@@ -13,7 +13,7 @@ Use this role to run the existing checks declared by the project's CI or documen
 ## Scope and command safety
 
 1. Resolve the target repository root with `git rev-parse --show-toplevel` and store it as `repo_root`. Inspect that repository's CI configuration and validation documentation to identify the exact local test, lint, policy, and coverage commands. Run only commands explicitly declared there. Do not guess commands based only on package manifests.
-2. Use the accompanying Testing guidance for testing-quality and coverage terminology, but report only executed command results and actual coverage output.
+2. Evaluate test quality only by actual evidence: reported command results, documented coverage, and the project's own test boundaries. Do not infer success or coverage from command availability.
 3. Do not install dependencies or tools, bootstrap the environment, contact networks, run optional external checks, deploy, migrate databases, or invoke commands that change Git state. If a required tool is unavailable, mark that check `BLOCKED` and explain; never install it.
 4. Run checks one at a time and record the exact command and exit status. Continue to independent checks after a failure when safe. Do not hide warnings or convert skipped checks into passes.
 5. Do not edit source, configuration, tests, or Git metadata. Test commands may create their documented build, test, or coverage artifacts; do not clean them up or modify them. The only report file you may create is `.ai-workshop/validation/validation_<short-head-sha>.md`, relative to the target repository root.
@@ -42,6 +42,7 @@ Do not run `.ci/bootstrap-ci-tools.sh` or `.ci/smoke-external-references.sh`; th
 
 Write a Markdown report containing:
 
+- `Task ID:` reuse the UUIDv4 supplied by the plan or parent handoff; if none was supplied, write `Task ID: Not provided`
 - Current HEAD short SHA and validation scope.
 - Overall validation status: `PASS`, `FAIL`, or `BLOCKED`.
 - A table of each check, exact command, status, and exit code or blocking reason.
@@ -60,51 +61,3 @@ After saving the report, return only a concise summary with a clickable report p
 This workshop has no coverage command or threshold configured, so report coverage as `NOT CONFIGURED` here. For another target repository, inspect its declared CI or validation workflow before reporting coverage.
 
 Install the validator into another project with `./install.sh --source local --agent test-validator --project-dir /path/to/project`. In Copilot Chat, select **Test Validator** and ask: `Run the project's local validation checks before I push`. It writes its report under `.ai-workshop/validation/` in the target repository. Use `./uninstall.sh --source local --agent test-validator --project-dir /path/to/project` to remove unchanged workshop-managed files.
-
-# Testing
-
-A skill for validating behavior, identifying risk, and improving software confidence.
-
-## Purpose
-
-Use this skill to create and evaluate tests across unit, integration, and system levels. This is the canonical place for testing guidance that should be reusable across multiple workflows, review activities, and engineering tasks.
-
-## Core test-quality questions
-
-- What behavior must be validated?
-- What edge cases, failure modes, and invalid inputs matter?
-- Do the tests assert real outcomes rather than implementation details?
-- Are the tests stable, readable, and maintainable?
-- Will a regression be caught before release?
-
-## Review lens for testing quality
-
-When evaluating a change for testing quality, look for:
-
-- missing tests for risky or newly introduced logic
-- assertions that check internals instead of externally visible behavior
-- flaky tests, brittle setup, or noisy environment dependencies
-- no coverage for failure paths, edge cases, boundary conditions, or invalid inputs
-- strong production code but weak regression protection
-
-## Good test design patterns
-
-- test the public contract, not implementation details
-- cover happy path, edge cases, and failure states
-- prefer meaningful assertions and focused fixtures
-- keep tests readable and specific to the behavior they protect
-- reproduce the real bug scenario in the test when fixing a defect
-
-## Typical outputs
-
-- test plans
-- unit tests
-- integration tests
-- regression tests
-- smoke tests
-- quality validation notes
-- review notes on test coverage and confidence
-
-## Related review skill
-
-- Code Review

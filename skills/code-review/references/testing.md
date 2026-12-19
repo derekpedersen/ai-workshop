@@ -1,11 +1,5 @@
 # Testing review note
 
-This guidance is intentionally shared with the broader testing skill, not duplicated as a separate canonical document.
-
-For the full guidance on how to evaluate test quality, coverage, and regression protection, see:
-
-- [Testing](../../testing/README.md)
-
 ## Code-review focus
 
 When reviewing a change, check whether the implementation is protected by tests that verify real behavior rather than implementation details.

@@ -2,11 +2,11 @@
 
 ## Status
 
-Placeholder: no upstream Vue or frontend skill library is currently referenced. The installer does not install skills or modify the local machine.
+Available as an opt-in upstream skill library. This package does not install Vue or other application dependencies.
 
 ## Upstream Source
 
-None selected. Add a verified upstream library before enabling installation.
+[antfu/skills](https://github.com/antfu/skills) provides Vue and ecosystem guidance, including Pinia, Vite, Vitest, and Nuxt. Its generated skills favor modern Vue, TypeScript, and the Composition API; check guidance against the versions and conventions in your project.
 
 ## Install
 
@@ -14,14 +14,15 @@ From the target project:
 
 ```bash
 /path/to/ai-workshop/install.sh --package vue --wrapper copilot --all
+/path/to/ai-workshop/install.sh --package vue --wrapper copilot --skill pinia --skill vitest
 ```
 
-The command reports the placeholder status and installs no skills.
+The first command installs only the `vue` skill. Package defaults, including `--all`, select `vue` rather than the entire upstream collection; choose additional skills explicitly with `--skill`. Node.js and network access are required.
 
-## Wrappers
+## Assistant Targeting
 
-The `copilot`, `claude`, `codex`, and `cursor` wrappers delegate to the package installer. The root installer applies assistant targeting.
+The root installer applies assistant targeting and calls this package's `install.sh` directly.
 
 ## Verification
 
-Check the install output for the placeholder message; there is no upstream skill to list yet.
+From the target project, run `npx skills list` and inspect the installed skills. To remove an explicitly selected skill, use `npx skills remove <skill-name>` from the same project.

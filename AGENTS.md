@@ -21,6 +21,8 @@ Use this repo as a learning and experimentation space for AI-assisted product, a
 
 ## Expectations
 
+Every agent involved in a task must preserve one UUIDv4 `Task ID`. The first planning role generates it when absent; parent, subagent, plan, validation, and review handoffs reuse the same ID. Only plan-producing roles write timestamped plan artifacts, while agents that do not produce plans or reports carry the Task ID in their chat and delegation context.
+
 When adding new work to this repo:
 
 1. place capability-specific content in the matching `skills/` folder
