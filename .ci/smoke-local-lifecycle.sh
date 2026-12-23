@@ -467,17 +467,25 @@ johnny_project="$tmp_root/johnny-project"
 mkdir -p "$johnny_project"
 if ./install.sh --source local --agent johnny-5-alive --project-dir "$johnny_project" >/dev/null &&
    [[ -f "$johnny_project/.github/agents/johnny-5-alive.agent.md" ]] &&
+   [[ -f "$johnny_project/.github/agents/software-developer.agent.md" ]] &&
+   [[ -f "$johnny_project/.github/agents/product-manager.agent.md" ]] &&
    [[ -f "$johnny_project/.github/agents/solutions-architect.agent.md" ]] &&
    [[ -f "$johnny_project/.github/agents/code-reviewer.agent.md" ]] &&
-  grep -Fq 'agents: ["Code Reviewer", "Solutions Architect"]' "$johnny_project/.github/agents/johnny-5-alive.agent.md" &&
+  grep -Fq 'agents: ["Software Developer", "Product Manager", "Code Reviewer", "Solutions Architect"]' "$johnny_project/.github/agents/johnny-5-alive.agent.md" &&
+   grep -Fq 'Scope Triage' "$johnny_project/.github/agents/johnny-5-alive.agent.md" &&
+   grep -Fq 'Review-Fix Loop' "$johnny_project/.github/agents/johnny-5-alive.agent.md" &&
    grep -Fq 'wait for explicit user approval' "$johnny_project/.github/agents/johnny-5-alive.agent.md" &&
-   grep -Fq 'Fix relevant in-scope validation failures and actionable `P1`/`P2` findings.' "$johnny_project/.github/agents/johnny-5-alive.agent.md" &&
-   grep -Fq 'Do not fix them without selection' "$johnny_project/.github/agents/johnny-5-alive.agent.md" &&
-   grep -Fq 'Do not modify unrelated user work or loop without progress.' "$johnny_project/.github/agents/johnny-5-alive.agent.md" &&
+   grep -Fq 'Product Manager' "$johnny_project/.github/agents/johnny-5-alive.agent.md" &&
+   grep -Fq '## Handoff' "$johnny_project/.github/agents/johnny-5-alive.agent.md" &&
+   grep -Fq 'Use P1/P2 as the automatic-fix threshold.' "$johnny_project/.github/agents/johnny-5-alive.agent.md" &&
+   grep -Fq 'Do not fix P3 findings' "$johnny_project/.github/agents/johnny-5-alive.agent.md" &&
+   grep -Fq 'Do not modify unrelated user work or repeat a review-fix cycle without progress.' "$johnny_project/.github/agents/johnny-5-alive.agent.md" &&
   johnny_list="$(./list.sh --source agents --wrapper copilot --project-dir "$johnny_project")" &&
    grep -qx 'johnny-5-alive' <<<"$johnny_list" &&
    ./uninstall.sh --source local --agent johnny-5-alive --project-dir "$johnny_project" >/dev/null &&
    [[ ! -e "$johnny_project/.github/agents/johnny-5-alive.agent.md" ]] &&
+   [[ ! -e "$johnny_project/.github/agents/software-developer.agent.md" ]] &&
+   [[ ! -e "$johnny_project/.github/agents/product-manager.agent.md" ]] &&
    [[ ! -e "$johnny_project/.github/agents/solutions-architect.agent.md" ]] &&
    [[ ! -e "$johnny_project/.github/agents/code-reviewer.agent.md" ]]; then
   pass "Johnny-5 installs with its helpers and review policy"

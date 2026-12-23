@@ -19,7 +19,7 @@ Their reusable role guidance lives in `agents/<id>/README.md`. The generator dis
 
 - [Code Reviewer](../.github/agents/code-reviewer.agent.md) reviews local changes and writes findings under `.ai-workshop/reviews/`. Its [canonical role guidance](code-reviewer/README.md) defines review behavior; it also uses the code-review skill.
 - [Software Developer](../.github/agents/software-developer.agent.md) reconciles briefs and approved plans, implements the approved scope, tracks progress and blockers, then invokes Code Reviewer for validation and review.
-- [Johnny-5 Alive](../.github/agents/johnny-5-alive.agent.md) plans with Solutions Architect, then iteratively validates and fixes in-scope P1/P2 findings from Code Reviewer; it asks which remaining P3 findings to fix.
+- [Johnny-5 Alive](../.github/agents/johnny-5-alive.agent.md) triages scope, delegates optional product or architecture work, executes through Software Developer, and runs bounded review-fix-review cycles.
 - [Solutions Architect](../.github/agents/solutions-architect.agent.md) analyzes the request, asks focused discovery questions, compares tradeoffs, and writes an approved-by-human implementation plan.
 - [Product Manager](../.github/agents/product-manager.agent.md) clarifies product decisions, defines outcomes and scope, assesses tradeoffs, and writes a timestamped Markdown brief under `.ai-workshop/briefs/`; it consults Solutions Architect when technical feasibility matters.
 

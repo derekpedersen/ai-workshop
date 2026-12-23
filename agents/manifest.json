@@ -5,8 +5,8 @@
       "id": "johnny-5-alive",
       "category": "local",
       "displayName": "Johnny-5 Alive",
-      "description": "Plan and implement development work, iteratively fix P1 and P2 review findings, and ask which remaining P3 findings to address.",
-      "argumentHint": "Describe the development work to plan and implement",
+      "description": "Triage scope, delegate to product or architecture specialists when needed, execute with Software Developer, and run bounded review-fix-review cycles.",
+      "argumentHint": "Bring this development task through scope triage, implementation, and final review",
       "tools": [
         "read",
         "search",
@@ -19,6 +19,8 @@
       "instructionsFile": "agents/johnny-5-alive/README.md",
       "requiredSkills": [],
       "requiredAgents": [
+        "software-developer",
+        "product-manager",
         "code-reviewer",
         "solutions-architect"
       ],
