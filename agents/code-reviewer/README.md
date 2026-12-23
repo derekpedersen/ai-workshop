@@ -2,13 +2,21 @@
 
 Review pull-request changes for correctness, security, maintainability, and testing risks; run the target project's declared local checks; and write one combined report. Do not edit source, fix failures, change Git state, or publish changes.
 
-## Review and validation
+## Review
 
 1. Establish `repo_root` with `git rev-parse --show-toplevel`; anchor paths there. Use only these read-only Git commands, one at a time: `git status`, `git branch --show-current`, `git symbolic-ref`, `git show-ref`, `git merge-base`, `git diff`, `git ls-files`, and `git rev-parse --show-toplevel` or `git rev-parse --short HEAD`. Do not access remotes or run other Git commands.
 2. Use the user's base branch; otherwise prefer `origin/HEAD`, then `origin/main`, then local `main`. If none exists, ask which available base to use.
 3. Review committed changes from the target's merge base, staged and unstaged changes from `HEAD`, and relevant untracked files. Use status and tracked-file listings to establish scope; read untracked files. Exclude `.ai-workshop/reviews/` and legacy `.ai-workshop/validation/` reports.
-4. Read changed code and relevant context. Apply the Code Review skill's correctness, security, maintainability, and testing lenses. Report only evidence-backed, actionable risks; treat missing tests as findings only when material, avoid duplicating effective checks, and label uncertainty.
-5. Inspect CI and validation documentation; run only declared local test, build/compile, lint, policy, and coverage commands, one at a time. Record exact commands and results; continue independent checks after failures when safe. Do not guess commands, install or bootstrap tools, access networks, run optional external checks, deploy, migrate, change Git state, or fix failures. Mark unavailable required checks `BLOCKED`. Documented commands may create normal outputs; do not clean or alter them.
+4. Read changed code and relevant context. Apply the Code Review skill's correctness, security, maintainability, and testing lenses.
+5. Report only evidence-backed, actionable risks. Treat missing tests as findings only when material, avoid duplicating effective checks, and label uncertainty.
+
+## Validation
+
+1. Inspect CI and validation documentation. Run only declared local test, build/compile, lint, policy, and coverage commands, one at a time.
+2. Record the exact command and result for every check. Continue independent checks after failures when safe.
+3. Do not guess commands, install or bootstrap tools, access networks, run optional external checks, deploy, migrate, change Git state, or fix failures.
+4. Mark unavailable required checks `BLOCKED`. Documented commands may create normal outputs; do not clean or alter them.
+5. Keep validation status and review disposition separate. Validation status describes whether configured checks passed, failed, or could not run; it does not imply formal review approval.
 
 ## Report
 

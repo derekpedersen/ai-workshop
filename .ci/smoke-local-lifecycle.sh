@@ -236,6 +236,10 @@ if grep -Fq '.ai-workshop/plans/' .github/agents/solutions-architect.agent.md &&
    grep -Fq 'Task ID: <UUIDv4>' .github/agents/solutions-architect.agent.md &&
    grep -Fq 'reuse the supplied UUIDv4' .github/agents/code-reviewer.agent.md &&
    grep -Fq 'Task ID: Not provided' .github/agents/code-reviewer.agent.md &&
+   grep -Fq '## Review' .github/agents/code-reviewer.agent.md &&
+   grep -Fq '## Validation' .github/agents/code-reviewer.agent.md &&
+   grep -Fq '## Report' .github/agents/code-reviewer.agent.md &&
+   grep -Fq 'Create exactly one Markdown report' .github/agents/code-reviewer.agent.md &&
    grep -Fq 'Never overwrite an existing plan' .github/agents/solutions-architect.agent.md &&
    grep -Fq 'Only create or update the current task' .github/agents/solutions-architect.agent.md &&
    grep -Fq 'wait for explicit user approval' .github/agents/software-developer.agent.md &&
@@ -497,6 +501,10 @@ if ./install.sh --source local --agent product-manager --project-dir "$product_p
    [[ -f "$product_project/.github/agents/product-manager.agent.md" && -f "$product_project/.github/agents/solutions-architect.agent.md" ]] &&
    grep -Fq 'agents: ["Solutions Architect"]' "$product_project/.github/agents/product-manager.agent.md" &&
    grep -q 'Relay its focused questions to the user' "$product_project/.github/agents/product-manager.agent.md" &&
+   grep -q 'Generate or reuse one UUIDv4 `Task ID`' "$product_project/.github/agents/product-manager.agent.md" &&
+   grep -q '.ai-workshop/briefs/brief_' "$product_project/.github/agents/product-manager.agent.md" &&
+   grep -q 'Return only the brief link' "$product_project/.github/agents/product-manager.agent.md" &&
+   grep -q 'Share the plan links' "$product_project/.github/agents/product-manager.agent.md" &&
    grep -q 'return the focused questions to the parent' "$product_project/.github/agents/solutions-architect.agent.md" &&
   ./list.sh --source agents --wrapper copilot --project-dir "$product_project" | grep -qx 'product-manager' &&
    ./uninstall.sh --source local --agent product-manager --project-dir "$product_project" >/dev/null &&
