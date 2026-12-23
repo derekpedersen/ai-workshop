@@ -233,7 +233,10 @@ fi
 if grep -Fq '.ai-workshop/plans/' .github/agents/solutions-architect.agent.md &&
    grep -Fq 'ordered phase files' .github/agents/solutions-architect.agent.md &&
    grep -Fq 'YYYY_MM_DD_HHMMSS_<lowercase-kebab-slug>.md' .github/agents/solutions-architect.agent.md &&
+   grep -Fq 'Product Manager brief' .github/agents/solutions-architect.agent.md &&
+   grep -Fq 'mkdir -p' .github/agents/solutions-architect.agent.md &&
    grep -Fq 'Task ID: <UUIDv4>' .github/agents/solutions-architect.agent.md &&
+   grep -Fq 'Return only the plan link' .github/agents/solutions-architect.agent.md &&
    grep -Fq 'reuse the supplied UUIDv4' .github/agents/code-reviewer.agent.md &&
    grep -Fq 'Task ID: Not provided' .github/agents/code-reviewer.agent.md &&
    grep -Fq '## Review' .github/agents/code-reviewer.agent.md &&
