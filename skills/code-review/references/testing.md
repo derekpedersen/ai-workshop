@@ -1,14 +1,22 @@
-# Testing review note
+# Testing review
 
-## Code-review focus
+Assess whether tests provide credible regression protection for the changed behavior.
 
-When reviewing a change, check whether the implementation is protected by tests that verify real behavior rather than implementation details.
+## Review questions
 
-Key questions:
+- Are tests exercising public behavior and contracts rather than implementation details?
+- Are high-risk edge cases, failure paths, and boundaries covered?
+- Are assertions meaningful, deterministic, and isolated from unrelated state?
+- Are test gaps a material regression risk, based on the change's scope and impact?
+- Are coverage claims supported by current test results rather than stale reports or raw percentages?
 
-- Does the change have meaningful coverage for the expected behavior?
-- Are edge cases, failure modes, and boundaries covered?
-- Do the tests assert the public contract or only internals?
-- Is the lack of coverage a real risk to release confidence?
+## Review outcome
 
-A good review outcome is a short, actionable note that says whether the change is adequately tested and what specific regression scenarios are still missing.
+- Did the review assess regression confidence using relevant test evidence?
+- Did it identify specific, material coverage gaps without treating coverage percentage as a proxy for quality?
+- Did it recommend focused regression tests where warranted?
+- Did it leave a handoff-ready Markdown report for the next agent?
+
+## Suggested prompt
+
+"Review test confidence for this change. Are tests covering public behavior, high-risk boundaries, and failure paths with meaningful, deterministic assertions? Identify only material gaps, support conclusions with current test evidence, and recommend focused regression coverage in a handoff-ready Markdown report."

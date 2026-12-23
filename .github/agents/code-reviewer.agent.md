@@ -106,139 +106,93 @@ Apply the following lenses in order, reporting only findings with concrete evide
 
 # Correctness review
 
-## Purpose
-
-Check whether the code does the right thing under the intended conditions and does not violate the stated contract.
-
-## What to look for
-
-- mismatches between expected behavior and actual logic
-- off-by-one errors, boundary condition bugs, and invalid state handling
-- broken invariants, concurrency assumptions, or race-prone patterns
-- incorrect handling of nulls, empty values, defaults, and retries
-- APIs that silently accept bad data or return surprising results
-- forgotten error paths or inconsistent failure behavior
+Verify conformance to stated requirements, acceptance criteria, behavioral contracts, and relevant project conventions.
 
 ## Review questions
 
-- Does the implementation match the expected behavior from the requirement or contract?
-- Are edge cases handled intentionally and explicitly?
-- Are inputs validated at the correct boundary?
-- Is the failure behavior consistent and diagnosable?
-- Are assumptions documented, or are they hidden in the code?
+- Are all requirements and acceptance criteria demonstrably satisfied?
+- Are boundary, invalid, empty, null, and default states handled deliberately?
+- Are state transitions invariant-preserving under concurrency and retries?
+- Are inputs validated at the correct boundary, and do APIs reject invalid data predictably?
+- Are error paths consistent, observable, and diagnosable?
+- Are material assumptions explicit and justified?
 
-## Common findings
+## Review outcome
 
-- logic that appears correct but fails on empty, zero, or negative values
-- conditions that are reversed or duplicated in a way that changes behavior only in edge cases
-- state updates that happen in the wrong order
-- retries or timeouts that create inconsistent final states
-- code that passes tests but violates the real-world contract of the API or feature
-
-## Good review outcome
-
-The reviewer should be able to state:
-
-- the intended behavior
-- the concrete risk or failure mode
-- the specific evidence in the code path
-- the suggested fix or validation step
+- Did the review establish the expected behavior?
+- Did it cite the defect, concrete evidence, and likely impact?
+- Did it recommend a minimal fix or validation?
+- Did it leave a handoff-ready Markdown report that lets the next agent act without repeating the review?
 
 ## Suggested prompt
 
-"Review this change for correctness. Focus on logic, edge cases, contract violations, and any mismatch between implementation and expected behavior. Prioritize findings and include concrete examples of likely failure modes."
+"Review correctness against the requirements and acceptance criteria. Check behavioral contracts, edge and default states, invariant-preserving transitions under concurrency and retries, input boundaries, API rejection behavior, and diagnosable error paths. State material assumptions. Report only evidence-based findings with concrete impact and minimal remediation or validation, in a handoff-ready Markdown report."
 
 # Maintainability review
 
-## Purpose
-
-Assess whether the code is clear, readable, and sustainable for the people who will maintain it next.
-
-## What to look for
-
-- unclear names or misleading abstractions
-- functions that do too much or hide too many responsibilities
-- repeated logic that should be extracted or centralized
-- deep nesting and low readability
-- complex branching that obscures business intent
-- inconsistent patterns or inconsistent error-handling models
-- missing or outdated documentation around important decisions
+Assess whether the change preserves clarity, cohesive responsibilities, and economical future modification.
 
 ## Review questions
 
-- Can a new engineer understand this without extensive context?
-- Is the code consistent with the surrounding design language?
-- Are responsibilities separated cleanly?
-- Is the complexity justified by the problem, or is it accidental?
-- Is the code easier to change safely than the previous version?
+- Are names and abstractions clear and intention-revealing?
+- Are responsibilities cohesive, with boundaries consistent with the surrounding design?
+- Are duplication, branching, nesting, and indirection justified by the problem?
+- Are conventions and error-handling patterns applied consistently?
+- Are significant decisions documented, and does the change reduce or increase future maintenance cost?
 
-## Common findings
+## Review outcome
 
-- high cognitive load caused by nested conditionals or hidden side effects
-- duplicated logic that should be a shared helper
-- naming that reflects implementation detail rather than intent
-- configuration or business rules hardcoded instead of expressed clearly
-- large functions that mix orchestration, validation, and side effects
-
-## Good review outcome
-
-The review should point to structural improvements that reduce future cost without bloating the codebase or over-optimizing prematurely.
+- Did the review identify material maintenance risks rather than stylistic preferences?
+- Did it cite evidence and explain the likely cost or impact?
+- Did it recommend a minimal improvement without overengineering?
+- Did it leave a handoff-ready Markdown report for the next agent?
 
 ## Suggested prompt
 
-"Review this code for maintainability. Focus on clarity, complexity, naming, responsibility boundaries, duplication, and long-term change cost. Suggest a small set of high-value improvements with practical examples."
+"Review maintainability. Are names, abstractions, and responsibility boundaries clear? Are complexity and duplication justified? Are local conventions followed and important decisions documented? Report only material, evidence-based risks with likely impact and minimal improvements in a handoff-ready Markdown report."
 
 # Security review
 
-## Purpose
-
-Assess whether the code introduces risk through unsafe defaults, poor validation, untrusted input handling, missing authorization checks, or weak operational practices.
-
-## What to look for
-
-- missing input validation or sanitization
-- unsafe handling of secrets, environment variables, or credentials
-- authorization or authentication checks that are bypassable or inconsistent
-- untrusted data being used in SQL, shell commands, file paths, or URLs
-- weak crypto or insecure defaults
-- deserialization or parsing behavior that is risky in untrusted contexts
-- error messages that leak sensitive information
+Assess whether changes expose assets or users to exploitable trust-boundary, access-control, data-handling, or configuration risks.
 
 ## Review questions
 
-- Where does untrusted input enter the system?
-- What trust boundaries exist, and are they enforced?
-- Are secrets stored or logged safely?
-- Are authorization and access checks applied consistently?
-- Are defaults secure, or do they silently widen exposure?
+- Are untrusted inputs validated or safely encoded before use in queries, commands, paths, URLs, and parsers?
+- Are authentication, authorization, and other trust boundaries enforced on every sensitive operation?
+- Are secrets and sensitive data protected from storage, logs, and error-message disclosure?
+- Are cryptography, permissions, dependencies, and defaults appropriately secure?
+- Are failures handled without exposing data or bypassing controls?
 
-## Common findings
+## Review outcome
 
-- validation only on the client side or not at the system boundary
-- secret material left in logs, config, or stack traces
-- missing checks for privileged operations
-- overly broad file or network permissions
-- unsafe dependency or package version choices without review
-
-## Good review outcome
-
-The reviewer should identify the real attack surface, clarify the likely impact, and suggest a minimal fix that reduces risk without overengineering the solution.
+- Did the review identify a concrete attack surface and plausible impact?
+- Did it cite evidence for each reported risk?
+- Did it recommend a minimal mitigation without overengineering?
+- Did it leave a handoff-ready Markdown report for the next agent?
 
 ## Suggested prompt
 
-"Review this change for security risk. Focus on input validation, trust boundaries, secret handling, authorization checks, and unsafe defaults. Flag only issues that are likely to matter in production and suggest concrete mitigation steps."
+"Review security for this change. Are untrusted inputs, trust boundaries, access controls, secrets, sensitive data, dependencies, and defaults handled safely? Report only evidence-based risks with plausible impact and minimal mitigation in a handoff-ready Markdown report."
 
-# Testing review note
+# Testing review
 
-## Code-review focus
+Assess whether tests provide credible regression protection for the changed behavior.
 
-When reviewing a change, check whether the implementation is protected by tests that verify real behavior rather than implementation details.
+## Review questions
 
-Key questions:
+- Are tests exercising public behavior and contracts rather than implementation details?
+- Are high-risk edge cases, failure paths, and boundaries covered?
+- Are assertions meaningful, deterministic, and isolated from unrelated state?
+- Are test gaps a material regression risk, based on the change's scope and impact?
+- Are coverage claims supported by current test results rather than stale reports or raw percentages?
 
-- Does the change have meaningful coverage for the expected behavior?
-- Are edge cases, failure modes, and boundaries covered?
-- Do the tests assert the public contract or only internals?
-- Is the lack of coverage a real risk to release confidence?
+## Review outcome
 
-A good review outcome is a short, actionable note that says whether the change is adequately tested and what specific regression scenarios are still missing.
+- Did the review assess regression confidence using relevant test evidence?
+- Did it identify specific, material coverage gaps without treating coverage percentage as a proxy for quality?
+- Did it recommend focused regression tests where warranted?
+- Did it leave a handoff-ready Markdown report for the next agent?
+
+## Suggested prompt
+
+"Review test confidence for this change. Are tests covering public behavior, high-risk boundaries, and failure paths with meaningful, deterministic assertions? Identify only material gaps, support conclusions with current test evidence, and recommend focused regression coverage in a handoff-ready Markdown report."

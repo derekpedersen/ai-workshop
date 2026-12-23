@@ -12,16 +12,16 @@ Available as an opt-in upstream skill package. This package does not install Doc
 
 Favor the smallest practical final runtime image. Prefer multi-stage builds, minimal runtime bases, copied artifacts instead of build tools, pinned base versions, and `.dockerignore` coverage. Measure final image size and report the reason for each size increase or tradeoff.
 
-## Install
+## Quickstart
 
 From the target project:
 
 ```bash
-/path/to/ai-workshop/install.sh --package docker --wrapper copilot --all
+/path/to/ai-workshop/install.sh --package docker --wrapper copilot
 /path/to/ai-workshop/install.sh --package docker --wrapper copilot --skill docker-compose-patterns
 ```
 
-The default installs `docker-build-strategies`. The package remains focused on Docker build optimization; request `docker-project-foundations` or another Docker skill explicitly when needed.
+The first command installs only `docker-build-strategies`, which focuses on small, secure images. The second explicitly selects Compose guidance. Request `docker-project-foundations` or another Docker skill with `--skill` when needed.
 
 ## Assistant Targeting
 
