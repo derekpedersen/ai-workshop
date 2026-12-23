@@ -90,8 +90,8 @@
       "id": "software-developer",
       "category": "local",
       "displayName": "Software Developer",
-      "description": "Implement a feature or bug fix, then run project-declared validation and code review before reporting completion.",
-      "argumentHint": "Implement this feature or fix, then validate and review it before I push",
+      "description": "Implement an approved feature or fix, preserve scope and plan progress, and complete project-declared validation and review.",
+      "argumentHint": "Implement this approved feature or fix, then validate and review it",
       "tools": [
         "read",
         "search",

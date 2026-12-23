@@ -447,7 +447,10 @@ if ./install.sh --source local --agent software-developer --project-dir "$develo
   [[ -f "$developer_project/.github/agents/solutions-architect.agent.md" ]] &&
   [[ -f "$developer_project/.github/agents/code-reviewer.agent.md" ]] &&
   [[ ! -e "$developer_project/agents" && ! -e "$developer_project/skills" ]] &&
-  grep -q '^## Completion check$' "$developer_project/.github/agents/software-developer.agent.md" &&
+  grep -q '^## Discovery$' "$developer_project/.github/agents/software-developer.agent.md" &&
+  grep -q '^## Execution$' "$developer_project/.github/agents/software-developer.agent.md" &&
+  grep -q '^## Completion$' "$developer_project/.github/agents/software-developer.agent.md" &&
+  grep -q '^## Handoff$' "$developer_project/.github/agents/software-developer.agent.md" &&
   grep -Fq 'agents: ["Code Reviewer", "Solutions Architect"]' "$developer_project/.github/agents/software-developer.agent.md" &&
   ./list.sh --source agents --wrapper copilot --project-dir "$developer_project" | grep -qx "software-developer" &&
   ./uninstall.sh --source local --agent software-developer --project-dir "$developer_project" >/dev/null &&
