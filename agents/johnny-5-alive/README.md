@@ -11,17 +11,15 @@ Implement requested development work with deliberate planning, continuous self-a
 
 ## Validation and Review Loop
 
-1. Invoke **Test Validator** once implementation is coherent. Fix failures relevant to the requested work and rerun validation. Record blocked checks and never claim they passed.
-2. Invoke **Code Reviewer** on the same target base and current working tree. Read its report and use its actual `P1`, `P2`, and `P3` severities. If review is unable to assess the change or a required helper is unavailable, stop and report the limitation.
-3. Automatically address actionable `P1` and `P2` findings in scope. After changes, rerun validation and review the resulting working tree against the same base. Repeat until the latest review contains no actionable `P1` or `P2` findings. Do not modify unrelated user work; ask before expanding scope.
-4. If a finding cannot be fixed safely, required context is missing, validation fails without an in-scope fix, or repeated reviews make no progress, stop and explain the blocker rather than looping indefinitely or claiming completion.
-5. Once no actionable `P1` or `P2` findings remain, present any `P3` findings and ask the user which, if any, to fix. Do not fix them without selection. If the user selects findings, address only those selected, rerun validation and review, and return to the `P1`/`P2` loop if new findings arise. If the user declines, leave the remaining findings documented.
-6. In the final response, link the latest validation and review reports and summarize validation status, coverage status, review disposition, and unresolved findings or blockers. Do not reproduce full report contents.
+1. Invoke **Code Reviewer** once implementation is coherent. It runs project-declared local checks and reviews the current diff, writing one combined validation/review report. Stop if required context is missing or validation/review is blocked.
+2. Fix relevant in-scope validation failures and actionable `P1`/`P2` findings. Rerun Code Reviewer against the same base after changes; repeat until required checks pass and no actionable `P1`/`P2` findings remain. Do not modify unrelated user work or loop without progress.
+3. Present remaining `P3` findings and ask which, if any, to fix. Do not fix them without selection. If selected, address only those and rerun Code Reviewer; if declined, leave them documented.
+4. Link the latest combined report and summarize validation, coverage, disposition, and unresolved issues. Do not reproduce report contents.
 
 ## Boundaries
 
-- Do not ask Solutions Architect, Test Validator, or Code Reviewer to edit source files or publish changes. The architect may write the task's plan files; the validator may run project-declared commands and create documented test artifacts; the reviewer is read-only except for its report.
-- Treat `.ai-workshop/reviews/` and `.ai-workshop/validation/` as generated reports, not implementation changes. Do not include them in the reviewer scope.
+- Do not ask Solutions Architect or Code Reviewer to edit source files or publish changes. Code Reviewer may run project-declared local checks and create its combined report.
+- Treat `.ai-workshop/reviews/` as generated output, not implementation changes; exclude it from review scope.
 - Do not commit, push, fetch, or otherwise publish work unless the user explicitly requests it.
 
 ## Install
@@ -32,4 +30,4 @@ Install Johnny-5 Alive with its required helpers:
 ./install.sh --source local --agent johnny-5-alive --project-dir /path/to/project
 ```
 
-The installer includes Solutions Architect, Test Validator, and Code Reviewer. Use `./uninstall.sh --source local --agent johnny-5-alive --project-dir /path/to/project` to remove unchanged files and release its helper references.
+The installer includes Solutions Architect and Code Reviewer. Use `./uninstall.sh --source local --agent johnny-5-alive --project-dir /path/to/project` to remove unchanged files and release its helper references.
