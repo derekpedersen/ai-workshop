@@ -1,32 +1,52 @@
 # Agents
 
-This directory contains specialized agents that combine skills and instructions to accomplish a task.
+Reusable role guidance and manifest-managed adapters for product, architecture, implementation, review, and delivery workflows.
 
-## Included agents
+## Catalog
 
-- product-manager
-- solutions-architect
-- software-developer
-- johnny-5-alive
-- code-reviewer
+| Role | Purpose | Guidance |
+|---|---|---|
+| Product Manager | Clarify outcomes, scope, evidence, and tradeoffs | [product-manager/README.md](product-manager/README.md) |
+| Solutions Architect | Analyze decisions and write implementation plans | [solutions-architect/README.md](solutions-architect/README.md) |
+| Software Developer | Implement approved work and track progress | [software-developer/README.md](software-developer/README.md) |
+| Johnny-5 Alive | Coordinate specialists, implementation, and bounded review cycles | [johnny-5-alive/README.md](johnny-5-alive/README.md) |
+| Code Reviewer | Run declared checks and review the final diff | [code-reviewer/README.md](code-reviewer/README.md) |
 
-Agents should stay focused on roles, responsibilities, and system boundaries while using relevant skills for detailed guidance.
+## Dependencies
 
-## Workspace agents
+| Parent agent | Required helpers |
+|---|---|
+| Software Developer | Solutions Architect, Code Reviewer |
+| Johnny-5 Alive | Software Developer, Product Manager, Code Reviewer, Solutions Architect |
+| Product Manager | Solutions Architect |
+| Solutions Architect | None |
+| Code Reviewer | None |
 
-VS Code Copilot agents live in `.github/agents/` as `*.agent.md` files; Claude Code agents live in `.claude/agents/` as `*.md` files; Codex custom agents live in `.codex/agents/` as TOML files; Cursor subagents live in `.cursor/agents/` as Markdown files with YAML frontmatter. A project may use only one workshop VS Code agent format at a time because VS Code discovers both `.github/agents/` and `.claude/agents/`; Codex and Cursor agents can coexist with either. Generated Claude agents are marked non-user-invocable for VS Code, keeping Claude subagent support while avoiding duplicate picker entries.
-Their reusable role guidance lives in `agents/<id>/README.md`. The generator discovers every role directory with a README and creates artifacts for Copilot, Claude, Codex, and Cursor. Unregistered roles use their directory name and README to derive the display name and description, and use each assistant's defaults. Add a record to [manifest.json](manifest.json) when a role needs explicit metadata, skill guidance, helper dependencies, or aliases. Codex TOML embeds role and configured skill guidance in `developer_instructions`; Codex subagents inherit the parent permission and sandbox, so their instructions are not a security boundary. Cursor Markdown includes role and configured skill guidance after its frontmatter. Run `python3 agents/manifest.py generate` after changing sources, and `python3 agents/manifest.py generate --check` to verify all formats are current. CI also checks generated content and dependency cycles.
+The installer computes these dependencies from [manifest.json](manifest.json). Install all agents with:
 
-- [Code Reviewer](../.github/agents/code-reviewer.agent.md) reviews local changes and writes findings under `.ai-workshop/reviews/`. Its [canonical role guidance](code-reviewer/README.md) defines review behavior; it also uses the code-review skill.
-- [Software Developer](../.github/agents/software-developer.agent.md) reconciles briefs and approved plans, implements the approved scope, tracks progress and blockers, then invokes Code Reviewer for validation and review.
-- [Johnny-5 Alive](../.github/agents/johnny-5-alive.agent.md) triages scope, delegates optional product or architecture work, executes through Software Developer, and runs bounded review-fix-review cycles.
-- [Solutions Architect](../.github/agents/solutions-architect.agent.md) analyzes the request, asks focused discovery questions, compares tradeoffs, and writes an approved-by-human implementation plan.
-- [Product Manager](../.github/agents/product-manager.agent.md) clarifies product decisions, defines outcomes and scope, assesses tradeoffs, and writes a timestamped Markdown brief under `.ai-workshop/briefs/`; it consults Solutions Architect when technical feasibility matters.
+```bash
+./install.sh --source local --all-agents --project-dir /path/to/project
+```
 
-Install one with `./install.sh --source local --agent code-reviewer --project-dir /path/to/project`, or install all agents with `./install.sh --source local --all-agents --project-dir /path/to/project`. Software Developer and Johnny-5 Alive include Solutions Architect and Code Reviewer; Product Manager includes Solutions Architect. The former IDs `local-code-review` and `local-developer` remain accepted aliases unless an old copy is already in the target. Python 3 is required for JSON manifest operations. See the root README for lifecycle details.
+## Wrapper Formats
 
-For Claude, use `./install.sh --agent johnny-5-alive --skills golang --wrapper claude --project-dir /path/to/project`. The installer rejects an install when workshop agents from the other VS Code format already exist. For Codex, use `./install.sh --agent software-developer --wrapper codex --project-dir /path/to/project`, or omit `--project-dir` for the user scope; a Codex agent-only command does not install external packages. Cursor follows the same scope policy with `--wrapper cursor`, writing `.cursor/agents/<id>.md` in a project or `~/.cursor/agents/<id>.md` for user scope. The default agent listing reports installed harnesses and paths; add `--wrapper copilot`, `claude`, `codex`, or `cursor` to filter. Codex and Cursor agents may coexist with Copilot or Claude. Claude subagents return questions and approval requests to their parent conversation.
+Canonical role guidance lives in `agents/<id>/README.md`. The generator creates native artifacts for Copilot, Claude, Codex, and Cursor:
 
-Every agent involved in a task must preserve one UUIDv4 `Task ID`. The first planning role generates it if none exists; all parent, subagent, plan, validation, and review handoffs reuse that same ID. Agents that do not create plans or reports carry the Task ID in their chat and delegation context. Code Reviewer writes `Task ID: Not provided` only when no parent or plan supplied an ID.
+| Wrapper | Project artifact |
+|---|---|
+| Copilot | `.github/agents/*.agent.md` |
+| Claude | `.claude/agents/*.md` |
+| Codex | `.codex/agents/*.toml` |
+| Cursor | `.cursor/agents/*.md` |
 
-Solutions Architect plans live under the target project's `.ai-workshop/plans/` with names such as `YYYY_MM_DD_HHMMSS_<lowercase-kebab-slug>.md`: a single file for small tasks, or a timestamped directory with `index.md` and ordered phase files for larger ones. Plans include a UUIDv4 Task ID, an approval status, and remain a human-reviewable handoff until the user approves execution. New plans avoid existing names. Software Developer waits for explicit plan approval and tracks progress and blockers in the plan. Plans are not automatically ignored by Git or excluded from review.
+Run `python3 agents/manifest.py generate` after canonical changes and `python3 agents/manifest.py generate --check` to verify generated artifacts. The manifest in [manifest.json](manifest.json) defines display names, descriptions, dependencies, aliases, and legacy paths.
+
+## Lifecycle
+
+| Lifecycle | Command |
+|---|---|
+| Install | `./install.sh --source local --agent code-reviewer --project-dir /path/to/project` |
+| Inspect | `./list.sh --source agents --wrapper copilot --project-dir /path/to/project` |
+| Remove | `./uninstall.sh --source local --agent code-reviewer --project-dir /path/to/project` |
+
+Aliases `local-code-review` and `local-developer` remain accepted for compatibility. Codex and Cursor native locations and Claude/Copilot coexistence rules are documented by [install.sh](../install.sh), [list.sh](../list.sh), and [uninstall.sh](../uninstall.sh).

@@ -60,6 +60,6 @@ Install Johnny-5 Alive with its required helpers:
 ./install.sh --source local --agent johnny-5-alive --project-dir /path/to/project
 ```
 
-The installer includes Solutions Architect and Code Reviewer. Use `./uninstall.sh --source local --agent johnny-5-alive --project-dir /path/to/project` to remove unchanged files and release its helper references.
+The installer includes Software Developer, Product Manager, Code Reviewer, and Solutions Architect. Use `./uninstall.sh --source local --agent johnny-5-alive --project-dir /path/to/project` to remove unchanged files and release its helper references.
 
 When delegation is useful, invoke these required subagents by name: software-developer, product-manager, code-reviewer, solutions-architect.

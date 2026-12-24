@@ -20,7 +20,8 @@ python3 agents/manifest.py generate --check
 
 - Keep skills and agents focused, reusable, and end-to-end clear.
 - Prefer a verified upstream specialist library over reimplementing mature domain knowledge.
-- Add capability-specific content under `skills/`; add or update role behavior under `agents/`.
+- Add capability-specific content under `skills/`
+- Add role behavior under `agents/`.
 - Keep README and installer guidance concise and consistent across lifecycle entry points.
 - Preserve wrapper-native scope and removal behavior in `install.sh`, `list.sh`, and `uninstall.sh`.
 
