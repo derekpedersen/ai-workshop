@@ -71,44 +71,44 @@ Use the `solutions-architect` ID; the former `architect` ID is not a supported a
 
 # Code Review
 
-A review skill for evaluating implementation quality across correctness, security, maintainability, portability and testability. Use it to assess real risk and identify practical, actionable improvements.
+Evaluate implementation quality across correctness, security, maintainability, and testing. Identify real risk and practical, actionable improvements.
+
+## Quickstart
+
+| Use | Command |
+|---|---|
+| Install Code Review | `installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --source local --skill code-review --wrapper copilot --project-dir .` |
 
 ## Use When
 
-Use this skill when you want to:
+- Assess a change before merge or deployment.
+- Check logic, edge cases, behavioral contracts, and failure paths.
+- Review security boundaries, sensitive data, dependencies, and defaults.
+- Identify material maintainability or test coverage risks.
 
-- assess a change before merge
-- check for logic or edge-case bugs
-- review an implementation for security risk
-- identify maintainability and refactoring opportunities
-- evaluate whether tests cover the real behavior
+## Lenses
 
-## Review lenses
+Apply each lens in order and report only findings with concrete evidence and meaningful impact:
 
-Apply the following lenses in order, reporting only findings with concrete evidence and meaningful impact:
+- Correctness — requirements, contracts, edge cases, state transitions, and failure paths
+- Security — trust boundaries, access control, sensitive data, dependencies, and defaults
+- Maintainability — responsibility boundaries, complexity, conventions, and future change cost
+- Testing — public behavior, regression protection, edge cases, and test evidence
 
-- Correctness — behavior, contracts, edge cases, state transitions, and failure paths
-- Security — authentication, authorization, input trust, secret handling, and unsafe defaults
-- Maintainability — change cost, responsibility boundaries, complexity, and misleading abstractions
-- Testing — public-contract coverage, regression protection, and confidence in the change
+## Outputs
 
-## Typical outputs
+- Prioritized P1/P2/P3 findings with evidence
+- Concrete impact and proposed solution for each finding
+- Review disposition and unresolved uncertainty
+- Handoff-ready combined Markdown report
 
-- prioritized findings with severity
-- code quality feedback with rationale
-- bug risk analysis and likely failure modes
-- refactoring and simplification suggestions
-- test gaps and missing regression coverage
+## Focus
 
-## Review principles
-
-- focus on real behavior and user impact
-- separate observation from recommendation
-- identify the concrete risk, not just a stylistic preference
-- suggest fixes that are small, clear, and testable
-- prefer evidence and examples over vague criticism
-
-## Related skill
+- Focus on real behavior and user impact.
+- Separate observation from recommendation.
+- Report concrete risk, not stylistic preference or speculation.
+- Recommend fixes that are small, clear, and testable.
+- Prefer evidence and current test results over vague criticism or raw coverage percentages.
 
 # Correctness review
 

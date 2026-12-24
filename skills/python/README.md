@@ -1,27 +1,27 @@
 # Python Skills
 
-## Status
+Placeholder package for future Python skill guidance. It does not install skills or Python on the machine.
 
-Placeholder: no upstream Python skill library is currently referenced. The installer does not install skills or Python on the machine.
+## Quickstart
+
+| Use | Command |
+|---|---|
+| Check Python placeholder | `installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --package python --wrapper copilot --all --project-dir /path/to/project` |
 
 ## Upstream Source
 
-None selected. Add a verified upstream library before enabling installation.
+| Package | Source | Status |
+|---|---|---|
+| Python Skills | None selected | Placeholder |
 
-## Install
+The Quickstart command reports placeholder status and installs no skills.
 
-From the target project:
+## Use When
 
-```bash
-/path/to/ai-workshop/install.sh --package python --wrapper copilot --all
-```
+- A verified Python upstream library is selected and documented.
+- This package is intentionally used to confirm placeholder behavior.
 
-The command reports the placeholder status and installs no skills.
+## Focus
 
-## Assistant Targeting
-
-The root installer applies assistant targeting and calls this package's `install.sh` directly.
-
-## Verification
-
-Check the install output for the placeholder message; there is no upstream skill to list yet.
+- Do not invent or reference an upstream repository.
+- Preserve the placeholder install response until a verified source exists.

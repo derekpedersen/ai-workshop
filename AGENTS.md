@@ -26,6 +26,8 @@ python3 agents/manifest.py generate --check
 - Preserve wrapper-native scope and removal behavior in `install.sh`, `list.sh`, and `uninstall.sh`.
 - Before implementation or approval handoff, address the applicable code-review lenses: correctness, security, maintainability, testing, and portability.
 - For each code-review lens, use the same reference format: flat `Guidelines` bullets with `Do not` first and `Do` below, `Are`-prefixed review questions, `Did`-prefixed review outcomes, and a `Suggested prompt`.
+- Internally built skill READMEs use this order: `# Name`, overview paragraph, `## Quickstart` table, `## Use When`, `## Lenses` if applicable, `## Outputs`, and `## Focus`.
+- Upstream package READMEs use this order: `# Name`, overview paragraph, `## Quickstart` table, `## Upstream Source` with a source/status table, `## Use When`, and `## Focus`.
 
 ## Task Handoffs
 

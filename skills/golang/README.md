@@ -1,28 +1,30 @@
 # Go Skills
 
-## Status
+Go project, testing, architecture, documentation, and refactoring guidance from a verified upstream library. This package does not install the Go toolchain.
 
-Available as an opt-in upstream skill library. This package does not install the Go toolchain.
+## Quickstart
+
+| Use | Command |
+|---|---|
+| Install all Go skills | `installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --package golang --wrapper copilot --all --project-dir /path/to/project` |
+| Install Go testing | `installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --package golang --wrapper copilot --skill golang-testing --project-dir /path/to/project` |
 
 ## Upstream Source
 
-[samber/cc-skills-golang](https://github.com/samber/cc-skills-golang) provides Go skills for project layout, testing, architecture, documentation, and refactoring. See the upstream repository for its documentation. `SKILLS_REPO_URL` can override the default source.
+| Package | Source | Status |
+|---|---|---|
+| Go Skills | [samber/cc-skills-golang](https://github.com/samber/cc-skills-golang) | Available, opt-in |
 
-## Install
+`SKILLS_REPO_URL` can override the default source. Node.js and network access are required.
 
-From the target project:
+## Use When
 
-```bash
-/path/to/ai-workshop/install.sh --package golang --wrapper copilot --all
-/path/to/ai-workshop/install.sh --package golang --wrapper copilot --skill golang-testing
-```
+- Designing Go packages, services, architecture, or project layout.
+- Adding tests or refactoring existing Go code.
+- Improving Go documentation or implementation conventions.
 
-Node.js and network access are required. The package's `install.sh` also forwards arguments to `npx skills add`.
+## Focus
 
-## Assistant Targeting
-
-The root installer applies assistant targeting and calls this package's `install.sh` directly.
-
-## Verification
-
-From the target project, run `npx skills list` and inspect the Go skills.
+- Follow project conventions and the selected upstream guidance.
+- Prefer focused tests over implementation-detail assertions.
+- Preserve public behavior, error handling, and package boundaries.
