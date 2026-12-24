@@ -766,7 +766,7 @@ selected_agent_project="$tmp_root/selected-agent-project"
 mkdir -p "$selected_agent_project"
 : > "$COMBINED_NPX_LOG"
 if ./install.sh --agent johnny-5-alive --wrapper copilot --project-dir "$selected_agent_project" >"$combined_output" 2>&1 &&
-   [[ -f "$selected_agent_project/.github/agents/johnny-5-alive.agent.md" && ! -e "$selected_agent_project/.github/agents/product-manager.agent.md" ]] &&
+   [[ -f "$selected_agent_project/.github/agents/johnny-5-alive.agent.md" && -f "$selected_agent_project/.github/agents/product-manager.agent.md" ]] &&
   [[ "$(wc -l < "$COMBINED_NPX_LOG" | tr -d ' ')" == 4 ]] &&
    grep -Fq 'Processed reference packages: golang ub-mode python docker vue' "$combined_output"; then
   pass "Selected agent defaults to all external packages"
@@ -840,12 +840,13 @@ if "$delegation_root/install.sh" --skills docker --wrapper copilot --project-dir
 else
   fail "Combined install did not delegate Docker to its package installer"
 fi
-unset COMBINED_NPX_LOG
+export COMBINED_NPX_LOG="$tmp_root/combined-npx.log"
+: > "$COMBINED_NPX_LOG"
 
 if grep -Fxq 'name: "johnny-5-alive"' .claude/agents/johnny-5-alive.md &&
   grep -Fxq 'user-invocable: false' .claude/agents/johnny-5-alive.md &&
    grep -Fq '"Read", "Grep", "Glob", "Edit", "Write", "Bash", "Agent"' .claude/agents/johnny-5-alive.md &&
-  grep -Fq 'Invoke required Claude agents by their IDs: code-reviewer, solutions-architect.' .claude/agents/johnny-5-alive.md &&
+  grep -Fq 'Invoke required Claude agents by their IDs: software-developer, product-manager, code-reviewer, solutions-architect.' .claude/agents/johnny-5-alive.md &&
    grep -Fq 'return questions and approval requests to the parent agent' .claude/agents/johnny-5-alive.md &&
    grep -Fq '# Code Review' .claude/agents/code-reviewer.md; then
   pass "Claude artifacts contain native metadata and shared guidance"
