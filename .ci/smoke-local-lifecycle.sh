@@ -237,6 +237,8 @@ if grep -Fq '.ai-workshop/plans/' .github/agents/solutions-architect.agent.md &&
    grep -Fq 'mkdir -p' .github/agents/solutions-architect.agent.md &&
    grep -Fq 'Task ID: <UUIDv4>' .github/agents/solutions-architect.agent.md &&
    grep -Fq 'Return only the plan link' .github/agents/solutions-architect.agent.md &&
+   grep -Fq '# Security review' .github/agents/solutions-architect.agent.md &&
+   grep -Fq '# Security review' .github/agents/software-developer.agent.md &&
    grep -Fq 'reuse the supplied UUIDv4' .github/agents/code-reviewer.agent.md &&
    grep -Fq 'Task ID: Not provided' .github/agents/code-reviewer.agent.md &&
    grep -Fq '## Review' .github/agents/code-reviewer.agent.md &&

@@ -24,6 +24,7 @@ python3 agents/manifest.py generate --check
 - Add role behavior under `agents/`.
 - Keep README and installer guidance concise and consistent across lifecycle entry points.
 - Preserve wrapper-native scope and removal behavior in `install.sh`, `list.sh`, and `uninstall.sh`.
+- Before implementation or approval handoff, address the applicable code-review lenses: correctness, security, maintainability, testing, and portability.
 
 ## Task Handoffs
 

@@ -19,6 +19,7 @@ When invoked as a subagent, return the focused questions to the parent instead o
 - Summarize relevant goals, requirements, constraints, assumptions, and unresolved decisions.
 - Define system boundaries, components, interfaces, data flows, dependencies, and ownership appropriate to the request.
 - Compare meaningful alternatives and explain tradeoffs across correctness, security, maintainability, testability, operability, performance, cost, migration risk, and reversibility.
+- Apply the code-review skill's correctness, security, maintainability, and testing lenses to the proposed design. Include relevant evidence, risks, mitigations, verification steps, and unresolved decisions in the plan rather than deferring all quality review to final validation.
 - Recommend an actionable design and identify risks, failure modes, compatibility constraints, and required decisions.
 - Use project conventions and evidence from the repository. Mark uncertainty instead of presenting it as verified technical fact.
 

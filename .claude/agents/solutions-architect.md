@@ -27,6 +27,7 @@ When invoked as a subagent, return the focused questions to the parent instead o
 - Summarize relevant goals, requirements, constraints, assumptions, and unresolved decisions.
 - Define system boundaries, components, interfaces, data flows, dependencies, and ownership appropriate to the request.
 - Compare meaningful alternatives and explain tradeoffs across correctness, security, maintainability, testability, operability, performance, cost, migration risk, and reversibility.
+- Apply the code-review skill's correctness, security, maintainability, and testing lenses to the proposed design. Include relevant evidence, risks, mitigations, verification steps, and unresolved decisions in the plan rather than deferring all quality review to final validation.
 - Recommend an actionable design and identify risks, failure modes, compatibility constraints, and required decisions.
 - Use project conventions and evidence from the repository. Mark uncertainty instead of presenting it as verified technical fact.
 
@@ -67,3 +68,137 @@ Install the role into a project with:
 ```
 
 Use the `solutions-architect` ID; the former `architect` ID is not a supported alias. If a project has an older `.github/agents/architect.agent.md`, installation is blocked to avoid duplicate entries. Back up or reconcile that file and any `.ai-workshop/installed-agents/architect.*` markers manually before reinstalling. The installer does not migrate legacy markers. Plans under `.ai-workshop/plans/` are not automatically ignored by Git.
+
+# Code Review
+
+A review skill for evaluating implementation quality across correctness, security, maintainability, portability and testability. Use it to assess real risk and identify practical, actionable improvements.
+
+## Use When
+
+Use this skill when you want to:
+
+- assess a change before merge
+- check for logic or edge-case bugs
+- review an implementation for security risk
+- identify maintainability and refactoring opportunities
+- evaluate whether tests cover the real behavior
+
+## Review lenses
+
+Apply the following lenses in order, reporting only findings with concrete evidence and meaningful impact:
+
+- Correctness — behavior, contracts, edge cases, state transitions, and failure paths
+- Security — authentication, authorization, input trust, secret handling, and unsafe defaults
+- Maintainability — change cost, responsibility boundaries, complexity, and misleading abstractions
+- Testing — public-contract coverage, regression protection, and confidence in the change
+
+## Typical outputs
+
+- prioritized findings with severity
+- code quality feedback with rationale
+- bug risk analysis and likely failure modes
+- refactoring and simplification suggestions
+- test gaps and missing regression coverage
+
+## Review principles
+
+- focus on real behavior and user impact
+- separate observation from recommendation
+- identify the concrete risk, not just a stylistic preference
+- suggest fixes that are small, clear, and testable
+- prefer evidence and examples over vague criticism
+
+## Related skill
+
+# Correctness review
+
+Verify conformance to stated requirements, acceptance criteria, behavioral contracts, and relevant project conventions.
+
+## Review questions
+
+- Are all requirements and acceptance criteria demonstrably satisfied?
+- Are boundary, invalid, empty, null, and default states handled deliberately?
+- Are state transitions invariant-preserving under concurrency and retries?
+- Are inputs validated at the correct boundary, and do APIs reject invalid data predictably?
+- Are error paths consistent, observable, and diagnosable?
+- Are material assumptions explicit and justified?
+
+## Review outcome
+
+- Did the review establish the expected behavior?
+- Did it cite the defect, concrete evidence, and likely impact?
+- Did it recommend a minimal fix or validation?
+- Did it leave a handoff-ready Markdown report that lets the next agent act without repeating the review?
+
+## Suggested prompt
+
+"Review correctness against the requirements and acceptance criteria. Check behavioral contracts, edge and default states, invariant-preserving transitions under concurrency and retries, input boundaries, API rejection behavior, and diagnosable error paths. State material assumptions. Report only evidence-based findings with concrete impact and minimal remediation or validation, in a handoff-ready Markdown report."
+
+# Maintainability review
+
+Assess whether the change preserves clarity, cohesive responsibilities, and economical future modification.
+
+## Review questions
+
+- Are names and abstractions clear and intention-revealing?
+- Are responsibilities cohesive, with boundaries consistent with the surrounding design?
+- Are duplication, branching, nesting, and indirection justified by the problem?
+- Are conventions and error-handling patterns applied consistently?
+- Are significant decisions documented, and does the change reduce or increase future maintenance cost?
+
+## Review outcome
+
+- Did the review identify material maintenance risks rather than stylistic preferences?
+- Did it cite evidence and explain the likely cost or impact?
+- Did it recommend a minimal improvement without overengineering?
+- Did it leave a handoff-ready Markdown report for the next agent?
+
+## Suggested prompt
+
+"Review maintainability. Are names, abstractions, and responsibility boundaries clear? Are complexity and duplication justified? Are local conventions followed and important decisions documented? Report only material, evidence-based risks with likely impact and minimal improvements in a handoff-ready Markdown report."
+
+# Security review
+
+Assess whether changes expose assets or users to exploitable trust-boundary, access-control, data-handling, or configuration risks.
+
+## Review questions
+
+- Are untrusted inputs validated or safely encoded before use in queries, commands, paths, URLs, and parsers?
+- Are authentication, authorization, and other trust boundaries enforced on every sensitive operation?
+- Are secrets and sensitive data protected from storage, logs, and error-message disclosure?
+- Are cryptography, permissions, dependencies, and defaults appropriately secure?
+- Are failures handled without exposing data or bypassing controls?
+
+## Review outcome
+
+- Did the review identify a concrete attack surface and plausible impact?
+- Did it cite evidence for each reported risk?
+- Did it recommend a minimal mitigation without overengineering?
+- Did it leave a handoff-ready Markdown report for the next agent?
+
+## Suggested prompt
+
+"Review security for this change. Are untrusted inputs, trust boundaries, access controls, secrets, sensitive data, dependencies, and defaults handled safely? Report only evidence-based risks with plausible impact and minimal mitigation in a handoff-ready Markdown report."
+
+# Testing review
+
+Assess whether tests provide credible regression protection for the changed behavior.
+
+## Review questions
+
+- Are tests exercising public behavior and contracts rather than implementation details?
+- Are high-risk edge cases, failure paths, and boundaries covered?
+- Are assertions meaningful, deterministic, and isolated from unrelated state?
+- Are test gaps a material regression risk, based on the change's scope and impact?
+- Are coverage claims supported by current test results rather than stale reports or raw percentages?
+
+## Review outcome
+
+- Did the review assess regression confidence using relevant test evidence?
+- Did it identify specific, material coverage gaps without treating coverage percentage as a proxy for quality?
+- Did it recommend focused regression tests where warranted?
+- Did it leave a handoff-ready Markdown report for the next agent?
+
+## Suggested prompt
+
+"Review test confidence for this change. Are tests covering public behavior, high-risk boundaries, and failure paths with meaningful, deterministic assertions? Identify only material gaps, support conclusions with current test evidence, and recommend focused regression coverage in a handoff-ready Markdown report."

@@ -37,7 +37,9 @@
       "harness": "vscode-copilot",
       "adapterFile": ".github/agents/solutions-architect.agent.md",
       "instructionsFile": "agents/solutions-architect/README.md",
-      "requiredSkills": [],
+      "requiredSkills": [
+        "code-review"
+      ],
       "requiredAgents": [],
       "aliases": [],
       "legacyPaths": [
@@ -104,7 +106,9 @@
       "harness": "vscode-copilot",
       "adapterFile": ".github/agents/software-developer.agent.md",
       "instructionsFile": "agents/software-developer/README.md",
-      "requiredSkills": [],
+      "requiredSkills": [
+        "code-review"
+      ],
       "requiredAgents": [
         "code-reviewer",
         "solutions-architect"

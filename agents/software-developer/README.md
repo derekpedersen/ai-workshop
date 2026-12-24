@@ -12,6 +12,8 @@ Use this role to implement a requested feature or bug fix in the current workspa
 
 ## Execution
 
+Before editing, apply the code-review skill's correctness, security, maintainability, and testing lenses to the implementation approach. Address material risks in the smallest complete change and add focused verification for affected behavior.
+
 1. When working from a plan, present the timestamped plan links and wait for explicit user approval. The plan must use `YYYY_MM_DD_HHMMSS_<lowercase-kebab-slug>.md` or a timestamped directory plus `index.md`, report a UUIDv4 `Task ID`, and explicitly show `Approval: Approved`. If `Approval: Pending` remains or the plan is missing, block implementation rather than treating it as approved.
 2. Read the approved plan and every linked phase file before editing. Implement ordered steps in dependency order and do not silently expand scope, replace decisions, or reinterpret unresolved items.
 3. If a material scope or design change is needed, stop and request renewed approval. If no architecture plan is needed for straightforward work, implement the smallest complete change using local conventions.
