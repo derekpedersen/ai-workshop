@@ -1,51 +1,39 @@
 # Skills
 
-This directory contains local capability modules and packages that install upstream skill libraries.
+Local capability guidance and verified upstream skill packages.
 
-## Included skills
+## Quickstart
 
-- code-review
+| Use | Command |
+|---|---|
+| Install local Code Review | `installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --source local --skill code-review --wrapper copilot --project-dir .` |
+| Inspect local skills | `./list.sh --source local --wrapper copilot --project-dir .` |
 
-Each skill should focus on a specific responsibility and be reusable across multiple workflows and agents.
+## Included Skills
 
-The code-review skill is intentionally structured as a single capability with supporting review lenses for correctness, security, maintainability, and testing.
+| Skill | Kind | Guidance |
+|---|---|---|
+| Code Review | Internally built | [code-review/README.md](code-review/README.md) |
 
-## Upstream packages
+## Upstream Packages
 
-- [golang](golang/README.md): Go skills from samber/cc-skills-golang.
-- [ub-mode](ub-mode/README.md): engineering practice skill from unclebob/ub-mode.
-- [vue](vue/README.md): Vue ecosystem skills from antfu/skills, defaulting to Vue core.
-- [docker](docker/README.md): Docker build, Compose, and containerization skills from docker/skills, defaulting to build optimization.
-- [python](python/README.md): placeholder with no selected upstream library.
+| Package | Source | Status |
+|---|---|---|
+| Go | [golang/README.md](golang/README.md) | Available |
+| ub-mode | [ub-mode/README.md](ub-mode/README.md) | Available |
+| Vue | [vue/README.md](vue/README.md) | Available |
+| Docker | [docker/README.md](docker/README.md) | Available |
+| Python | [python/README.md](python/README.md) | Placeholder |
 
-## Install Upstream References
+## Use When
 
-This workshop curates verified upstream skill packages and local workflow guidance rather than reimplementing mature skill libraries. The Go package uses [samber/cc-skills-golang](https://github.com/samber/cc-skills-golang/); general engineering practice uses [unclebob/ub-mode](https://github.com/unclebob/ub-mode) as an opt-in reference.
+- Install reusable capability guidance for a project or assistant.
+- Review a local skill or verified upstream package before installation.
+- Combine a local skill with an assistant-specific wrapper and target project.
 
-Install upstream skills directly with `npx`:
+## Focus
 
-```bash
-npx skills add https://github.com/samber/cc-skills-golang --all
-npx skills add https://github.com/samber/cc-skills-golang --skill golang-testing
-```
-
-Or use the workshop package installer:
-
-```bash
-./install.sh --source external --package ub-mode --wrapper claude --all
-./install.sh --package golang --wrapper copilot --skill golang-testing
-./install.sh --package vue --wrapper copilot --skill vue
-./install.sh --package docker --wrapper copilot --skill docker-build-strategies
-```
-
-Python is a placeholder with no configured upstream library; their install commands report the placeholder status without contacting a repository.
-
-## Install Local Skills
-
-```bash
-./list.sh --source local --wrapper codex
-```
-
-Local skills are copied to `$AI_WORKSHOP_TARGET_DIR/skills` (default `~/.ai-workshop/skills`) for the workshop-private, Copilot, and Claude flows. Codex renders `SKILL.md` packages to project `.agents/skills/` or user `~/.agents/skills/`; Cursor uses project `.cursor/skills/` or user `~/.cursor/skills/`. Both native packagers preserve resource directories and refuse to overwrite existing targets. Uninstall preserves modified or unmanaged files.
-
-Reference package directories contain a single `install.sh`; the root installer applies assistant targeting before delegating to it. Local skill directories do not contain package installers. Root `--skill` and local `--all` select only local skills. Use root `--package` or `--skills` for upstream packages.
+- Prefer verified upstream libraries for mature domains.
+- Keep package installers thin and root them in the workshop package directory.
+- Preserve native wrapper scope and user-modified files.
+- Add no upstream source or repository that has not been verified.

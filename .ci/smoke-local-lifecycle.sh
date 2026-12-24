@@ -373,12 +373,18 @@ fi
 
 agent_project="$tmp_root/agent-project"
 mkdir -p "$agent_project"
+cd "$agent_project"
+git init -q
+printf 'node_modules/\n' > .gitignore
+cd "$ROOT_DIR"
 if ./install.sh --source local --agent local-code-review --project-dir "$agent_project" >/dev/null &&
   [[ -f "$agent_project/.github/agents/code-reviewer.agent.md" ]] &&
   [[ ! -e "$agent_project/agents" && ! -e "$agent_project/skills" ]] &&
   grep -q '^# Code Review' "$agent_project/.github/agents/code-reviewer.agent.md" &&
   agent_list_output="$(./list.sh --source agents --wrapper copilot --project-dir "$agent_project")" &&
   grep -q "code-reviewer" <<<"$agent_list_output" &&
+  grep -Fxq 'node_modules/' "$agent_project/.gitignore" &&
+  grep -Fxq '/.ai-workshop/' "$agent_project/.gitignore" &&
   ./uninstall.sh --source local --agent code-reviewer --project-dir "$agent_project" >/dev/null &&
   [[ ! -e "$agent_project/.github/agents/code-reviewer.agent.md" ]] &&
   [[ ! -e "$agent_project/agents/code-reviewer/README.md" ]] &&
@@ -387,6 +393,24 @@ if ./install.sh --source local --agent local-code-review --project-dir "$agent_p
   pass "Specific agent install/list/uninstall lifecycle"
 else
   fail "Specific agent lifecycle failed"
+fi
+
+nested_git_root="$tmp_root/nested-git-root"
+nested_project="$nested_git_root/apps/demo"
+mkdir -p "$nested_project"
+cd "$nested_git_root"
+git init -q
+printf 'dist/\n' > .gitignore
+printf 'node_modules/\n' > "$nested_project/.gitignore"
+cd "$ROOT_DIR"
+if ./install.sh --source local --agent code-reviewer --project-dir "$nested_project" >/dev/null &&
+  grep -Fxq 'dist/' "$nested_git_root/.gitignore" &&
+  grep -Fxq '/.ai-workshop/' "$nested_git_root/.gitignore" &&
+  grep -Fxq 'node_modules/' "$nested_project/.gitignore" &&
+  grep -Fxq '/.ai-workshop/' "$nested_project/.gitignore"; then
+  pass "Agent install ignores .ai-workshop at project and repository roots"
+else
+  fail "Agent install gitignore preservation failed"
 fi
 
 default_project="$tmp_root/default-project"

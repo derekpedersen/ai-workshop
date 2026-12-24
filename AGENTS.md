@@ -39,6 +39,7 @@ Every agent involved in a task preserves one UUIDv4 `Task ID`. The first plannin
 - Solutions Architect plans use `.ai-workshop/plans/`.
 - Code Reviewer reports use `.ai-workshop/reviews/`.
 - Do not claim approval, implementation, validation, or review success without explicit evidence.
+- Agent installs in Git repositories ignore `.ai-workshop/` in both the target project directory and repository root when those `.gitignore` files differ.
 
 ## Validation
 

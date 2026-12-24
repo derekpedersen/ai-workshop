@@ -121,6 +121,35 @@ agent_target_dir() {
   esac
 }
 
+ensure_ai_workshop_gitignore() {
+  local project_dir="$1"
+  local git_root gitignore
+  local -a gitignores=()
+
+  [[ -n "$project_dir" ]] || return 0
+  if ! git_root="$(git -C "$project_dir" rev-parse --show-toplevel 2>/dev/null)"; then
+    return 0
+  fi
+
+  gitignores+=("$project_dir/.gitignore")
+  if [[ "$git_root/.gitignore" != "$project_dir/.gitignore" ]]; then
+    gitignores+=("$git_root/.gitignore")
+  fi
+
+  for gitignore in "${gitignores[@]}"; do
+    if [[ -f "$gitignore" ]] && {
+      grep -Fqx '.ai-workshop/' "$gitignore" || grep -Fqx '/.ai-workshop/' "$gitignore";
+    }; then
+      continue
+    fi
+
+    if [[ -f "$gitignore" ]] && [[ -s "$gitignore" ]] && [[ "$(tail -c 1 "$gitignore")" != $'\n' ]]; then
+      printf '\n' >> "$gitignore"
+    fi
+    printf '/.ai-workshop/\n' >> "$gitignore"
+  done
+}
+
 agent_marker_dir() {
   local project_dir="$1"
   if [[ "$wrapper" == "codex" ]]; then
@@ -483,6 +512,8 @@ install_local_agents() {
   if ! preflight_agent_harness "$project_dir"; then
     return 1
   fi
+
+  ensure_ai_workshop_gitignore "$project_dir"
 
   for agent in "${roots[@]}"; do
     if ! resolve_agent "$agent"; then
