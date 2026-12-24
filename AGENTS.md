@@ -1,50 +1,47 @@
 # AGENTS.md
 
-This repository is the AI Workshop. It is organized around reusable skills and specialized agents.
+This repository is the AI Workshop: a modular learning and experimentation space for reusable AI skills and role-based agents across product, architecture, engineering, and delivery work.
 
-## Purpose
+## Source of Truth
 
-Use this repo as a learning and experimentation space for AI-assisted product, architecture, and engineering work.
+- `skills/<name>/`: capability-specific guidance and package installers
+- `agents/<id>/README.md`: canonical role guidance
+- `agents/manifest.json`: canonical agent metadata, dependencies, aliases, and wrapper paths
+- `.github/`, `.claude/`, `.codex/`, and `.cursor/`: generated wrapper artifacts
+
+Update canonical sources first. Generate wrappers with:
+
+```bash
+python3 agents/manifest.py generate
+python3 agents/manifest.py generate --check
+```
 
 ## Conventions
 
-- Keep skills focused and reusable.
-- Keep agents role-based and task-oriented.
-- Keep agent processes end-to-end and clear.
-- Keep supporting material with its relevant skill.
-- Favor modular structure over monolithic implementations.
+- Keep skills and agents focused, reusable, and end-to-end clear.
+- Prefer a verified upstream specialist library over reimplementing mature domain knowledge.
+- Add capability-specific content under `skills/`; add or update role behavior under `agents/`.
+- Keep README and installer guidance concise and consistent across lifecycle entry points.
+- Preserve wrapper-native scope and removal behavior in `install.sh`, `list.sh`, and `uninstall.sh`.
 
-## Project structure
+## Task Handoffs
 
-- `skills/`: local capability modules and upstream skill packages
-- `agents/`: role-oriented AI helpers
+Every agent involved in a task preserves one UUIDv4 `Task ID`. The first planning role generates it when absent; plans, parent agents, subagents, validation, review, and follow-ups reuse the same ID.
 
-## Expectations
+- Product Manager briefs use `.ai-workshop/briefs/`.
+- Solutions Architect plans use `.ai-workshop/plans/`.
+- Code Reviewer reports use `.ai-workshop/reviews/`.
+- Do not claim approval, implementation, validation, or review success without explicit evidence.
 
-Every agent involved in a task must preserve one UUIDv4 `Task ID`. The first planning role generates it when absent; parent, subagent, plan, validation, and review handoffs reuse the same ID. Only plan-producing roles write timestamped plan artifacts, while agents that do not produce plans or reports carry the Task ID in their chat and delegation context.
+## Validation
 
-When adding new work to this repo:
+Before completion, run the relevant project checks and repository gates:
 
-1. place capability-specific content in the matching `skills/` folder
-2. add or update a role-specific agent in `agents/` when needed
-3. describe end-to-end execution in the relevant agent guidance
-4. keep README files clear and concise
-5. prefer upstream specialist skill libraries for well-established domain knowledge
-6. use this repo as the central workshop layer for curation and local orchestration
-7. keep the workshop easy to extend
+```bash
+python3 agents/manifest.py validate
+python3 agents/manifest.py generate --check
+bash .ci/verify-workshop-policy.sh
+bash -n install.sh list.sh uninstall.sh
+```
 
-## External skill references
-
-When a mature upstream library already covers a domain well, prefer referencing and integrating it rather than reimplementing it locally.
-
-Examples include:
-
-- Samber Go skills: https://github.com/samber/cc-skills-golang/
-
-Use this repo to connect those upstream capabilities to your own agents and project conventions.
-
-## Cursor and Codex artifacts
-
-- Generate role-based agent artifacts for all supported wrappers with `python3 agents/manifest.py generate`; verify them with `python3 agents/manifest.py generate --check`.
-- Cursor Agents Window subagents use `.cursor/agents/<id>.md` with YAML frontmatter. Codex subagents use `.codex/agents/<id>.toml`.
-- Codex and Cursor skills use `SKILL.md` packages generated from local skill metadata and source guidance. Keep each wrapper's native scope and removal behavior explicit in `install.sh`, `list.sh`, and `uninstall.sh`.
+See [README.md](README.md) for installation entry points and [agents/README.md](agents/README.md) for the role catalog and wrapper behavior.
