@@ -25,6 +25,7 @@ python3 agents/manifest.py generate --check
 - Keep README and installer guidance concise and consistent across lifecycle entry points.
 - Preserve wrapper-native scope and removal behavior in `install.sh`, `list.sh`, and `uninstall.sh`.
 - Before implementation or approval handoff, address the applicable code-review lenses: correctness, security, maintainability, testing, and portability.
+- For each code-review lens, use the same reference format: flat `Guidelines` bullets with `Do not` first and `Do` below, `Are`-prefixed review questions, `Did`-prefixed review outcomes, and a `Suggested prompt`.
 
 ## Task Handoffs
 

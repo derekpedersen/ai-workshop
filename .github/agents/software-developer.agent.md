@@ -102,6 +102,15 @@ Apply the following lenses in order, reporting only findings with concrete evide
 
 Verify conformance to stated requirements, acceptance criteria, behavioral contracts, and relevant project conventions.
 
+## Guidelines
+
+- Do not edit files, run fix actions, or change Git state.
+- Do establish expected behavior from requirements, acceptance criteria, tests, contracts, and project conventions.
+- Do report evidence-based defects or material risks with source locations and plausible impact.
+- Do use P1/P2/P3, `[P1|P2|P3] Short title — path/to/file:line`, **Impact**, and **Proposed solution**.
+- Do write findings into the combined `.ai-workshop/reviews/` report and keep the chat response concise.
+
+
 ## Review questions
 
 - Are all requirements and acceptance criteria demonstrably satisfied?
@@ -126,6 +135,14 @@ Verify conformance to stated requirements, acceptance criteria, behavioral contr
 
 Assess whether the change preserves clarity, cohesive responsibilities, and economical future modification.
 
+## Guidelines
+
+- Do not edit files, run fix actions, or change Git state.
+- Do establish relevant conventions and responsibility boundaries from the surrounding code and project guidance.
+- Do report evidence-based maintainability risks with source locations, likely cost or impact, and a minimal improvement.
+- Do use P1/P2/P3, `[P1|P2|P3] Short title — path/to/file:line`, **Impact**, and **Proposed solution**.
+- Do write findings into the combined `.ai-workshop/reviews/` report and keep the chat response concise.
+
 ## Review questions
 
 - Are names and abstractions clear and intention-revealing?
@@ -149,6 +166,14 @@ Assess whether the change preserves clarity, cohesive responsibilities, and econ
 
 Assess whether changes expose assets or users to exploitable trust-boundary, access-control, data-handling, or configuration risks.
 
+## Guidelines
+
+- Do not edit files, run fix actions, or change Git state.
+- Do establish expected behavior and trust boundaries from requirements, contracts, configuration, and project conventions.
+- Do report evidence-based security risks with source locations, plausible impact, and a minimal mitigation.
+- Do use P1/P2/P3, `[P1|P2|P3] Short title — path/to/file:line`, **Impact**, and **Proposed solution**.
+- Do write findings into the combined `.ai-workshop/reviews/` report and keep the chat response concise.
+
 ## Review questions
 
 - Are untrusted inputs validated or safely encoded before use in queries, commands, paths, URLs, and parsers?
@@ -171,6 +196,14 @@ Assess whether changes expose assets or users to exploitable trust-boundary, acc
 # Testing review
 
 Assess whether tests provide credible regression protection for the changed behavior.
+
+## Guidelines
+
+- Do not edit files, run fix actions, or change Git state.
+- Do establish test scope from requirements, public behavior, risk, and current test evidence.
+- Do report evidence-based coverage gaps or test weaknesses with source locations, material risk, and focused recommendations.
+- Do use P1/P2/P3, `[P1|P2|P3] Short title — path/to/file:line`, **Impact**, and **Proposed solution**.
+- Do write findings into the combined `.ai-workshop/reviews/` report and keep the chat response concise.
 
 ## Review questions
 

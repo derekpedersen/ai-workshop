@@ -2,6 +2,14 @@
 
 Assess whether tests provide credible regression protection for the changed behavior.
 
+## Guidelines
+
+- Do not edit files, run fix actions, or change Git state.
+- Do establish test scope from requirements, public behavior, risk, and current test evidence.
+- Do report evidence-based coverage gaps or test weaknesses with source locations, material risk, and focused recommendations.
+- Do use P1/P2/P3, `[P1|P2|P3] Short title — path/to/file:line`, **Impact**, and **Proposed solution**.
+- Do write findings into the combined `.ai-workshop/reviews/` report and keep the chat response concise.
+
 ## Review questions
 
 - Are tests exercising public behavior and contracts rather than implementation details?

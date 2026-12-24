@@ -2,6 +2,14 @@
 
 Assess whether changes expose assets or users to exploitable trust-boundary, access-control, data-handling, or configuration risks.
 
+## Guidelines
+
+- Do not edit files, run fix actions, or change Git state.
+- Do establish expected behavior and trust boundaries from requirements, contracts, configuration, and project conventions.
+- Do report evidence-based security risks with source locations, plausible impact, and a minimal mitigation.
+- Do use P1/P2/P3, `[P1|P2|P3] Short title — path/to/file:line`, **Impact**, and **Proposed solution**.
+- Do write findings into the combined `.ai-workshop/reviews/` report and keep the chat response concise.
+
 ## Review questions
 
 - Are untrusted inputs validated or safely encoded before use in queries, commands, paths, URLs, and parsers?

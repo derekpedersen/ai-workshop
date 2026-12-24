@@ -2,6 +2,15 @@
 
 Verify conformance to stated requirements, acceptance criteria, behavioral contracts, and relevant project conventions.
 
+## Guidelines
+
+- Do not edit files, run fix actions, or change Git state.
+- Do establish expected behavior from requirements, acceptance criteria, tests, contracts, and project conventions.
+- Do report evidence-based defects or material risks with source locations and plausible impact.
+- Do use P1/P2/P3, `[P1|P2|P3] Short title — path/to/file:line`, **Impact**, and **Proposed solution**.
+- Do write findings into the combined `.ai-workshop/reviews/` report and keep the chat response concise.
+
+
 ## Review questions
 
 - Are all requirements and acceptance criteria demonstrably satisfied?

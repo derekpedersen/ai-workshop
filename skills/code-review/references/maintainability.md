@@ -2,6 +2,14 @@
 
 Assess whether the change preserves clarity, cohesive responsibilities, and economical future modification.
 
+## Guidelines
+
+- Do not edit files, run fix actions, or change Git state.
+- Do establish relevant conventions and responsibility boundaries from the surrounding code and project guidance.
+- Do report evidence-based maintainability risks with source locations, likely cost or impact, and a minimal improvement.
+- Do use P1/P2/P3, `[P1|P2|P3] Short title — path/to/file:line`, **Impact**, and **Proposed solution**.
+- Do write findings into the combined `.ai-workshop/reviews/` report and keep the chat response concise.
+
 ## Review questions
 
 - Are names and abstractions clear and intention-revealing?
