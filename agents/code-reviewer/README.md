@@ -37,12 +37,14 @@ Explain the disposition in one sentence. Order findings by severity and format e
 
 Return only the report link, validation status, coverage status, review disposition, finding counts by severity, and validation-check counts. Do not repeat findings or logs.
 
-## Install and invoke
+## Install
 
-Install into a project:
+| Lifecycle | Command |
+|---|---|
+| Install | `./install.sh --source local --agent code-reviewer --project-dir /path/to/project` |
+| Inspect | `./list.sh --source agents --wrapper copilot --project-dir /path/to/project` |
+| Remove | `./uninstall.sh --source local --agent code-reviewer --project-dir /path/to/project` |
 
-```bash
-./install.sh --source local --agent code-reviewer --project-dir /path/to/project
-```
+Use:
 
 In Copilot Chat, select **Code Reviewer** and specify the PR base, for example: `Review my changes against origin/main before I push`. It runs the target project's declared local checks and writes one combined validation/review report under `.ai-workshop/reviews/`. Use `./list.sh --source agents --project-dir /path/to/project` to inspect agents and `./uninstall.sh --source local --agent code-reviewer --project-dir /path/to/project` to remove unchanged files.

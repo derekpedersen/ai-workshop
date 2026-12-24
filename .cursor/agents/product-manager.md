@@ -70,12 +70,12 @@ If a material question remains unanswered, report the blocker and do not present
 
 ## Install
 
-Install Product Manager with its required Solutions Architect helper:
+| Lifecycle | Command |
+|---|---|
+| Install | `./install.sh --source local --agent product-manager --project-dir /path/to/project` |
+| Inspect | `./list.sh --source agents --wrapper copilot --project-dir /path/to/project` |
+| Remove | `./uninstall.sh --source local --agent product-manager --project-dir /path/to/project` |
 
-```bash
-./install.sh --source local --agent product-manager --project-dir /path/to/project
-```
-
-Use `./uninstall.sh --source local --agent product-manager --project-dir /path/to/project` to remove unchanged files and release its helper dependency.
+Required helper: Solutions Architect.
 
 When delegation is useful, invoke these required subagents by name: solutions-architect.

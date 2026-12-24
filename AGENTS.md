@@ -28,6 +28,8 @@ python3 agents/manifest.py generate --check
 - For each code-review lens, use the same reference format: flat `Guidelines` bullets with `Do not` first and `Do` below, `Are`-prefixed review questions, `Did`-prefixed review outcomes, and a `Suggested prompt`.
 - Internally built skill READMEs use this order: `# Name`, overview paragraph, `## Quickstart` table, `## Use When`, `## Lenses` if applicable, `## Outputs`, and `## Focus`.
 - Upstream package READMEs use this order: `# Name`, overview paragraph, `## Quickstart` table, `## Upstream Source` with a source/status table, `## Use When`, and `## Focus`.
+- Canonical agent READMEs use `# Name`, overview paragraph, workflow `##` sections, and a final `## Install` section. Use tables for helper dependencies and lifecycle commands where an install surface is documented.
+- Repository reference READMEs use a short overview, a Quickstart or Run Locally table when commands are repeated, flat sections, and no duplicate purpose/install content.
 
 ## Task Handoffs
 

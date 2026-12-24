@@ -54,12 +54,12 @@ Return the latest combined report link and summarize implementation changes, val
 
 ## Install
 
-Install Johnny-5 Alive with its required helpers:
+| Lifecycle | Command |
+|---|---|
+| Install | `./install.sh --source local --agent johnny-5-alive --project-dir /path/to/project` |
+| Inspect | `./list.sh --source agents --wrapper copilot --project-dir /path/to/project` |
+| Remove | `./uninstall.sh --source local --agent johnny-5-alive --project-dir /path/to/project` |
 
-```bash
-./install.sh --source local --agent johnny-5-alive --project-dir /path/to/project
-```
-
-The installer includes Software Developer, Product Manager, Code Reviewer, and Solutions Architect. Use `./uninstall.sh --source local --agent johnny-5-alive --project-dir /path/to/project` to remove unchanged files and release its helper references.
+Required helpers: Software Developer, Product Manager, Code Reviewer, and Solutions Architect.
 
 When delegation is useful, invoke these required subagents by name: software-developer, product-manager, code-reviewer, solutions-architect.

@@ -43,15 +43,15 @@ Return the implementation summary, the combined review report link, validation s
 - Do not commit, push, fetch, or otherwise publish work unless the user explicitly requests it.
 - If a helper is missing or cannot be invoked, report that rather than silently skipping the gate.
 
-## Install and Dependencies
+## Install
 
-Install the Software Developer into a project with:
+| Lifecycle | Command |
+|---|---|
+| Install | `./install.sh --source local --agent software-developer --project-dir /path/to/project` |
+| Inspect | `./list.sh --source agents --wrapper copilot --project-dir /path/to/project` |
+| Remove | `./uninstall.sh --source local --agent software-developer --project-dir /path/to/project` |
 
-```bash
-./install.sh --source local --agent software-developer --project-dir /path/to/project
-```
-
-The installer includes Solutions Architect and Code Reviewer. When installing the generated files manually, install those helpers too. Uninstalling Software Developer releases its dependency references and removes unchanged helpers only when no other installed agent still needs them; directly installed or modified helpers are preserved.
+Required helpers: Solutions Architect and Code Reviewer.
 
 When delegation is useful, invoke these required subagents by name: code-reviewer, solutions-architect.
 

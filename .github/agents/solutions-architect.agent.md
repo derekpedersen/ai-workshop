@@ -58,13 +58,15 @@ Return only the plan link and a concise summary of the recommendation, key trade
 
 Present the plan as awaiting user approval. Do not describe a drafted or waiting plan as approved, implemented, or ready for execution until the user explicitly approves it. If material discovery remains unresolved or the plan cannot be written, return the exact blocker and needed answers instead.
 
-## Install and Migration
+## Install
 
-Install the role into a project with:
+| Lifecycle | Command |
+|---|---|
+| Install | `./install.sh --source local --agent solutions-architect --project-dir /path/to/project` |
+| Inspect | `./list.sh --source agents --wrapper copilot --project-dir /path/to/project` |
+| Remove | `./uninstall.sh --source local --agent solutions-architect --project-dir /path/to/project` |
 
-```bash
-./install.sh --source local --agent solutions-architect --project-dir /path/to/project
-```
+Legacy migration:
 
 Use the `solutions-architect` ID; the former `architect` ID is not a supported alias. If a project has an older `.github/agents/architect.agent.md`, installation is blocked to avoid duplicate entries. Back up or reconcile that file and any `.ai-workshop/installed-agents/architect.*` markers manually before reinstalling. The installer does not migrate legacy markers. Plans under `.ai-workshop/plans/` are not automatically ignored by Git.
 

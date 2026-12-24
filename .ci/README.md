@@ -1,6 +1,6 @@
 # CI and Validation
 
-The Jenkins pipeline is defined in `Jenkinsfile`. It validates shell scripts, workshop policy, and lifecycle behavior without adding a general-purpose build system.
+Validate shell scripts, workshop policy, agent/skill lifecycle behavior, and generated wrappers without a general-purpose build system.
 
 ## Stages
 
@@ -16,7 +16,17 @@ The pipeline disables concurrent builds, retains recent build metadata, and limi
 
 ## Run Locally
 
-Required tools are `bash`, `python3`, and ShellCheck. The Jenkins bootstrap supports `apk`, `apt-get`, `dnf`, and `yum`; local validation does not bootstrap tools automatically.
+Required tools are `bash`, `python3`, and ShellCheck.
+
+| Check | Command |
+|---|---|
+| Agent manifest | `python3 agents/manifest.py validate && python3 agents/manifest.py generate --check` |
+| Bash syntax | `.ci/lint-bash-syntax.sh` |
+| ShellCheck | `.ci/lint-shellcheck.sh` |
+| Workshop policy | `.ci/verify-workshop-policy.sh` |
+| Lifecycle smoke | `.ci/smoke-local-lifecycle.sh` |
+
+Run the local pipeline commands with: The Jenkins bootstrap supports `apk`, `apt-get`, `dnf`, and `yum`; local validation does not bootstrap tools automatically.
 
 ```bash
 rm -rf reports && mkdir -p reports
