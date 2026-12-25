@@ -1,39 +1,30 @@
 # Maintainability review
 
-## Purpose
+Assess whether the change preserves clarity, cohesive responsibilities, and economical future modification.
 
-Assess whether the code is clear, readable, and sustainable for the people who will maintain it next.
+## Guidelines
 
-## What to look for
-
-- unclear names or misleading abstractions
-- functions that do too much or hide too many responsibilities
-- repeated logic that should be extracted or centralized
-- deep nesting and low readability
-- complex branching that obscures business intent
-- inconsistent patterns or inconsistent error-handling models
-- missing or outdated documentation around important decisions
+- Do not edit files, run fix actions, or change Git state.
+- Do establish relevant conventions and responsibility boundaries from the surrounding code and project guidance.
+- Do report evidence-based maintainability risks with source locations, likely cost or impact, and a minimal improvement.
+- Do use P1/P2/P3, `[P1|P2|P3] Short title — path/to/file:line`, **Impact**, and **Proposed solution**.
+- Do write findings into the combined `.ai-workshop/reviews/` report and keep the chat response concise.
 
 ## Review questions
 
-- Can a new engineer understand this without extensive context?
-- Is the code consistent with the surrounding design language?
-- Are responsibilities separated cleanly?
-- Is the complexity justified by the problem, or is it accidental?
-- Is the code easier to change safely than the previous version?
+- Are names and abstractions clear and intention-revealing?
+- Are responsibilities cohesive, with boundaries consistent with the surrounding design?
+- Are duplication, branching, nesting, and indirection justified by the problem?
+- Are conventions and error-handling patterns applied consistently?
+- Are significant decisions documented, and does the change reduce or increase future maintenance cost?
 
-## Common findings
+## Review outcome
 
-- high cognitive load caused by nested conditionals or hidden side effects
-- duplicated logic that should be a shared helper
-- naming that reflects implementation detail rather than intent
-- configuration or business rules hardcoded instead of expressed clearly
-- large functions that mix orchestration, validation, and side effects
-
-## Good review outcome
-
-The review should point to structural improvements that reduce future cost without bloating the codebase or over-optimizing prematurely.
+- Did the review identify material maintenance risks rather than stylistic preferences?
+- Did it cite evidence and explain the likely cost or impact?
+- Did it recommend a minimal improvement without overengineering?
+- Did it leave a handoff-ready Markdown report for the next agent?
 
 ## Suggested prompt
 
-"Review this code for maintainability. Focus on clarity, complexity, naming, responsibility boundaries, duplication, and long-term change cost. Suggest a small set of high-value improvements with practical examples."
+"Review maintainability. Are names, abstractions, and responsibility boundaries clear? Are complexity and duplication justified? Are local conventions followed and important decisions documented? Report only material, evidence-based risks with likely impact and minimal improvements in a handoff-ready Markdown report."

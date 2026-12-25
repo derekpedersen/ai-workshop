@@ -1,28 +1,30 @@
 # ub-mode Skill
 
-## Status
+Opt-in engineering practice guidance for deliberate implementation, testing, and delivery workflows.
 
-Available as an opt-in upstream engineering practice skill, not a workshop-wide instruction.
+## Quickstart
+
+| Use | Command |
+|---|---|
+| Install all ub-mode guidance | `installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --package ub-mode --wrapper copilot --all --project-dir /path/to/project` |
+| Install ub-mode skill | `installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --package ub-mode --wrapper copilot --skill ub-mode --project-dir /path/to/project` |
 
 ## Upstream Source
 
-[unclebob/ub-mode](https://github.com/unclebob/ub-mode) provides the `ub-mode` skill. See the upstream repository for its documentation. `UB_MODE_REPO_URL` can override the default source.
+| Package | Source | Status |
+|---|---|---|
+| ub-mode | [unclebob/ub-mode](https://github.com/unclebob/ub-mode) | Available, opt-in |
 
-## Install
+`UB_MODE_REPO_URL` can override the default source. Node.js and network access are required.
 
-From the target project:
+## Use When
 
-```bash
-/path/to/ai-workshop/install.sh --package ub-mode --wrapper copilot --all
-/path/to/ai-workshop/install.sh --package ub-mode --wrapper copilot --skill ub-mode
-```
+- Applying disciplined engineering practices to implementation work.
+- Structuring tests, refactoring, or change sequencing.
+- Reviewing whether a change is focused and complete.
 
-Node.js and network access are required. The package's `install.sh` also forwards arguments to `npx skills add`.
+## Focus
 
-## Wrappers
-
-The `copilot`, `claude`, `codex`, and `cursor` wrappers delegate to the package installer. The root installer applies assistant targeting.
-
-## Verification
-
-From the target project, run `npx skills list` and inspect the `ub-mode` skill.
+- Keep changes small and behavior-focused.
+- Treat existing tests and project conventions as evidence.
+- Prefer incremental verification over large, unverified changes.

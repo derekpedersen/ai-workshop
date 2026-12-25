@@ -1,9 +1,0 @@
-#!/usr/bin/env bash
-set -euo pipefail
-
-SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-TOOL_DIR="$(cd -- "$SCRIPT_DIR/.." && pwd)"
-
-printf 'Applying Codex wrapper for Docker tooling.\n'
-
-"$TOOL_DIR/install.sh" "$@"

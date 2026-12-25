@@ -1,43 +1,32 @@
 # Correctness review
 
-## Purpose
+Verify conformance to stated requirements, acceptance criteria, behavioral contracts, and relevant project conventions.
 
-Check whether the code does the right thing under the intended conditions and does not violate the stated contract.
+## Guidelines
 
-## What to look for
+- Do not edit files, run fix actions, or change Git state.
+- Do establish expected behavior from requirements, acceptance criteria, tests, contracts, and project conventions.
+- Do report evidence-based defects or material risks with source locations and plausible impact.
+- Do use P1/P2/P3, `[P1|P2|P3] Short title — path/to/file:line`, **Impact**, and **Proposed solution**.
+- Do write findings into the combined `.ai-workshop/reviews/` report and keep the chat response concise.
 
-- mismatches between expected behavior and actual logic
-- off-by-one errors, boundary condition bugs, and invalid state handling
-- broken invariants, concurrency assumptions, or race-prone patterns
-- incorrect handling of nulls, empty values, defaults, and retries
-- APIs that silently accept bad data or return surprising results
-- forgotten error paths or inconsistent failure behavior
 
 ## Review questions
 
-- Does the implementation match the expected behavior from the requirement or contract?
-- Are edge cases handled intentionally and explicitly?
-- Are inputs validated at the correct boundary?
-- Is the failure behavior consistent and diagnosable?
-- Are assumptions documented, or are they hidden in the code?
+- Are all requirements and acceptance criteria demonstrably satisfied?
+- Are boundary, invalid, empty, null, and default states handled deliberately?
+- Are state transitions invariant-preserving under concurrency and retries?
+- Are inputs validated at the correct boundary, and do APIs reject invalid data predictably?
+- Are error paths consistent, observable, and diagnosable?
+- Are material assumptions explicit and justified?
 
-## Common findings
+## Review outcome
 
-- logic that appears correct but fails on empty, zero, or negative values
-- conditions that are reversed or duplicated in a way that changes behavior only in edge cases
-- state updates that happen in the wrong order
-- retries or timeouts that create inconsistent final states
-- code that passes tests but violates the real-world contract of the API or feature
-
-## Good review outcome
-
-The reviewer should be able to state:
-
-- the intended behavior
-- the concrete risk or failure mode
-- the specific evidence in the code path
-- the suggested fix or validation step
+- Did the review establish the expected behavior?
+- Did it cite the defect, concrete evidence, and likely impact?
+- Did it recommend a minimal fix or validation?
+- Did it leave a handoff-ready Markdown report that lets the next agent act without repeating the review?
 
 ## Suggested prompt
 
-"Review this change for correctness. Focus on logic, edge cases, contract violations, and any mismatch between implementation and expected behavior. Prioritize findings and include concrete examples of likely failure modes."
+"Review correctness against the requirements and acceptance criteria. Check behavioral contracts, edge and default states, invariant-preserving transitions under concurrency and retries, input boundaries, API rejection behavior, and diagnosable error paths. State material assumptions. Report only evidence-based findings with concrete impact and minimal remediation or validation, in a handoff-ready Markdown report."

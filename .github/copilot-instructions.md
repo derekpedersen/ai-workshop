@@ -2,7 +2,7 @@
 
 ## Core repo intent
 
-This repository is a workshop for organizing reusable AI skill libraries, wrapper scripts, and reference material. It is not a general-purpose machine tool installer.
+This repository is a workshop for organizing reusable AI skill libraries and reference material. It is not a general-purpose machine tool installer.
 
 ## Install pattern
 
@@ -10,8 +10,7 @@ The workshop supports both external reference installs and local workshop skill 
 
 - a root-level `install.sh` may install either external reference packages or local skill content from this repo
 - `skills/*/install.sh` installs real external skill libraries when a verified upstream source exists
-- `skills/*/wrappers/` contains assistant-specific setup scripts such as `copilot.sh`, `claude.sh`, and `codex.sh`
-- the wrapper script must call the real install path, not reimplement the base setup
+- the root installer applies assistant targeting and delegates package setup to `skills/*/install.sh`
 - do not invent upstream repos or skill libraries that have not been verified
 - the root installer is allowed to delegate to both external references and local workshop skill directories
 
@@ -40,7 +39,7 @@ If no verified upstream library exists yet:
 - use `install.sh` for the primary setup at the package or repo root
 - use `uninstall.sh` for the matching removal flow at the package or repo root
 - use `list.sh` for inventory and inspection of installed capabilities
-- use `wrappers/<assistant>.sh` for wrapper-specific installs
+- use the root `--wrapper` option to target an assistant; package-specific install logic belongs in `skills/*/install.sh`
 - do not create top-level assistant scripts like `copilot.sh` or `claude.sh` beside `install.sh`
 - the root installer may orchestrate both local repo skills and external references without forcing a single-install-only model
 - the same head/headless convention applies to all three lifecycle scripts
@@ -61,10 +60,6 @@ Valid pattern:
 skills/
   golang/
     install.sh
-    wrappers/
-      copilot.sh
-      claude.sh
-      codex.sh
 ```
 
 Placeholder pattern:
@@ -73,10 +68,6 @@ Placeholder pattern:
 skills/
   python/
     install.sh
-    wrappers/
-      copilot.sh
-      claude.sh
-      codex.sh
 ```
 
 When a real upstream Python library is selected later, replace the placeholder message with the actual repo and installation steps.

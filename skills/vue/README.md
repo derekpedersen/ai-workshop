@@ -1,27 +1,30 @@
 # Vue Skills
 
-## Status
+Vue and ecosystem guidance for modern applications, including core Vue, Pinia, Vite, Vitest, and Nuxt. This package does not install Vue or application dependencies.
 
-Placeholder: no upstream Vue or frontend skill library is currently referenced. The installer does not install skills or modify the local machine.
+## Quickstart
+
+| Use | Command |
+|---|---|
+| Install core Vue guidance | `installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --package vue --wrapper copilot --all --project-dir /path/to/project` |
+| Install Pinia and Vitest | `installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --package vue --wrapper copilot --skill pinia --skill vitest --project-dir /path/to/project` |
 
 ## Upstream Source
 
-None selected. Add a verified upstream library before enabling installation.
+| Package | Source | Status |
+|---|---|---|
+| Vue Skills | [antfu/skills](https://github.com/antfu/skills) | Available, opt-in |
 
-## Install
+The default installs the `vue` skill. Package `--all` also selects only `vue`; add ecosystem skills explicitly with `--skill`. Node.js and network access are required.
 
-From the target project:
+## Use When
 
-```bash
-/path/to/ai-workshop/install.sh --package vue --wrapper copilot --all
-```
+- Building or reviewing Vue components and Composition API behavior.
+- Selecting Pinia, Vite, Vitest, or Nuxt conventions.
+- Adding or changing typed Vue application code.
 
-The command reports the placeholder status and installs no skills.
+## Focus
 
-## Wrappers
-
-The `copilot`, `claude`, `codex`, and `cursor` wrappers delegate to the package installer. The root installer applies assistant targeting.
-
-## Verification
-
-Check the install output for the placeholder message; there is no upstream skill to list yet.
+- Check guidance against the project's Vue and ecosystem versions.
+- Follow existing components, state, routing, and test conventions.
+- Prefer public-behavior tests and focused regression coverage.

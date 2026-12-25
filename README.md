@@ -1,88 +1,54 @@
 # AI Workshop
 
-This repository is my AI Workshop: a structured space for building, testing, and refining AI-driven skills and agents.
-
-The goal is to create a reusable, modular environment for experimenting with practical AI patterns across product, architecture, engineering, and delivery work.
+A reusable, modular workshop for curating AI skills and agents across product discovery, architecture, engineering, and delivery workflows.
 
 ## Quick Start
 
-From the root of your application repository, run the interactive installer:
+Choose a copyable command based on whether you are installing from GitHub or an existing workshop checkout.
 
-```bash
-installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer"
-```
-
-Or install an agent without prompts:
-
-```bash
-installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --agent developer --wrapper cursor --project-dir .
-```
-
-The installer downloads workshop files to a temporary directory and removes them after use; installed content remains in its target location. Forced termination may leave temporary files behind. It requires Bash, curl, tar, and mktemp. Python 3 is required for agents and native Codex or Cursor skills; upstream packages may have additional prerequisites. The commands run the current `main` branch.
-
-To inspect or remove installed content with `list.sh` and `uninstall.sh`, use a workshop checkout or copy.
-
-| Wrapper | Agent files | Local skill destination |
+| Source | Use | Command |
 |---|---|---|
-| Copilot | Project `.github/agents/*.agent.md` | Workshop store `$AI_WORKSHOP_TARGET_DIR/skills/` |
-| Claude | Project `.claude/agents/*.md` | Workshop store `$AI_WORKSHOP_TARGET_DIR/skills/` |
-| Codex | Project `.codex/agents/*.toml`; user `$CODEX_HOME/agents/` | Project `.agents/skills/`; user `~/.agents/skills/` |
-| Cursor | Project `.cursor/agents/*.md`; user `~/.cursor/agents/` | Project `.cursor/skills/`; user `~/.cursor/skills/` |
+| GitHub | Interactive install | `installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer"` |
+| Local checkout | Install all agents in the current project | `./install.sh --source local --all-agents --wrapper copilot --project-dir .` |
 
-## Repository Layout
+Raw GitHub installs require Bash, curl, tar, and mktemp. Agent installation requires Python 3. See [agents/README.md](agents/README.md) for options and [skills/README.md](skills/README.md) for package details.
 
-- `skills/` contains local guidance and upstream package installers.
-- `agents/` contains canonical role guidance, the agent manifest, and generator.
-- `.github/agents/`, `.claude/agents/`, `.codex/agents/`, and `.cursor/agents/` contain generated wrapper artifacts.
-- `.ci/` contains repository validation scripts and CI documentation.
+## Wrappers
 
-## Purpose
+The selected wrapper determines where agent adapters and local skills are installed.
 
-The workshop organizes reusable skills, role-focused agents, and verified upstream packages for practical product and engineering workflows.
-
-## Upstream Sources
-
-The workshop curates verified upstream packages rather than reimplementing mature skill libraries. See [skills/README.md](skills/README.md) for sources, package status, and installation details.
-
-## Installation
-
-`install.sh`, `list.sh`, and `uninstall.sh` support interactive and headless workflows. Use `--wrapper` to select Copilot, Claude, Codex, or Cursor, and `--project-dir` to target another project. See [agents/README.md](agents/README.md) and [skills/README.md](skills/README.md) for command details and lifecycle behavior.
-
-## Skills
-
-The `skills/` directory contains local capability guidance and upstream packages. See [skills/README.md](skills/README.md) for the catalog, package status, and installation details.
+| Wrapper | Agent files | Skill destination |
+|---|---|---|
+| Copilot | `.github/agents/*.agent.md` | `$AI_WORKSHOP_TARGET_DIR/skills/` |
+| Claude | `.claude/agents/*.md` | `$AI_WORKSHOP_TARGET_DIR/skills/` |
+| Codex | `.codex/agents/*.toml` or `$CODEX_HOME/agents/` | `.agents/skills/` or `~/.agents/skills/` |
+| Cursor | `.cursor/agents/*.md` or `~/.cursor/agents/` | `.cursor/skills/` or `~/.cursor/skills/` |
 
 ## Agents
 
-The `agents/` directory contains focused roles for architecture, product, implementation, review, and validation. Their behavior, workflow, and usage live with each role:
+These are the reusable roles available from the workshop, with detailed guidance in each canonical README.
 
 | Role | Guidance |
 |---|---|
 | Product Manager | [agents/product-manager/README.md](agents/product-manager/README.md) |
 | Solutions Architect | [agents/solutions-architect/README.md](agents/solutions-architect/README.md) |
-| Developer | [agents/developer/README.md](agents/developer/README.md) |
+| Software Developer | [agents/software-developer/README.md](agents/software-developer/README.md) |
 | Johnny-5 Alive | [agents/johnny-5-alive/README.md](agents/johnny-5-alive/README.md) |
-| Code Reviewer | [agents/reviewer/README.md](agents/reviewer/README.md) |
-| Test Validator | [agents/test-validator/README.md](agents/test-validator/README.md) |
+| Code Reviewer | [agents/code-reviewer/README.md](agents/code-reviewer/README.md) |
 
-Install, inspect, or remove agents with `install.sh`, `list.sh`, and `uninstall.sh`. The generator discovers roles in `agents/<id>/README.md` and creates Copilot, Claude, Codex, and Cursor artifacts. Update source READMEs and run `python3 agents/manifest.py generate`; verify with `python3 agents/manifest.py generate --check`. See [agents/README.md](agents/README.md) for formats and lifecycle details.
+Use the root lifecycle scripts to install, inspect, or remove agent content in a target project.
 
-## CI and Validation
+| Lifecycle | Script | Example |
+|---|---|---|
+| Install | [install.sh](install.sh) | `./install.sh --source local --all-agents --wrapper copilot --project-dir .` |
+| Inspect | [list.sh](list.sh) | `./list.sh --source agents --wrapper copilot --project-dir .` |
+| Remove | [uninstall.sh](uninstall.sh) | `./uninstall.sh --source local --all-agents --wrapper copilot --project-dir .` |
 
-CI runs shell syntax, ShellCheck, workshop policy, and lifecycle checks. See [.ci/README.md](.ci/README.md) for prerequisites, pipeline stages, local commands, and optional external checks.
+See [agents/README.md](agents/README.md) for wrapper formats and dependency behavior.
 
-## How to use this workshop
+## Repository
 
-This repository is meant to evolve over time. The pattern is simple:
-
-1. define a useful skill
-2. assign it to an agent role
-3. capture references that support the work
-
-The structure is intentionally modular so new capabilities can be added without disrupting the overall system.
-
-## Current focus
-
-This is a living workshop and a foundation for future AI-assisted development patterns. The current structure is intended to grow into a practical library of reusable capabilities and agents.
-
-Detailed skill and agent guidance lives in the linked documentation for each capability and role.
+- [Skills](skills/README.md) - local guidance and upstream packages
+- [Agent catalog](agents/README.md) - canonical roles and wrapper generation
+- [CI documentation](.ci/README.md) - validation prerequisites and commands
+- [Repository conventions](AGENTS.md) - contributor structure and conventions

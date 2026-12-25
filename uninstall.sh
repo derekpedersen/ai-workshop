@@ -17,10 +17,8 @@ Usage:
   ./uninstall.sh
   ./uninstall.sh --source external --package golang --wrapper claude --all
   ./uninstall.sh --source external --package python --wrapper copilot --skill python-project-layout
-  ./uninstall.sh --source local --skill testing
-  ./uninstall.sh --source local --skill project-planning --wrapper claude
-  ./uninstall.sh --source local --agent reviewer --project-dir /path/to/project
-  ./uninstall.sh --source local --agent developer --project-dir /path/to/project
+  ./uninstall.sh --source local --agent code-reviewer --project-dir /path/to/project
+  ./uninstall.sh --source local --agent software-developer --project-dir /path/to/project
   ./uninstall.sh --source local --all-agents --project-dir /path/to/project
 
 Options:
@@ -599,11 +597,14 @@ resolve_reference_url() {
   repo_value="$(grep '^REPO_URL=' "$install_script" 2>/dev/null | head -n 1 || true)"
   if [[ -n "$repo_value" ]]; then
     repo_value="${repo_value#REPO_URL=}"
-    repo_value="${repo_value#\${SKILLS_REPO_URL:-}}"
     repo_value="${repo_value%%$'\r'}"
     repo_value="${repo_value%"\n"}"
     repo_value="${repo_value#\"}"
     repo_value="${repo_value%\"}"
+    if [[ "$repo_value" == *':-'* && "$repo_value" == *'}' ]]; then
+      repo_value="${repo_value#*:-}"
+      repo_value="${repo_value%\}}"
+    fi
     printf '%s\n' "$repo_value"
     return 0
   fi
@@ -612,7 +613,7 @@ resolve_reference_url() {
     golang)
       printf '%s\n' "https://github.com/samber/cc-skills-golang"
       ;;
-    python|docker|vue)
+    python)
       return 1
       ;;
     *)

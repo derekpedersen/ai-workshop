@@ -1,39 +1,30 @@
 # Security review
 
-## Purpose
+Assess whether changes expose assets or users to exploitable trust-boundary, access-control, data-handling, or configuration risks.
 
-Assess whether the code introduces risk through unsafe defaults, poor validation, untrusted input handling, missing authorization checks, or weak operational practices.
+## Guidelines
 
-## What to look for
-
-- missing input validation or sanitization
-- unsafe handling of secrets, environment variables, or credentials
-- authorization or authentication checks that are bypassable or inconsistent
-- untrusted data being used in SQL, shell commands, file paths, or URLs
-- weak crypto or insecure defaults
-- deserialization or parsing behavior that is risky in untrusted contexts
-- error messages that leak sensitive information
+- Do not edit files, run fix actions, or change Git state.
+- Do establish expected behavior and trust boundaries from requirements, contracts, configuration, and project conventions.
+- Do report evidence-based security risks with source locations, plausible impact, and a minimal mitigation.
+- Do use P1/P2/P3, `[P1|P2|P3] Short title — path/to/file:line`, **Impact**, and **Proposed solution**.
+- Do write findings into the combined `.ai-workshop/reviews/` report and keep the chat response concise.
 
 ## Review questions
 
-- Where does untrusted input enter the system?
-- What trust boundaries exist, and are they enforced?
-- Are secrets stored or logged safely?
-- Are authorization and access checks applied consistently?
-- Are defaults secure, or do they silently widen exposure?
+- Are untrusted inputs validated or safely encoded before use in queries, commands, paths, URLs, and parsers?
+- Are authentication, authorization, and other trust boundaries enforced on every sensitive operation?
+- Are secrets and sensitive data protected from storage, logs, and error-message disclosure?
+- Are cryptography, permissions, dependencies, and defaults appropriately secure?
+- Are failures handled without exposing data or bypassing controls?
 
-## Common findings
+## Review outcome
 
-- validation only on the client side or not at the system boundary
-- secret material left in logs, config, or stack traces
-- missing checks for privileged operations
-- overly broad file or network permissions
-- unsafe dependency or package version choices without review
-
-## Good review outcome
-
-The reviewer should identify the real attack surface, clarify the likely impact, and suggest a minimal fix that reduces risk without overengineering the solution.
+- Did the review identify a concrete attack surface and plausible impact?
+- Did it cite evidence for each reported risk?
+- Did it recommend a minimal mitigation without overengineering?
+- Did it leave a handoff-ready Markdown report for the next agent?
 
 ## Suggested prompt
 
-"Review this change for security risk. Focus on input validation, trust boundaries, secret handling, authorization checks, and unsafe defaults. Flag only issues that are likely to matter in production and suggest concrete mitigation steps."
+"Review security for this change. Are untrusted inputs, trust boundaries, access controls, secrets, sensitive data, dependencies, and defaults handled safely? Report only evidence-based risks with plausible impact and minimal mitigation in a handoff-ready Markdown report."

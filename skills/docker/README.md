@@ -1,27 +1,31 @@
 # Docker Skills
 
-## Status
+Docker build, Compose, Dockerfile, and platform guidance from a verified upstream collection. This package does not install Docker or application dependencies.
 
-Placeholder: no upstream Docker skill library is currently referenced. The installer does not install skills or Docker on the machine.
+## Quickstart
+
+| Use | Command |
+|---|---|
+| Install default Docker guidance | `installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --package docker --wrapper copilot --project-dir /path/to/project` |
+| Install Compose guidance | `installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --package docker --wrapper copilot --skill docker-compose-patterns --project-dir /path/to/project` |
 
 ## Upstream Source
 
-None selected. Add a verified upstream library before enabling installation.
+| Package | Source | Status |
+|---|---|---|
+| Docker Skills | [docker/skills](https://github.com/docker/skills) | Available, opt-in |
 
-## Install
+The default installs `docker-build-strategies`. Request `docker-project-foundations`, `docker-compose-patterns`, or another Docker skill explicitly with `--skill`.
 
-From the target project:
+## Use When
 
-```bash
-/path/to/ai-workshop/install.sh --package docker --wrapper copilot --all
-```
+- Building or reviewing Dockerfiles and container images.
+- Designing Compose services or local container workflows.
+- Reducing image size without weakening runtime behavior or security.
 
-The command reports the placeholder status and installs no skills.
+## Focus
 
-## Wrappers
-
-The `copilot`, `claude`, `codex`, and `cursor` wrappers delegate to the package installer. The root installer applies assistant targeting.
-
-## Verification
-
-Check the install output for the placeholder message; there is no upstream skill to list yet.
+- Favor minimal, pinned runtime bases and multi-stage builds.
+- Copy artifacts instead of retaining build tools in the final stage.
+- Preserve `.dockerignore`, final-stage behavior, and explicit runtime configuration.
+- Inspect final image size and Dockerfile changes before approval.

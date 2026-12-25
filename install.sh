@@ -19,9 +19,8 @@ show_help() {
   cat <<'EOF'
 Usage:
   ./install.sh
-  ./install.sh --agent developer
+  ./install.sh --agent software-developer
   ./install.sh --all-agents --project-dir /path/to/project
-  ./install.sh --skill testing
   ./install.sh --package golang --wrapper copilot --all
   ./install.sh --package golang --wrapper copilot --skill golang-testing
   ./install.sh --wrapper copilot
@@ -32,7 +31,7 @@ Options:
     Choose an external reference package or local workshop content. Inferred
     from --package (external) or --agent, --all-agents, --skill, or --all (local).
   --package <name>
-    External reference package: golang, ub-mode; python, docker, vue are placeholders.
+    External reference package: golang, ub-mode, vue, docker; python is a placeholder.
   --wrapper <name>
     Assistant target: none, copilot, claude, codex, cursor. With none,
     --all installs to all assistants; a specific skill uses upstream auto-detection.
@@ -120,6 +119,35 @@ agent_target_dir() {
       ;;
     *) printf '%s\n' "$project_dir/.github/agents" ;;
   esac
+}
+
+ensure_ai_workshop_gitignore() {
+  local project_dir="$1"
+  local git_root gitignore
+  local -a gitignores=()
+
+  [[ -n "$project_dir" ]] || return 0
+  if ! git_root="$(git -C "$project_dir" rev-parse --show-toplevel 2>/dev/null)"; then
+    return 0
+  fi
+
+  gitignores+=("$project_dir/.gitignore")
+  if [[ "$git_root/.gitignore" != "$project_dir/.gitignore" ]]; then
+    gitignores+=("$git_root/.gitignore")
+  fi
+
+  for gitignore in "${gitignores[@]}"; do
+    if [[ -f "$gitignore" ]] && {
+      grep -Fqx '.ai-workshop/' "$gitignore" || grep -Fqx '/.ai-workshop/' "$gitignore";
+    }; then
+      continue
+    fi
+
+    if [[ -f "$gitignore" ]] && [[ -s "$gitignore" ]] && [[ "$(tail -c 1 "$gitignore")" != $'\n' ]]; then
+      printf '\n' >> "$gitignore"
+    fi
+    printf '/.ai-workshop/\n' >> "$gitignore"
+  done
 }
 
 agent_marker_dir() {
@@ -485,6 +513,8 @@ install_local_agents() {
     return 1
   fi
 
+  ensure_ai_workshop_gitignore "$project_dir"
+
   for agent in "${roots[@]}"; do
     if ! resolve_agent "$agent"; then
       echo "Unsupported local agent: $agent" >&2
@@ -546,14 +576,8 @@ install_reference_package() {
     return
   fi
 
-  local wrapper_script="$package_dir/wrappers/${wrapper}.sh"
-  if [[ ! -f "$wrapper_script" ]]; then
-    echo "Missing wrapper script for $wrapper on package $package" >&2
-    exit 1
-  fi
-
   printf 'Installing external reference package: %s using %s wrapper\n' "$package" "$wrapper"
-  "$wrapper_script" "${install_args[@]}"
+  "$install_script" "${install_args[@]}"
 }
 
 source=""
@@ -679,7 +703,7 @@ if [[ ${#initial_args[@]} -eq 0 ]]; then
       exit 1
     fi
 
-    echo "Python, Docker, and Vue are placeholders; Go and ub-mode install upstream skills."
+    echo "Python is a placeholder; Go, ub-mode, Vue, and Docker install upstream skills."
     package="$(prompt_choice "Select a reference package" "${available_packages[@]}")"
     wrapper="$(prompt_choice "Select a wrapper" "none" "copilot" "claude" "codex" "cursor")"
     echo "Install all skills in this package or choose specific skills?"
@@ -792,8 +816,8 @@ if [[ "$combined_requested" == true ]]; then
       echo "Unsupported reference package: $package_name" >&2
       exit 1
     fi
-    if [[ ! -f "$REFERENCES_DIR/$package_name/install.sh" || ( "$wrapper" != "none" && ! -f "$REFERENCES_DIR/$package_name/wrappers/$wrapper.sh" ) ]]; then
-      echo "Missing install script or $wrapper wrapper for package: $package_name" >&2
+    if [[ ! -f "$REFERENCES_DIR/$package_name/install.sh" ]]; then
+      echo "Missing install script for package: $package_name" >&2
       exit 1
     fi
   done
