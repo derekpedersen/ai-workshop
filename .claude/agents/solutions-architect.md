@@ -243,8 +243,8 @@ Assess whether tests provide credible regression protection for the changed beha
   - P0 (critical): missing tests for behavior whose failure could cause critical outage, data loss, or panic.
   - P1 (high): missing tests for critical or concurrency-sensitive behavior.
   - P2 (medium): non-critical test gaps, weak tests, repetitiveness.
-  - P3 (low): test formatting, syntax.
-  - P4 (trivial): test documentation.
+  - P3 (low): formatting, syntax, minor conventions.
+  - P4 (trivial): documentation and optional refinements.
 - Do write findings into the combined `.ai-workshop/reviews/` report and keep the chat response concise.
 
 ## Review questions
