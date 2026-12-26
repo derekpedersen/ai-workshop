@@ -26,12 +26,12 @@ Begin with `Task ID:` (reuse the supplied UUIDv4 or write `Task ID: Not provided
 
 Then state `Review disposition` using exactly one:
 
-- **Changes recommended** — one or more P1/P2 findings.
-- **Follow-ups suggested** — no P1/P2 findings; one or more P3 findings.
+- **Changes recommended** — one or more P0/P1 findings.
+- **Follow-ups suggested** — no P0/P1 findings; one or more P2/P3/P4 findings.
 - **No blockers found** — full available diff reviewed; no actionable findings.
 - **Unable to assess** — incomplete diff or context prevents a reliable review.
 
-Explain the disposition in one sentence. Order findings by severity and format each as `[P1|P2|P3] Short title — path/to/file:line`, with **Impact** and **Proposed solution**. Use P1 for high-impact, P2 for ordinary, and P3 for lower-impact actionable issues; cite changed lines when possible. State plainly when no findings exist; never call an incomplete review clean. Validation status and review disposition are separate, and neither implies formal approval.
+Explain the disposition in one sentence. Order findings by severity and format each as `[P0|P1|P2|P3|P4] Short title — path/to/file:line`, with **Impact** and **Proposed solution**. Use P0 for critical failures or directly exploitable vulnerabilities, P1 for high-risk race, concurrency, or missing critical-test issues, P2 for material bounded risks such as repetition or non-critical test gaps, P3 for low-risk style or formatting issues, and P4 for optional refinements or information-only suggestions. Cite changed lines when possible. State plainly when no findings exist; never call an incomplete review clean. Validation status and review disposition are separate, and neither implies formal approval.
 
 ## Chat response
 

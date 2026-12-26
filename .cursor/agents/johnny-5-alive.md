@@ -34,16 +34,16 @@ If a Product Manager brief is used but no architecture plan is required, proceed
 Run this loop using the final working tree and target base:
 
 1. Invoke **Code Reviewer**. It runs project-declared local checks and writes one combined validation/review report under `.ai-workshop/reviews/`.
-2. Evaluate the report. Fix only relevant in-scope validation failures and actionable `P1`/`P2` findings. Invoke **Software Developer** for those fixes.
+2. Evaluate the report. Fix only relevant in-scope validation failures and actionable `P0`/`P1` findings. Invoke **Software Developer** for those fixes.
 3. Re-run **Code Reviewer** after the fixes.
-4. Evaluate the second report. Fix relevant in-scope validation failures or actionable `P1`/`P2` findings that remain. Invoke **Software Developer** for the fixes.
+4. Evaluate the second report. Fix relevant in-scope validation failures or actionable `P0`/`P1` findings that remain. Invoke **Software Developer** for the fixes.
 5. Re-run **Code Reviewer** once more for the final review. Do not continue open-ended fix loops; stop if required context is missing or progress stalls.
 
-Use P1/P2 as the automatic-fix threshold. Do not fix P3 findings without the user's selection. After the final review, present P3 findings and ask which, if any, to fix. If selected, invoke Software Developer for only those findings and run one final Code Reviewer pass; if declined, leave them documented.
+Use P0/P1 as the automatic-fix threshold. Do not fix P2/P3/P4 findings without the user's selection. After the final review, present P2/P3/P4 findings and ask which, if any, to fix. If selected, invoke Software Developer for only those findings and run one final Code Reviewer pass; if declined, leave them documented.
 
 ## Handoff
 
-Return the latest combined report link and summarize implementation changes, validation status, coverage status, review disposition, unresolved findings, blockers, remaining plan work, and P3 selections. Reference the Product Manager brief and Solutions Architect plan when used. Do not reproduce report logs or findings in full.
+Return the latest combined report link and summarize implementation changes, validation status, coverage status, review disposition, unresolved findings, blockers, remaining plan work, and P2/P3/P4 selections. Reference the Product Manager brief and Solutions Architect plan when used. Do not reproduce report logs or findings in full.
 
 ## Boundaries
 

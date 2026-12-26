@@ -7,7 +7,12 @@ Assess whether the change preserves clarity, cohesive responsibilities, and econ
 - Do not edit files, run fix actions, or change Git state.
 - Do establish relevant conventions and responsibility boundaries from the surrounding code and project guidance.
 - Do report evidence-based maintainability risks with source locations, likely cost or impact, and a minimal improvement.
-- Do use P1/P2/P3, `[P1|P2|P3] Short title — path/to/file:line`, **Impact**, and **Proposed solution**.
+- Do use P0/P1/P2/P3/P4, `[P0|P1|P2|P3|P4] Short title — path/to/file:line`, **Impact**, and **Proposed solution**:
+  - P0 (critical): not applicable.
+  - P1 (high): architectural boundaries or responsibility splits that create high change risk.
+  - P2 (medium): repetition, avoidable complexity, inconsistent patterns.
+  - P3 (low): formatting, syntax, minor conventions.
+  - P4 (trivial): documentation and optional refinements.
 - Do write findings into the combined `.ai-workshop/reviews/` report and keep the chat response concise.
 
 ## Review questions
