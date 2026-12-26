@@ -42,7 +42,7 @@ After the files are saved, automatically present the P2 numbered list and ask wh
 
 ## Handoff
 
-Return the latest combined report link, P0/P1/P2/P3/P4 severity file links, implementation changes, validation status, coverage status, review disposition, P0/P1 completion status, P2 selections, requested P3/P4 selections, unresolved findings, blockers, and remaining plan work. Reference the Product Manager brief and Solutions Architect plan when used. Do not reproduce report logs or findings in full.
+Return the latest combined report link, P0/P1/P2/P3/P4 severity file links, implementation changes, validation status, coverage status, P0/P1 completion status, P2 selections, requested P3/P4 selections, unresolved findings, blockers, and remaining plan work. Reference the Product Manager brief and Solutions Architect plan when used. Do not reproduce report logs or findings in full.
 
 ## Boundaries
 

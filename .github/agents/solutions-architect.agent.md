@@ -108,7 +108,6 @@ Apply each lens in order and report only findings with concrete evidence and mea
 
 - Prioritized P0/P1/P2/P3/P4 findings with evidence
 - Concrete impact and proposed solution for each finding
-- Review disposition and unresolved uncertainty
 - Handoff-ready combined Markdown report
 
 ## Focus

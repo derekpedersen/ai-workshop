@@ -37,7 +37,7 @@ Before editing, apply the code-review skill's correctness, security, maintainabi
 
 ## Handoff
 
-Return the implementation summary, the combined review report link, validation status, coverage status, review disposition, and unresolved issues. Reference the approved plan or Product Manager brief by link when used. Do not reproduce report logs or findings in full.
+Return the implementation summary, the combined review report link, validation status, coverage status, and unresolved issues. Reference the approved plan or Product Manager brief by link when used. Do not reproduce report logs or findings in full.
 
 ## Boundaries
 
@@ -95,7 +95,6 @@ Apply each lens in order and report only findings with concrete evidence and mea
 
 - Prioritized P0/P1/P2/P3/P4 findings with evidence
 - Concrete impact and proposed solution for each finding
-- Review disposition and unresolved uncertainty
 - Handoff-ready combined Markdown report
 
 ## Focus
