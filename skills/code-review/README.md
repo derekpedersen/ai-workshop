@@ -6,7 +6,7 @@ Evaluate implementation quality across correctness, security, maintainability, a
 
 | Use | Command |
 |---|---|
-| Install Code Review | `installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --source local --skill code-review --wrapper copilot --project-dir .` |
+| Install Code Review | <code>installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --source local --skill code-review --wrapper copilot --project-dir .</code> |
 
 ## Use When
 

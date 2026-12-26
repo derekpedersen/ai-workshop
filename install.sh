@@ -185,7 +185,7 @@ prompt_choice() {
   done
 
   while true; do
-    if ! read -r choice; then
+    if ! read -r choice <&"$PROMPT_INPUT_FD"; then
       echo "Input ended while waiting for a selection." >&2
       return 1
     fi
@@ -593,6 +593,12 @@ skills=()
 reference_skills=()
 agents=()
 initial_args=("$@")
+PROMPT_INPUT_FD=0
+if [[ ${#initial_args[@]} -eq 0 && ! -t 0 ]]; then
+  if { exec 3</dev/tty; } 2>/dev/null; then
+    PROMPT_INPUT_FD=3
+  fi
+fi
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -713,7 +719,7 @@ if [[ ${#initial_args[@]} -eq 0 ]]; then
       install_all=true
     else
       echo "Enter the skill name to install:"
-      if ! read -r skill_name || [[ -z "$skill_name" ]]; then
+      if ! read -r skill_name <&"$PROMPT_INPUT_FD" || [[ -z "$skill_name" ]]; then
         echo "A skill name is required." >&2
         exit 1
       fi

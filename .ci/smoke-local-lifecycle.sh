@@ -33,10 +33,11 @@ write_report() {
   if [[ "$failures" -eq 0 ]]; then
     cat >"$junit_file" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="local-lifecycle-smoke" tests="64" failures="0">
+<testsuite name="local-lifecycle-smoke" tests="65" failures="0">
   <testcase classname="ci.smoke" name="standalone agent bootstrap"/>
-  <testcase classname="ci.smoke" name="curl interactive bootstrap"/>
+  <testcase classname="ci.smoke" name="curl interactive pipeline bootstrap"/>
   <testcase classname="ci.smoke" name="curl headless bootstrap"/>
+  <testcase classname="ci.smoke" name="curl pipeline failure status"/>
   <testcase classname="ci.smoke" name="standalone native skill bootstrap"/>
   <testcase classname="ci.smoke" name="bootstrap failure cleanup"/>
   <testcase classname="ci.smoke" name="offline checkout and help"/>
@@ -110,7 +111,7 @@ EOF
     done
     cat >"$junit_file" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="local-lifecycle-smoke" tests="64" failures="${failures}">
+<testsuite name="local-lifecycle-smoke" tests="65" failures="${failures}">
 ${failure_xml}</testsuite>
 EOF
   fi
@@ -154,24 +155,78 @@ else
   fail "Standalone agent bootstrap or cleanup failed"
 fi
 
-if (cd "$bootstrap_root/interactive-project" &&
-    installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" &&
-    printf '2\n2\n1\n1\n' | TMPDIR="$bootstrap_root/tmp" bash -c "$installer" >/dev/null 2>&1) &&
-   [[ -n "$(find "$bootstrap_root/interactive-project/.github/agents" -name '*.agent.md' -print -quit 2>/dev/null)" ]] &&
-   [[ -z "$(ls -A "$bootstrap_root/tmp")" ]]; then
-  pass "Curl bootstrap supports interactive input"
+if BOOTSTRAP_ROOT="$bootstrap_root" python3 - <<'PY'
+import errno
+import os
+import pty
+import select
+import signal
+import sys
+import time
+
+root = os.environ["BOOTSTRAP_ROOT"]
+pid, master = pty.fork()
+if pid == 0:
+    os.chdir(os.path.join(root, "interactive-project"))
+    command = (
+        "set -o pipefail; "
+        "curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh "
+        f"| TMPDIR={root}/tmp bash -s --"
+    )
+    os.execv("/bin/bash", ["bash", "-c", command])
+
+os.write(master, b"2\n2\n1\n1\n")
+output = bytearray()
+deadline = time.monotonic() + 45
+while True:
+     if time.monotonic() > deadline:
+         os.kill(pid, signal.SIGKILL)
+         os.waitpid(pid, 0)
+         raise SystemExit("interactive curl pipeline timed out")
+     ready, _, _ = select.select([master], [], [], 1)
+     if not ready:
+         continue
+     try:
+         chunk = os.read(master, 4096)
+     except OSError as error:
+         if error.errno == errno.EIO:
+             break
+         raise
+     if not chunk:
+         break
+     output.extend(chunk)
+_, status = os.waitpid(pid, 0)
+if not os.waitstatus_to_exitcode(status):
+     agent_dir = os.path.join(root, "interactive-project", ".github", "agents")
+     if not any(name.endswith(".agent.md") for name in os.listdir(agent_dir)):
+         raise SystemExit("interactive curl pipeline did not install selected agent")
+     if os.listdir(os.path.join(root, "tmp")):
+         raise SystemExit("interactive curl pipeline did not clean temporary files")
+     raise SystemExit(0)
+sys.stderr.buffer.write(output)
+raise SystemExit(os.waitstatus_to_exitcode(status))
+PY
+then
+   pass "Direct curl pipeline supports interactive terminal input"
 else
-  fail "Curl bootstrap failed to preserve interactive input or cleanup"
+   fail "Direct curl pipeline failed to preserve interactive input or cleanup"
 fi
 
 if (cd "$bootstrap_root/curl-project" &&
-    installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" &&
-    TMPDIR="$bootstrap_root/tmp" bash -c "$installer" -- --agent software-developer --wrapper cursor --project-dir . >/dev/null) &&
+    curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh |
+      TMPDIR="$bootstrap_root/tmp" bash -s -- --agent software-developer --wrapper cursor --project-dir . >/dev/null) &&
    [[ -f "$bootstrap_root/curl-project/.cursor/agents/software-developer.md" ]] &&
    [[ -z "$(ls -A "$bootstrap_root/tmp")" ]]; then
-  pass "Curl bootstrap supports headless arguments"
+  pass "Direct curl pipeline supports headless arguments"
 else
-  fail "Curl bootstrap failed to preserve headless arguments or cleanup"
+  fail "Direct curl pipeline failed to preserve headless arguments or cleanup"
+fi
+
+if (BOOTSTRAP_CURL_FAIL=1 curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh |
+    bash -s -- --agent software-developer --wrapper cursor --project-dir . >/dev/null 2>&1); then
+  fail "Direct curl pipeline hid a download failure"
+else
+  pass "Direct curl pipeline preserves download failure status"
 fi
 
 if TMPDIR="$bootstrap_root/tmp" bash "$bootstrap_root/standalone/install.sh" --skill code-review --wrapper codex --project-dir "$bootstrap_root/skill-project" >/dev/null &&
