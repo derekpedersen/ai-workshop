@@ -6,7 +6,7 @@ Local capability guidance and verified upstream skill packages.
 
 | Use | Command |
 |---|---|
-| Install local Code Review | `installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --source local --skill code-review --wrapper copilot --project-dir .` |
+| Install local Code Review | <code>installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --source local --skill code-review --wrapper copilot --project-dir .</code> |
 | Inspect local skills | `./list.sh --source local --wrapper copilot --project-dir .` |
 
 ## Included Skills

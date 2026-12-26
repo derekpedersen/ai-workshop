@@ -7,7 +7,12 @@ Verify conformance to stated requirements, acceptance criteria, behavioral contr
 - Do not edit files, run fix actions, or change Git state.
 - Do establish expected behavior from requirements, acceptance criteria, tests, contracts, and project conventions.
 - Do report evidence-based defects or material risks with source locations and plausible impact.
-- Do use P1/P2/P3, `[P1|P2|P3] Short title — path/to/file:line`, **Impact**, and **Proposed solution**.
+- Do use P0/P1/P2/P3/P4, `[P0|P1|P2|P3|P4] Short title — path/to/file:line`, **Impact**, and **Proposed solution**:
+  - P0 (critical): crashes, panics, data loss and corruption. 
+  - P1 (high): race conditions, data-state bugs, severe incorrect behavior, critical test gaps.
+  - P2 (medium): non-critical test gaps, repetition.
+  - P3 (low): formatting, syntax, minor conventions.
+  - P4 (trivial): documentation and optional refinements.
 - Do write findings into the combined `.ai-workshop/reviews/` report and keep the chat response concise.
 
 

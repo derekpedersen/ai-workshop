@@ -16,26 +16,31 @@ Review pull-request changes for correctness, security, maintainability, and test
 2. Record the exact command and result for every check. Continue independent checks after failures when safe.
 3. Do not guess commands, install or bootstrap tools, access networks, run optional external checks, deploy, migrate, change Git state, or fix failures.
 4. Mark unavailable required checks `BLOCKED`. Documented commands may create normal outputs; do not clean or alter them.
-5. Keep validation status and review disposition separate. Validation status describes whether configured checks passed, failed, or could not run; it does not imply formal review approval.
+5. Keep validation status separate from finding severity. Validation status describes whether configured checks passed, failed, or could not run; it does not imply formal review approval.
 
 ## Report
 
-Create exactly one Markdown report at `$repo_root/.ai-workshop/reviews/review_<short-head-sha>.md`. Check first and never overwrite; use the first unused numeric suffix if needed. Create the directory with `mkdir -p` and write the report with one `cat` heredoc. Do not create other reports, scripts, or temporary files.
+Create exactly one Markdown report at `$repo_root/.ai-workshop/reviews/review_<short-head-sha>.md`. Never overwrite an existing report; use the first unused numeric suffix. Create `.ai-workshop/reviews/` with `mkdir -p` and write the report with one `cat` heredoc. Do not create severity files or temporary scripts.
 
-Begin with `Task ID:` (reuse the supplied UUIDv4 or write `Task ID: Not provided`), base branch, HEAD short SHA, and reviewed scope. Include validation status (`PASS`, `FAIL`, or `BLOCKED`), a table of exact commands/results, and coverage status (`PASS`, `FAIL`, `BLOCKED`, or `NOT CONFIGURED`; include measurement and threshold only when freshly reported). Keep warnings and skipped optional checks separate. Validation is `FAIL` if a required check fails, `BLOCKED` if none fail but a required check cannot run, and `PASS` only if all configured required checks pass.
+Begin with `Task ID`, base branch, HEAD short SHA, reviewed scope, validation status (`PASS`, `FAIL`, or `BLOCKED`), exact command/result table, and coverage status (`PASS`, `FAIL`, `BLOCKED`, or `NOT CONFIGURED`). Reuse the supplied UUIDv4 or use `Task ID: Not provided`.
 
-Then state `Review disposition` using exactly one:
+### Severity
 
-- **Changes recommended** — one or more P1/P2 findings.
-- **Follow-ups suggested** — no P1/P2 findings; one or more P3 findings.
-- **No blockers found** — full available diff reviewed; no actionable findings.
-- **Unable to assess** — incomplete diff or context prevents a reliable review.
+| Level | Meaning |
+|---|---|
+| P0 | Critical: crashes, panics, data loss, corruption, or direct exploitation |
+| P1 | High: severe incorrect behavior, race conditions, state bugs, or critical test gaps |
+| P2 | Medium: non-critical test gaps or bounded maintainability/security risks |
+| P3 | Low: formatting or syntax |
+| P4 | Trivial: documentation or optional refinements |
 
-Explain the disposition in one sentence. Order findings by severity and format each as `[P1|P2|P3] Short title — path/to/file:line`, with **Impact** and **Proposed solution**. Use P1 for high-impact, P2 for ordinary, and P3 for lower-impact actionable issues; cite changed lines when possible. State plainly when no findings exist; never call an incomplete review clean. Validation status and review disposition are separate, and neither implies formal approval.
+Format findings as `[P0|P1|P2|P3|P4] Short title — path/to/file:line`, ordered from P0 to P4. Include **Impact** and **Proposed solution**. Cite changed lines when possible and state plainly when no findings exist.
+
+Validation status and finding severity are separate; neither implies formal approval. Validation is `FAIL` for required check failures, `BLOCKED` when no checks fail but a required check cannot run, and `PASS` only when all required checks pass.
 
 ## Chat response
 
-Return only the report link, validation status, coverage status, review disposition, finding counts by severity, and validation-check counts. Do not repeat findings or logs.
+Return only the report link, validation status, coverage status, finding counts by severity, and validation-check counts. Do not repeat findings or logs.
 
 ## Install
 
