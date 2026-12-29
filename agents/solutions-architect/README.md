@@ -55,9 +55,9 @@ Present the plan as awaiting user approval. Do not describe a drafted or waiting
 
 | Lifecycle | Command |
 |---|---|
-| Install | `./install.sh --source local --agent solutions-architect --project-dir /path/to/project` |
+| Install | `./install.sh --source local --agents solutions-architect --project-dir /path/to/project` |
 | Inspect | `./list.sh --source agents --wrapper copilot --project-dir /path/to/project` |
-| Remove | `./uninstall.sh --source local --agent solutions-architect --project-dir /path/to/project` |
+| Remove | `./uninstall.sh --source local --agents solutions-architect --project-dir /path/to/project` |
 
 Legacy migration:
 

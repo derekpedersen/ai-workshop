@@ -66,7 +66,7 @@ else
   pass "npx is available"
 
   echo "Checking external package argument handling without modifying installs"
-  if ./install.sh --source external --package golang --wrapper none --all --help >/dev/null 2>&1; then
+  if ./install.sh --source external --skills golang --wrapper none --help >/dev/null 2>&1; then
     pass "Go package accepted the headless --help path"
   else
     fail "Go package failed the headless --help path"

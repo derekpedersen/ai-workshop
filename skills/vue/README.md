@@ -7,7 +7,7 @@ Vue and ecosystem guidance for modern applications, including core Vue, Pinia, V
 Install the Vue skill:
 
 ```bash
-installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --package vue --wrapper copilot --project-dir /path/to/project
+installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --source external --skills vue --wrapper copilot --project-dir /path/to/project
 ```
 
 ## Upstream Source
@@ -16,7 +16,7 @@ installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-works
 |---|---|---|
 | Vue Skills | [antfu/skills](https://github.com/antfu/skills) | Available, opt-in |
 
-The default installs the `vue` skill. Package `--all` also selects only `vue`; add ecosystem skills explicitly with `--skill`. Node.js and network access are required.
+The default installs the `vue` skill. Ecosystem skills require explicit `--skill` selection. Node.js and network access are required.
 
 ## Use When
 

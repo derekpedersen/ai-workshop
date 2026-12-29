@@ -7,7 +7,7 @@ Evaluate implementation quality across correctness, security, maintainability, a
 Install the Code Review skill:
 
 ```bash
-installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --source local --skill code-review --wrapper copilot --project-dir .
+installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --source local --skills code-review --wrapper copilot --project-dir .
 ```
 
 ## Use When

@@ -63,9 +63,9 @@ Present the plan as awaiting user approval. Do not describe a drafted or waiting
 
 | Lifecycle | Command |
 |---|---|
-| Install | `./install.sh --source local --agent solutions-architect --project-dir /path/to/project` |
+| Install | `./install.sh --source local --agents solutions-architect --project-dir /path/to/project` |
 | Inspect | `./list.sh --source agents --wrapper copilot --project-dir /path/to/project` |
-| Remove | `./uninstall.sh --source local --agent solutions-architect --project-dir /path/to/project` |
+| Remove | `./uninstall.sh --source local --agents solutions-architect --project-dir /path/to/project` |
 
 Legacy migration:
 
@@ -80,7 +80,7 @@ Evaluate implementation quality across correctness, security, maintainability, a
 Install the Code Review skill:
 
 ```bash
-installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --source local --skill code-review --wrapper copilot --project-dir .
+installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --source local --skills code-review --wrapper copilot --project-dir .
 ```
 
 ## Use When

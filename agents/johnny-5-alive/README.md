@@ -55,8 +55,8 @@ Return the latest combined report link, P0/P1/P2/P3/P4 severity file links, impl
 
 | Lifecycle | Command |
 |---|---|
-| Install | `./install.sh --source local --agent johnny-5-alive --project-dir /path/to/project` |
+| Install | `./install.sh --source local --agents johnny-5-alive --project-dir /path/to/project` |
 | Inspect | `./list.sh --source agents --wrapper copilot --project-dir /path/to/project` |
-| Remove | `./uninstall.sh --source local --agent johnny-5-alive --project-dir /path/to/project` |
+| Remove | `./uninstall.sh --source local --agents johnny-5-alive --project-dir /path/to/project` |
 
 Required helpers: Software Developer, Product Manager, Code Reviewer, and Solutions Architect.

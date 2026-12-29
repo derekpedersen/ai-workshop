@@ -15,32 +15,25 @@ show_help() {
   cat <<'EOF'
 Usage:
   ./uninstall.sh
-  ./uninstall.sh --source external --package golang --wrapper claude --all
-  ./uninstall.sh --source external --package python --wrapper copilot --skill python-project-layout
-  ./uninstall.sh --source local --agent code-reviewer --project-dir /path/to/project
-  ./uninstall.sh --source local --agent software-developer --project-dir /path/to/project
-  ./uninstall.sh --source local --all-agents --project-dir /path/to/project
+  ./uninstall.sh --source external --skills golang --wrapper claude
+  ./uninstall.sh --source external --skills python --wrapper copilot
+  ./uninstall.sh --source local --agents code-reviewer --project-dir /path/to/project
+  ./uninstall.sh --source local --agents software-developer --project-dir /path/to/project
 
 Options:
   --source <external|local>
       Choose an external reference package or local workshop content to remove.
-  --package <name>
-      External reference package to remove: golang, python, docker, vue.
+  --skills [package ...]
+      External reference packages to remove: golang, python, docker, vue.
   --wrapper <name>
       Wrapper target context: none, copilot, claude, codex, cursor. Codex and Cursor
       local skills and agents use project or user locations.
-  --skill <name>
-      One skill to remove. Repeat to remove multiple skills.
-  --agent <name>
-      Remove a local Copilot workspace agent and release its dependencies.
-  --all-agents
-      Remove all unchanged local Copilot workspace agents installed by this workshop.
+  --agents [name ...]
+      Remove local workspace agents and release their dependencies.
   --project-dir <path>
       Existing project containing installed agents or Codex/Cursor skills. Required
       with Copilot/Claude agents; Codex and Cursor agents default to user scope.
       Agent removal requires Python 3 to read agents/manifest.json.
-  --all
-      Remove all available skills for the selected source.
   --help
       Show this help text.
 
@@ -542,11 +535,7 @@ remove_local_skills() {
   local selected=()
   target_dir="$(local_skills_target_dir)"
 
-  if [[ "$install_all" == true ]]; then
-    while IFS= read -r skill; do
-      selected+=("$skill")
-    done < <(list_local_skills)
-  elif [[ ${#skills[@]} -gt 0 ]]; then
+  if [[ ${#skills[@]} -gt 0 ]]; then
     selected=("${skills[@]}")
   else
     available_skills=()
@@ -656,10 +645,8 @@ remove_reference_package() {
 }
 
 source="external"
-package=""
+reference_skills=()
 wrapper="none"
-install_all=false
-remove_all_agents=false
 project_dir=""
 skills=()
 agents=()
@@ -671,33 +658,35 @@ while [[ $# -gt 0 ]]; do
       source="$2"
       shift 2
       ;;
-    --package)
-      package="$2"
-      shift 2
+    --skills)
+      shift
+      if [[ $# -eq 0 || -z "$1" || "$1" == --* ]]; then
+        echo "Option --skills requires at least one package name." >&2
+        exit 1
+      fi
+      while [[ $# -gt 0 && "$1" != --* ]]; do
+        reference_skills+=("$1")
+        shift
+      done
       ;;
     --wrapper)
       wrapper="$2"
       shift 2
       ;;
-    --skill)
-      skills+=("$2")
-      shift 2
-      ;;
-    --agent)
-      agents+=("$2")
-      shift 2
-      ;;
-    --all-agents)
-      remove_all_agents=true
+    --agents)
       shift
+      if [[ $# -eq 0 || -z "$1" || "$1" == --* ]]; then
+        echo "Option --agents requires at least one agent name." >&2
+        exit 1
+      fi
+      while [[ $# -gt 0 && "$1" != --* ]]; do
+        agents+=("$1")
+        shift
+      done
       ;;
     --project-dir)
       project_dir="$2"
       shift 2
-      ;;
-    --all)
-      install_all=true
-      shift
       ;;
     -h|--help)
       show_help
@@ -728,17 +717,9 @@ if [[ ${#initial_args[@]} -eq 0 ]]; then
       exit 1
     fi
 
-    package="$(prompt_choice "Select a reference package" "${available_packages[@]}")"
+    reference_skills=("$(prompt_choice "Select a reference package" "${available_packages[@]}")")
     wrapper="$(prompt_choice "Select a wrapper context" "none" "copilot" "claude" "codex" "cursor")"
-    choice=""
-    choice="$(prompt_choice "Uninstall scope" "all" "specific")"
-    if [[ "$choice" == "all" ]]; then
-      install_all=true
-    else
-      install_all=false
-      echo "The package manager decides which specific items can be removed in this context; falling back to the package's supported remove behavior."
-      install_all=true
-    fi
+    echo "The package manager decides which items can be removed in this context; use --skills for package-specific removals where supported."
   else
     content_type="$(prompt_choice "Choose local content to remove" "workshop skill" "workspace agent")"
     if [[ "$content_type" == "workshop skill" ]]; then
@@ -766,7 +747,6 @@ if [[ ${#initial_args[@]} -eq 0 ]]; then
 
       skill_name="$(prompt_choice "Select a local skill to remove" "${available_skills[@]}")"
       skills=("$skill_name")
-      install_all=false
     else
       wrapper="$(prompt_choice "Select an agent wrapper" "copilot" "claude" "codex" "cursor")"
       if [[ "$wrapper" == "codex" || "$wrapper" == "cursor" ]]; then
@@ -799,23 +779,30 @@ if [[ ${#initial_args[@]} -eq 0 ]]; then
   fi
 fi
 
+if [[ -n "$source" && "$source" == "local" && ${#reference_skills[@]} -gt 0 ]]; then
+  skills=("${reference_skills[@]}")
+  reference_skills=()
+fi
+
 if [[ "$source" == "external reference package" || "$source" == "external" ]]; then
-  if [[ ${#agents[@]} -gt 0 || "$remove_all_agents" == true || -n "$project_dir" ]]; then
+  if [[ ${#agents[@]} -gt 0 || -n "$project_dir" ]]; then
     echo "Agent options and --project-dir are only supported with --source local." >&2
     exit 1
   fi
 
-  if [[ -z "$package" ]]; then
-    echo "A reference package is required for external uninstall." >&2
+  if [[ ${#reference_skills[@]} -eq 0 ]]; then
+    echo "A reference package is required for external uninstall; use --skills <package>." >&2
     show_help >&2
     exit 1
   fi
 
-  if ! array_contains "$package" "${REFERENCE_PACKAGES[@]}"; then
-    echo "Unsupported reference package: $package" >&2
-    echo "Valid packages: ${REFERENCE_PACKAGES[*]}" >&2
-    exit 1
-  fi
+  for package_name in "${reference_skills[@]}"; do
+    if ! array_contains "$package_name" "${REFERENCE_PACKAGES[@]}"; then
+      echo "Unsupported reference package: $package_name" >&2
+      echo "Valid packages: ${REFERENCE_PACKAGES[*]}" >&2
+      exit 1
+    fi
+  done
 
   if ! array_contains "$wrapper" "${WRAPPERS[@]}"; then
     echo "Unsupported wrapper: $wrapper" >&2
@@ -824,9 +811,7 @@ if [[ "$source" == "external reference package" || "$source" == "external" ]]; t
   fi
 
   uninstall_args=()
-  if [[ "$install_all" == true ]]; then
-    uninstall_args=(--all)
-  elif [[ ${#skills[@]} -gt 0 ]]; then
+  if [[ ${#skills[@]} -gt 0 ]]; then
     for skill_name in "${skills[@]}"; do
       uninstall_args+=(--skill "$skill_name")
     done
@@ -834,17 +819,21 @@ if [[ "$source" == "external reference package" || "$source" == "external" ]]; t
     uninstall_args=(--all)
   fi
 
-  remove_reference_package "$package" "$wrapper" "${uninstall_args[@]}"
+  failed_packages=()
+  for package_name in "${reference_skills[@]}"; do
+    if ! remove_reference_package "$package_name" "$wrapper" "${uninstall_args[@]}"; then
+      failed_packages+=("$package_name")
+    fi
+  done
+  [[ ${#failed_packages[@]} -eq 0 ]] || printf 'Failed reference packages: %s\n' "${failed_packages[*]}" >&2
+  [[ ${#failed_packages[@]} -eq 0 ]]
   exit 0
 fi
 
 if [[ "$source" == "local workshop skill" || "$source" == "local workshop content" || "$source" == "local" ]]; then
-  if [[ ${#agents[@]} -gt 0 && "$remove_all_agents" == true ]]; then
-    echo "Use either --agent or --all-agents, not both." >&2
-    exit 1
   fi
 
-  if [[ ( ${#agents[@]} -gt 0 || "$remove_all_agents" == true ) && -z "$project_dir" && "$wrapper" != "codex" && "$wrapper" != "cursor" ]]; then
+  if [[ ${#agents[@]} -gt 0 && -z "$project_dir" && "$wrapper" != "codex" && "$wrapper" != "cursor" ]]; then
     echo "--project-dir is required when removing agents." >&2
     show_help >&2
     exit 1
@@ -858,7 +847,7 @@ if [[ "$source" == "local workshop skill" || "$source" == "local workshop conten
     project_dir="$(cd "$project_dir" && pwd -P)"
   fi
 
-  if [[ "$install_all" == false && ${#skills[@]} -eq 0 && ${#agents[@]} -eq 0 && "$remove_all_agents" == false ]]; then
+  if [[ ${#skills[@]} -eq 0 && ${#agents[@]} -eq 0 ]]; then
     available_skills=()
     while IFS= read -r skill_name; do
       [[ -n "$skill_name" ]] && available_skills+=("$skill_name")
@@ -872,7 +861,7 @@ if [[ "$source" == "local workshop skill" || "$source" == "local workshop conten
     fi
   fi
 
-  if [[ "$install_all" == true || ${#skills[@]} -gt 0 ]]; then
+  if [[ ${#skills[@]} -gt 0 ]]; then
     if [[ "$wrapper" == "codex" || "$wrapper" == "cursor" ]]; then
       echo "$wrapper local skill removal target: $(local_skills_target_dir)"
     elif [[ "$wrapper" == "none" ]]; then
@@ -883,12 +872,7 @@ if [[ "$source" == "local workshop skill" || "$source" == "local workshop conten
     remove_local_skills
   fi
 
-  if [[ "$remove_all_agents" == true || ${#agents[@]} -gt 0 ]]; then
-    if [[ "$remove_all_agents" == true ]]; then
-      while IFS= read -r agent_name; do
-        [[ -n "$agent_name" ]] && agents+=("$agent_name")
-      done < <(list_managed_agents)
-    fi
+  if [[ ${#agents[@]} -gt 0 ]]; then
     remove_local_agents "$project_dir" "${agents[@]}"
   fi
   exit 0

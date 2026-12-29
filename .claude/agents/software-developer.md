@@ -51,9 +51,9 @@ Return the implementation summary, the combined review report link, validation s
 
 | Lifecycle | Command |
 |---|---|
-| Install | `./install.sh --source local --agent software-developer --project-dir /path/to/project` |
+| Install | `./install.sh --source local --agents software-developer --project-dir /path/to/project` |
 | Inspect | `./list.sh --source agents --wrapper copilot --project-dir /path/to/project` |
-| Remove | `./uninstall.sh --source local --agent software-developer --project-dir /path/to/project` |
+| Remove | `./uninstall.sh --source local --agents software-developer --project-dir /path/to/project` |
 
 Required helpers: Solutions Architect and Code Reviewer.
 
@@ -66,7 +66,7 @@ Evaluate implementation quality across correctness, security, maintainability, a
 Install the Code Review skill:
 
 ```bash
-installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --source local --skill code-review --wrapper copilot --project-dir .
+installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --source local --skills code-review --wrapper copilot --project-dir .
 ```
 
 ## Use When

@@ -9,7 +9,7 @@ Choose a copyable command based on whether you are installing from GitHub or an 
 | Source | Command |
 |---|---|
 | Remote | `installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer"` |
-| Local | `./install.sh --source local --all-agents --wrapper copilot --project-dir .` |
+| Local | `./install.sh --source local --agents product-manager solutions-architect software-developer johnny-5-alive code-reviewer --wrapper copilot --project-dir .` |
 
 Raw GitHub installs require Bash, curl, tar, and mktemp. Agent installation requires Python 3. See [agents/README.md](agents/README.md) for options and [skills/README.md](skills/README.md) for package details.
 
@@ -40,9 +40,9 @@ Use the root lifecycle scripts to install, inspect, or remove agent content in a
 
 | Lifecycle | Script | Example |
 |---|---|---|
-| Install | [install.sh](install.sh) | `./install.sh --source local --all-agents --wrapper copilot --project-dir .` |
+| Install | [install.sh](install.sh) | `./install.sh --source local --agents product-manager solutions-architect software-developer johnny-5-alive code-reviewer --wrapper copilot --project-dir .` |
 | Inspect | [list.sh](list.sh) | `./list.sh --source agents --wrapper copilot --project-dir .` |
-| Remove | [uninstall.sh](uninstall.sh) | `./uninstall.sh --source local --all-agents --wrapper copilot --project-dir .` |
+| Remove | [uninstall.sh](uninstall.sh) | `./uninstall.sh --source local --agents product-manager solutions-architect software-developer johnny-5-alive code-reviewer --wrapper copilot --project-dir .` |
 
 See [agents/README.md](agents/README.md) for wrapper formats and dependency behavior.
 

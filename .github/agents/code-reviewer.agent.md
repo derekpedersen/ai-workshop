@@ -54,13 +54,13 @@ Return only the report link, validation status, coverage status, finding counts 
 
 | Lifecycle | Command |
 |---|---|
-| Install | `./install.sh --source local --agent code-reviewer --project-dir /path/to/project` |
+| Install | `./install.sh --source local --agents code-reviewer --project-dir /path/to/project` |
 | Inspect | `./list.sh --source agents --wrapper copilot --project-dir /path/to/project` |
-| Remove | `./uninstall.sh --source local --agent code-reviewer --project-dir /path/to/project` |
+| Remove | `./uninstall.sh --source local --agents code-reviewer --project-dir /path/to/project` |
 
 Use:
 
-In Copilot Chat, select **Code Reviewer** and specify the PR base, for example: `Review my changes against origin/main before I push`. It runs the target project's declared local checks and writes one combined validation/review report under `.ai-workshop/reviews/`. Use `./list.sh --source agents --project-dir /path/to/project` to inspect agents and `./uninstall.sh --source local --agent code-reviewer --project-dir /path/to/project` to remove unchanged files.
+In Copilot Chat, select **Code Reviewer** and specify the PR base, for example: `Review my changes against origin/main before I push`. It runs the target project's declared local checks and writes one combined validation/review report under `.ai-workshop/reviews/`. Use `./list.sh --source agents --project-dir /path/to/project` to inspect agents and `./uninstall.sh --source local --agents code-reviewer --project-dir /path/to/project` to remove unchanged files.
 
 # Code Review
 
@@ -71,7 +71,7 @@ Evaluate implementation quality across correctness, security, maintainability, a
 Install the Code Review skill:
 
 ```bash
-installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --source local --skill code-review --wrapper copilot --project-dir .
+installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --source local --skills code-review --wrapper copilot --project-dir .
 ```
 
 ## Use When

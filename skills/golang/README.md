@@ -7,7 +7,7 @@ Go project, testing, architecture, documentation, and refactoring guidance from 
 Install the Go skills:
 
 ```bash
-installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --package golang --wrapper copilot --all --project-dir /path/to/project
+installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --source external --skills golang --wrapper copilot --project-dir /path/to/project
 ```
 
 ## Upstream Source

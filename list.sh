@@ -9,7 +9,7 @@ AGENT_MANIFEST_TOOL="$ROOT_DIR/agents/manifest.py"
 REFERENCE_PACKAGES=(golang python docker vue)
 
 target_source="all"
-package=""
+reference_skills=()
 project_dir=""
 initial_args=("$@")
 
@@ -20,7 +20,7 @@ Usage:
   ./list.sh --source all
   ./list.sh --source local
   ./list.sh --source external
-  ./list.sh --source external --package golang
+  ./list.sh --source external --skills golang
   ./list.sh --source agents --project-dir /path/to/project
   ./list.sh --source agents --wrapper claude --project-dir /path/to/project
   ./list.sh --source agents --wrapper codex
@@ -29,8 +29,8 @@ Usage:
 Options:
   --source <all|local|external|agents>
       Show installed local skills, external skills, workspace agents, or all skills.
-  --package <name>
-      Optional filter for an external reference package when listing external installs.
+  --skills [package ...]
+      Optional external reference package filter. Repeatable; omit to list all inventory.
   --project-dir <path>
       Existing project to inspect for installed skills or agents.
       Agent listing requires Python 3 to parse agents/manifest.json.
@@ -427,20 +427,22 @@ list_external_skills() {
     return 0
   fi
 
-  if [[ -n "$package" ]]; then
-    if [[ " ${REFERENCE_PACKAGES[*]} " != *" $package "* ]]; then
-      echo "Unsupported reference package: $package" >&2
-      return 1
-    fi
+  if [[ ${#reference_skills[@]} -gt 0 ]]; then
+    for package_name in "${reference_skills[@]}"; do
+      if [[ " ${REFERENCE_PACKAGES[*]} " != *" $package_name "* ]]; then
+        echo "Unsupported reference package: $package_name" >&2
+        return 1
+      fi
 
-    local repo_url
-    repo_url="$(resolve_reference_url "$package")" || {
-      echo "No external skill inventory available for package: $package" >&2
-      return 1
-    }
+      local repo_url
+      repo_url="$(resolve_reference_url "$package_name")" || {
+        echo "No external skill inventory available for package: $package_name" >&2
+        return 1
+      }
 
-    echo "External skills from $repo_url"
-    npx skills list | grep -i "${package}" || npx skills list
+      echo "External skills from $repo_url"
+      npx skills list | grep -i "${package_name}" || npx skills list
+    done
     return 0
   fi
 
@@ -456,9 +458,16 @@ while [[ $# -gt 0 ]]; do
       target_source="$2"
       shift 2
       ;;
-    --package)
-      package="$2"
-      shift 2
+    --skills)
+      shift
+      if [[ $# -eq 0 || -z "$1" || "$1" == --* ]]; then
+        echo "Option --skills requires at least one package name." >&2
+        exit 1
+      fi
+      while [[ $# -gt 0 && "$1" != --* ]]; do
+        reference_skills+=("$1")
+        shift
+      done
       ;;
     --project-dir)
       project_dir="$2"

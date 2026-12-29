@@ -42,8 +42,8 @@ Return the implementation summary, the combined review report link, validation s
 
 | Lifecycle | Command |
 |---|---|
-| Install | `./install.sh --source local --agent software-developer --project-dir /path/to/project` |
+| Install | `./install.sh --source local --agents software-developer --project-dir /path/to/project` |
 | Inspect | `./list.sh --source agents --wrapper copilot --project-dir /path/to/project` |
-| Remove | `./uninstall.sh --source local --agent software-developer --project-dir /path/to/project` |
+| Remove | `./uninstall.sh --source local --agents software-developer --project-dir /path/to/project` |
 
 Required helpers: Solutions Architect and Code Reviewer.
