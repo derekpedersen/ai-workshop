@@ -147,7 +147,7 @@ curl() {
 }
 export -f curl
 
-if (cd "$bootstrap_root/agent-project" && TMPDIR="$bootstrap_root/tmp" bash "$bootstrap_root/standalone/install.sh" --agent software-developer --wrapper cursor --project-dir . >/dev/null) &&
+if (cd "$bootstrap_root/agent-project" && TMPDIR="$bootstrap_root/tmp" bash "$bootstrap_root/standalone/install.sh" --source local --agents software-developer --wrapper cursor --project-dir . >/dev/null) &&
    [[ -f "$bootstrap_root/agent-project/.cursor/agents/software-developer.md" && -f "$bootstrap_root/agent-project/.cursor/agents/code-reviewer.md" ]] &&
    [[ -z "$(ls -A "$bootstrap_root/tmp")" ]]; then
   pass "Standalone agent bootstrap preserves the project and cleans up"
@@ -214,7 +214,7 @@ fi
 
 if (cd "$bootstrap_root/curl-project" &&
     curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh |
-      TMPDIR="$bootstrap_root/tmp" bash -s -- --agent software-developer --wrapper cursor --project-dir . >/dev/null) &&
+      TMPDIR="$bootstrap_root/tmp" bash -s -- --source local --agents software-developer --wrapper cursor --project-dir . >/dev/null) &&
    [[ -f "$bootstrap_root/curl-project/.cursor/agents/software-developer.md" ]] &&
    [[ -z "$(ls -A "$bootstrap_root/tmp")" ]]; then
   pass "Direct curl pipeline supports headless arguments"
@@ -223,13 +223,13 @@ else
 fi
 
 if (BOOTSTRAP_CURL_FAIL=1 curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh |
-    bash -s -- --agent software-developer --wrapper cursor --project-dir . >/dev/null 2>&1); then
+    bash -s -- --source local --agents software-developer --wrapper cursor --project-dir . >/dev/null 2>&1); then
   fail "Direct curl pipeline hid a download failure"
 else
   pass "Direct curl pipeline preserves download failure status"
 fi
 
-if TMPDIR="$bootstrap_root/tmp" bash "$bootstrap_root/standalone/install.sh" --skill code-review --wrapper codex --project-dir "$bootstrap_root/skill-project" >/dev/null &&
+if TMPDIR="$bootstrap_root/tmp" bash "$bootstrap_root/standalone/install.sh" --source local --skills code-review --wrapper codex --project-dir "$bootstrap_root/skill-project" >/dev/null &&
    [[ -f "$bootstrap_root/skill-project/.agents/skills/code-review/SKILL.md" ]] &&
    [[ -z "$(ls -A "$bootstrap_root/tmp")" ]]; then
   pass "Standalone bootstrap installs native skills"
@@ -240,10 +240,10 @@ fi
 printf 'not an archive\n' > "$bootstrap_root/invalid.tar.gz"
 tar -czf "$bootstrap_root/incomplete.tar.gz" -C "$bootstrap_root" standalone
 printf 'keep\n' > "$bootstrap_root/agent-project/keep.txt"
-if ! BOOTSTRAP_CURL_FAIL=1 TMPDIR="$bootstrap_root/tmp" bash "$bootstrap_root/standalone/install.sh" --agent software-developer >/dev/null 2>&1 &&
-   ! BOOTSTRAP_ARCHIVE="$bootstrap_root/invalid.tar.gz" TMPDIR="$bootstrap_root/tmp" bash "$bootstrap_root/standalone/install.sh" --agent software-developer >/dev/null 2>&1 &&
-  ! BOOTSTRAP_ARCHIVE="$bootstrap_root/incomplete.tar.gz" TMPDIR="$bootstrap_root/tmp" bash "$bootstrap_root/standalone/install.sh" --agent software-developer >/dev/null 2>&1 &&
-   ! TMPDIR="$bootstrap_root/tmp" bash "$bootstrap_root/standalone/install.sh" --agent invalid-agent --project-dir "$bootstrap_root/agent-project" >/dev/null 2>&1 &&
+if ! BOOTSTRAP_CURL_FAIL=1 TMPDIR="$bootstrap_root/tmp" bash "$bootstrap_root/standalone/install.sh" --source local --agents software-developer >/dev/null 2>&1 &&
+   ! BOOTSTRAP_ARCHIVE="$bootstrap_root/invalid.tar.gz" TMPDIR="$bootstrap_root/tmp" bash "$bootstrap_root/standalone/install.sh" --source local --agents software-developer >/dev/null 2>&1 &&
+  ! BOOTSTRAP_ARCHIVE="$bootstrap_root/incomplete.tar.gz" TMPDIR="$bootstrap_root/tmp" bash "$bootstrap_root/standalone/install.sh" --source local --agents software-developer >/dev/null 2>&1 &&
+   ! TMPDIR="$bootstrap_root/tmp" bash "$bootstrap_root/standalone/install.sh" --source local --agents invalid-agent --project-dir "$bootstrap_root/agent-project" >/dev/null 2>&1 &&
    [[ "$(cat "$bootstrap_root/agent-project/keep.txt")" == keep ]] &&
    [[ -f "$bootstrap_root/agent-project/.cursor/agents/software-developer.md" ]] &&
    [[ -z "$(ls -A "$bootstrap_root/tmp")" ]]; then
@@ -253,7 +253,7 @@ else
 fi
 
 if BOOTSTRAP_CURL_FAIL=1 bash "$bootstrap_root/standalone/install.sh" --help >/dev/null &&
-  BOOTSTRAP_CURL_FAIL=1 bash "$ROOT_DIR/install.sh" --skill code-review --wrapper cursor --project-dir "$bootstrap_root/checkout-project" >/dev/null &&
+  BOOTSTRAP_CURL_FAIL=1 bash "$ROOT_DIR/install.sh" --source local --skills code-review --wrapper cursor --project-dir "$bootstrap_root/checkout-project" >/dev/null &&
   [[ -f "$bootstrap_root/checkout-project/.cursor/skills/code-review/SKILL.md" ]] &&
    [[ -z "$(ls -A "$bootstrap_root/tmp")" ]]; then
   pass "Standalone help and checkout mode work offline"
@@ -319,9 +319,9 @@ if ! python3 "$generator_project/agents/manifest.py" generate --check >/dev/null
    python3 "$generator_project/agents/manifest.py" validate >/dev/null &&
    grep -q 'Use this role for discovery tests.' "$generator_project/.github/agents/sample-role.agent.md" &&
   grep -q 'Use this role for discovery tests.' "$generator_project/.claude/agents/sample-role.md" &&
-   "$generator_project/install.sh" --agent sample-role --project-dir "$discovered_project" >/dev/null &&
+   "$generator_project/install.sh" --agents sample-role --project-dir "$discovered_project" >/dev/null &&
   "$generator_project/list.sh" --source agents --wrapper copilot --project-dir "$discovered_project" | grep -qx 'sample-role' &&
-   "$generator_project/uninstall.sh" --source local --agent sample-role --project-dir "$discovered_project" >/dev/null &&
+   "$generator_project/uninstall.sh" --source local --agents sample-role --project-dir "$discovered_project" >/dev/null &&
    [[ ! -e "$discovered_project/.github/agents/sample-role.agent.md" ]]; then
   pass "New role directories generate and support the agent lifecycle"
 else
@@ -418,7 +418,7 @@ if ./install.sh --source local --skills code-review >/dev/null &&
    [[ -d "$AI_WORKSHOP_TARGET_DIR/skills/code-review" ]] &&
    [[ -d "$AI_WORKSHOP_TARGET_DIR/skills/code-review" ]] &&
   [[ ! -e "$AI_WORKSHOP_TARGET_DIR/skills/golang" && ! -e "$AI_WORKSHOP_TARGET_DIR/skills/docker" ]] &&
-  ! ./install.sh --source local --skill golang >/dev/null 2>&1 &&
+  ! ./install.sh --source local --skills golang >/dev/null 2>&1 &&
    ./uninstall.sh --source local --skills code-review >/dev/null &&
    [[ -z "$(find "$AI_WORKSHOP_TARGET_DIR/skills" -mindepth 1 -maxdepth 1 -print -quit 2>/dev/null)" ]]; then
   pass "All-skills install/list/uninstall lifecycle"
@@ -470,7 +470,7 @@ fi
 
 default_project="$tmp_root/default-project"
 mkdir -p "$default_project"
-if (cd "$default_project" && "$ROOT_DIR/install.sh" --agent code-reviewer >/dev/null) &&
+if (cd "$default_project" && "$ROOT_DIR/install.sh" --agents code-reviewer >/dev/null) &&
    [[ -f "$default_project/.github/agents/code-reviewer.agent.md" ]] &&
   [[ ! -e "$default_project/skills" ]]; then
   pass "Agent install defaults to the current directory"
@@ -694,7 +694,7 @@ fi
 
 if ! ./install.sh --source local </dev/null >/dev/null 2>&1 &&
    ! ./install.sh --agents </dev/null >/dev/null 2>&1 &&
-   ! ./install.sh --source external --skills golang --agent code-reviewer </dev/null >/dev/null 2>&1 &&
+   ! ./install.sh --source external --skills golang --agents code-reviewer </dev/null >/dev/null 2>&1 &&
    ! ./install.sh --skills code-review </dev/null >/dev/null 2>&1; then
   pass "Invalid headless options are rejected without prompting"
 else
@@ -732,11 +732,11 @@ fi
 
 export EXPECTED_NPX_ARGS='--yes skills add https://github.com/antfu/skills --skill vue --agent github-copilot --yes'
 if ./install.sh --source external --skills vue --wrapper copilot --project-dir "$external_project" >/dev/null &&
-   EXPECTED_NPX_ARGS='--yes skills add https://github.com/antfu/skills --skill pinia --agent cursor --yes' ./install.sh --source external --skills vue --wrapper cursor --skill pinia --project-dir "$external_project" >/dev/null &&
+   EXPECTED_NPX_ARGS='--yes skills add https://github.com/antfu/skills --skill vue --agent cursor --yes' ./install.sh --source external --skills vue --wrapper cursor --project-dir "$external_project" >/dev/null &&
   EXPECTED_NPX_ARGS='--yes skills add https://github.com/antfu/skills --skill vue --agent * --yes' ./install.sh --source external --skills vue --project-dir "$external_project" >/dev/null &&
   (cd "$external_project" && EXPECTED_NPX_ARGS='--yes skills add https://github.com/antfu/skills --skill vue --agent * --yes' "$ROOT_DIR/skills/vue/install.sh" >/dev/null) &&
   (cd "$external_project" && EXPECTED_NPX_ARGS='skills list' "$ROOT_DIR/list.sh" --source external --skills vue | grep -Fxq 'External skills from https://github.com/antfu/skills') &&
-  (cd "$external_project" && EXPECTED_NPX_ARGS='skills remove https://github.com/antfu/skills --skill vue' "$ROOT_DIR/uninstall.sh" --source external --skills vue --skill vue >/dev/null); then
+  (cd "$external_project" && EXPECTED_NPX_ARGS='skills remove https://github.com/antfu/skills --all' "$ROOT_DIR/uninstall.sh" --source external --skills vue >/dev/null); then
   pass "Vue installs selected skills for the requested assistants"
 else
   fail "Vue skill selection or assistant targeting failed"
@@ -794,7 +794,7 @@ if ! ./install.sh --skills >/dev/null 2>&1 &&
    ! ./install.sh --agents johnny-5-alive --skills golang unknown --wrapper copilot --project-dir "$invalid_project" >/dev/null 2>&1 &&
    ! ./install.sh --skills golang --wrapper invalid >/dev/null 2>&1 &&
    ! ./install.sh --skills golang --wrapper copilot --project-dir "$tmp_root/missing" >/dev/null 2>&1 &&
-   ! ./install.sh --skills golang --wrapper copilot --skill code-review >/dev/null 2>&1 &&
+   ! ./install.sh --skills golang --wrapper copilot >/dev/null 2>&1 &&
    ! ./install.sh --skills golang --wrapper copilot >/dev/null 2>&1 &&
    ! ./install.sh --package golang --wrapper copilot >/dev/null 2>&1 &&
    ! ./list.sh --source external --package golang >/dev/null 2>&1 &&
@@ -977,7 +977,7 @@ fi
 
 codex_skill_project="$tmp_root/codex-skill-project"
 mkdir -p "$codex_skill_project"
-if ./install.sh --source local --skill code-review --wrapper codex --project-dir "$codex_skill_project" >/dev/null &&
+if ./install.sh --source local --skills code-review --wrapper codex --project-dir "$codex_skill_project" >/dev/null &&
    grep -Fxq 'name: "code-review"' "$codex_skill_project/.agents/skills/code-review/SKILL.md" &&
   codex_skill_listing="$(./list.sh --source local --wrapper codex --project-dir "$codex_skill_project")" &&
   grep -qx code-review <<<"$codex_skill_listing" &&
@@ -990,7 +990,7 @@ fi
 
 codex_user_home="$tmp_root/codex-user-home"
 mkdir -p "$codex_user_home"
-if HOME="$codex_user_home" ./install.sh --source local --skill code-review --wrapper codex >/dev/null &&
+if HOME="$codex_user_home" ./install.sh --source local --skills code-review --wrapper codex >/dev/null &&
    HOME="$codex_user_home" ./list.sh --source local --wrapper codex | grep -qx code-review &&
   mkdir -p "$codex_user_home/.agents/skills/code-review/user-empty-dir" &&
    printf '\nuser edit\n' >> "$codex_user_home/.agents/skills/code-review/SKILL.md" &&

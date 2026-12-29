@@ -603,7 +603,6 @@ while [[ $# -gt 0 ]]; do
       shift 2
       ;;
     --skills)
-      combined_requested=true
       shift
       if [[ $# -eq 0 || -z "$1" || "$1" == --* ]]; then
         all_reference_skills=true
@@ -618,7 +617,6 @@ while [[ $# -gt 0 ]]; do
       fi
       ;;
     --agents)
-      combined_requested=true
       shift
       if [[ $# -eq 0 || -z "$1" || "$1" == --* ]]; then
         echo "Option --agents requires at least one agent name." >&2
@@ -725,9 +723,42 @@ if [[ -n "$source" && "$source" == "local" && ${#reference_skills[@]} -gt 0 ]]; 
   combined_requested=false
 fi
 
+combined_requested=false
+if [[ -z "$source" ]]; then
+  if [[ ( ${#agents[@]} -gt 0 && ( ${#reference_skills[@]} -gt 0 || ${#skills[@]} -gt 0 || "$wrapper_specified" == true ) ) ||
+        ( "$wrapper_specified" == true && ${#agents[@]} -eq 0 && ${#reference_skills[@]} -eq 0 && ${#skills[@]} -eq 0 ) ]]; then
+    combined_requested=true
+  fi
+fi
+
 if [[ -z "$source" ]]; then
   if [[ ${#reference_skills[@]} -gt 0 || "$all_reference_skills" == true ]]; then
-    source="external"
+    local_external=true
+    for package_name in "${reference_skills[@]}"; do
+      if ! array_contains "$package_name" "${REFERENCE_PACKAGES[@]}"; then
+        local_external=false
+        break
+      fi
+    done
+    if [[ "$local_external" == true ]]; then
+      source="external"
+    else
+      local_skills=()
+      while IFS= read -r skill_name; do
+        [[ -n "$skill_name" ]] && local_skills+=("$skill_name")
+      done < <(list_local_skills)
+      for package_name in "${reference_skills[@]}"; do
+        if array_contains "$package_name" "${local_skills[@]}"; then
+          skills+=("$package_name")
+        else
+          echo "Unsupported reference package: $package_name" >&2
+          echo "Valid packages: ${REFERENCE_PACKAGES[*]}" >&2
+          exit 1
+        fi
+      done
+      reference_skills=()
+      source="local"
+    fi
   else
     source="local"
   fi
@@ -739,17 +770,9 @@ if ! array_contains "$wrapper" "${WRAPPERS[@]}"; then
   exit 1
 fi
 
-  if [[ "$wrapper_specified" == true && "$wrapper" != "codex" && "$wrapper" != "cursor" && "$source" == "local" && ${#reference_skills[@]} -eq 0 && ${#skills[@]} -eq 0 ]]; then
-  combined_requested=true
-fi
-
-if [[ "$combined_requested" == true && "$source" != "external" && "$source" != "external reference package" ]]; then
+if [[ "$combined_requested" == true ]]; then
   if [[ "$wrapper_specified" != true ]]; then
     echo "Combined installs require an explicit --wrapper." >&2
-    exit 1
-  fi
-  if [[ "$source" != "local" || ${#skills[@]} -gt 0 ]]; then
-    echo "--skills cannot be combined with --source external or selected skills." >&2
     exit 1
   fi
   if [[ "$all_reference_skills" == true && ${#reference_skills[@]} -gt 0 ]]; then

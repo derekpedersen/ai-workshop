@@ -31,7 +31,7 @@ Review pull-request changes for correctness, security, maintainability, and test
 
 Create exactly one Markdown report at `$repo_root/.ai-workshop/reviews/review_<short-head-sha>.md`. Never overwrite an existing report; use the first unused numeric suffix. Create `.ai-workshop/reviews/` with `mkdir -p` and write the report with one `cat` heredoc. Do not create severity files or temporary scripts.
 
-Begin with `Task ID`, base branch, HEAD short SHA, reviewed scope, validation status (`PASS`, `FAIL`, or `BLOCKED`), exact command/result table, and coverage status (`PASS`, `FAIL`, `BLOCKED`, or `NOT CONFIGURED`). Reuse the supplied UUIDv4 or use `Task ID: Not provided`.
+Begin with `Task ID`, base branch, HEAD short SHA, reviewed scope, validation status (`PASS`, `FAIL`, or `BLOCKED`), exact command/result table, and coverage status (`PASS`, `FAIL`, `BLOCKED`, or `NOT CONFIGURED`). reuse the supplied UUIDv4 or use `Task ID: Not provided`.
 
 ### Severity
 
