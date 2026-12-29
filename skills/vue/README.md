@@ -4,10 +4,9 @@ Vue and ecosystem guidance for modern applications, including core Vue, Pinia, V
 
 ## Quickstart
 
-| Use | Command |
+| Action | Command |
 |---|---|
-| Install core Vue guidance | <code>installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --package vue --wrapper copilot --all --project-dir /path/to/project</code> |
-| Install Pinia and Vitest | <code>installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --package vue --wrapper copilot --skill pinia --skill vitest --project-dir /path/to/project</code> |
+| Install Vue | <code>installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --package vue --wrapper copilot --project-dir /path/to/project</code> |
 
 ## Upstream Source
 

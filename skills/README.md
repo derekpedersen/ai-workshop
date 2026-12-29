@@ -4,7 +4,7 @@ Local capability guidance and verified upstream skill packages.
 
 ## Quickstart
 
-| Use | Command |
+| Action | Command |
 |---|---|
 | Install local Code Review | <code>installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --source local --skill code-review --wrapper copilot --project-dir .</code> |
 | Inspect local skills | `./list.sh --source local --wrapper copilot --project-dir .` |

@@ -2,7 +2,7 @@
 
 A reusable, modular workshop for curating AI skills and agents across product discovery, architecture, engineering, and delivery workflows.
 
-## Quick Start
+## Quickstart
 
 Choose a copyable command based on whether you are installing from GitHub or an existing workshop checkout.
 
