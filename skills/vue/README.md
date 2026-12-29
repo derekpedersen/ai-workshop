@@ -4,9 +4,11 @@ Vue and ecosystem guidance for modern applications, including core Vue, Pinia, V
 
 ## Quickstart
 
-| Action | Command |
-|---|---|
-| Install Vue | <code>installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --package vue --wrapper copilot --project-dir /path/to/project</code> |
+Install the Vue skill:
+
+```bash
+installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --package vue --wrapper copilot --project-dir /path/to/project
+```
 
 ## Upstream Source
 

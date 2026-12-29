@@ -4,9 +4,11 @@ Go project, testing, architecture, documentation, and refactoring guidance from 
 
 ## Quickstart
 
-| Action | Command |
-|---|---|
-| Install Golang | <code>installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --package golang --wrapper copilot --all --project-dir /path/to/project</code> |
+Install the Go skills:
+
+```bash
+installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --package golang --wrapper copilot --all --project-dir /path/to/project
+```
 
 ## Upstream Source
 

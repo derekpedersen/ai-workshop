@@ -4,9 +4,11 @@ Evaluate implementation quality across correctness, security, maintainability, a
 
 ## Quickstart
 
-| Action | Command |
-|---|---|
-| Install Code Review | <code>installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --source local --skill code-review --wrapper copilot --project-dir .</code> |
+Install the Code Review skill:
+
+```bash
+installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --source local --skill code-review --wrapper copilot --project-dir .
+```
 
 ## Use When
 
