@@ -831,7 +831,6 @@ if [[ "$source" == "external reference package" || "$source" == "external" ]]; t
 fi
 
 if [[ "$source" == "local workshop skill" || "$source" == "local workshop content" || "$source" == "local" ]]; then
-  fi
 
   if [[ ${#agents[@]} -gt 0 && -z "$project_dir" && "$wrapper" != "codex" && "$wrapper" != "cursor" ]]; then
     echo "--project-dir is required when removing agents." >&2
