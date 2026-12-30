@@ -29,6 +29,30 @@ pass() {
   echo "PASS: $1"
 }
 
+run_interactive_with_input() {
+  python3 - "$1" "$2" <<'PY'
+import os
+import signal
+import subprocess
+import sys
+
+process = subprocess.Popen(
+    [sys.argv[1]], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+    stderr=subprocess.STDOUT, start_new_session=True,
+)
+try:
+    output, _ = process.communicate(input=sys.argv[2].encode(), timeout=120)
+except subprocess.TimeoutExpired:
+    os.killpg(process.pid, signal.SIGKILL)
+    output, _ = process.communicate()
+    sys.stderr.buffer.write(output)
+    raise SystemExit("interactive install timed out")
+if process.returncode:
+    sys.stderr.buffer.write(output)
+    raise SystemExit(process.returncode)
+PY
+}
+
 write_report() {
   if [[ "$failures" -eq 0 ]]; then
     cat >"$junit_file" <<EOF
@@ -491,7 +515,7 @@ fi
 
 interactive_project="$tmp_root/interactive-project"
 mkdir -p "$interactive_project"
-if (cd "$interactive_project" && printf '2\n2\n1\n1\n' | "$ROOT_DIR/install.sh" >/dev/null 2>&1) &&
+if (cd "$interactive_project" && run_interactive_with_input "$ROOT_DIR/install.sh" $'2\n2\n1\n1\n') &&
    [[ -n "$(find "$interactive_project/.github/agents" -name '*.agent.md' -print -quit 2>/dev/null)" ]]; then
   pass "Interactive agent install defaults to the current directory"
 else
@@ -745,7 +769,7 @@ fi
 EXPECTED_NPX_DIR="$(pwd -P)"
 export EXPECTED_NPX_DIR
 export EXPECTED_NPX_ARGS='--yes skills add https://github.com/samber/cc-skills-golang --skill golang-testing --agent github-copilot --yes'
-if printf '1\n1\n2\n2\ngolang-testing\n' | ./install.sh >/dev/null 2>&1; then
+if run_interactive_with_input "$ROOT_DIR/install.sh" $'1\n1\n2\n2\ngolang-testing\n'; then
   pass "Interactive external install selects one skill"
 else
   fail "Interactive external install did not select one skill"
@@ -1123,7 +1147,7 @@ fi
 interactive_all_project="$tmp_root/interactive-all-project"
 mkdir -p "$interactive_all_project"
 all_agents_choice="$(($(python3 "$ROOT_DIR/agents/manifest.py" list | wc -l) + 1))"
-if (cd "$interactive_all_project" && printf '2\n2\n1\n%s\n' "$all_agents_choice" | "$ROOT_DIR/install.sh" >/dev/null 2>&1) &&
+if (cd "$interactive_all_project" && run_interactive_with_input "$ROOT_DIR/install.sh" $'2\n2\n1\n'"$all_agents_choice"$'\n') &&
    [[ -f "$interactive_all_project/.github/agents/software-developer.agent.md" ]] &&
    [[ -f "$interactive_all_project/.github/agents/code-reviewer.agent.md" ]] &&
   [[ -f "$interactive_all_project/.github/agents/code-reviewer.agent.md" ]]; then
