@@ -2,14 +2,14 @@
 
 A reusable, modular workshop for curating AI skills and agents across product discovery, architecture, engineering, and delivery workflows.
 
-## Quick Start
+## Quickstart
 
 Choose a copyable command based on whether you are installing from GitHub or an existing workshop checkout.
 
-| Source | Use | Command |
-|---|---|---|
-| GitHub | Interactive install | `installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer"` |
-| Local checkout | Install all agents in the current project | `./install.sh --source local --all-agents --wrapper copilot --project-dir .` |
+| Source | Command |
+|---|---|
+| Remote | `installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer"` |
+| Local | `./install.sh --source local --agents product-manager solutions-architect software-developer johnny-5-alive code-reviewer --wrapper copilot --project-dir .` |
 
 Raw GitHub installs require Bash, curl, tar, and mktemp. Agent installation requires Python 3. See [agents/README.md](agents/README.md) for options and [skills/README.md](skills/README.md) for package details.
 
@@ -17,7 +17,7 @@ Raw GitHub installs require Bash, curl, tar, and mktemp. Agent installation requ
 
 The selected wrapper determines where agent adapters and local skills are installed.
 
-| Wrapper | Agent files | Skill destination |
+| Wrapper | Agents | Skills |
 |---|---|---|
 | Copilot | `.github/agents/*.agent.md` | `$AI_WORKSHOP_TARGET_DIR/skills/` |
 | Claude | `.claude/agents/*.md` | `$AI_WORKSHOP_TARGET_DIR/skills/` |
@@ -40,9 +40,9 @@ Use the root lifecycle scripts to install, inspect, or remove agent content in a
 
 | Lifecycle | Script | Example |
 |---|---|---|
-| Install | [install.sh](install.sh) | `./install.sh --source local --all-agents --wrapper copilot --project-dir .` |
+| Install | [install.sh](install.sh) | `./install.sh --source local --agents product-manager solutions-architect software-developer johnny-5-alive code-reviewer --wrapper copilot --project-dir .` |
 | Inspect | [list.sh](list.sh) | `./list.sh --source agents --wrapper copilot --project-dir .` |
-| Remove | [uninstall.sh](uninstall.sh) | `./uninstall.sh --source local --all-agents --wrapper copilot --project-dir .` |
+| Remove | [uninstall.sh](uninstall.sh) | `./uninstall.sh --source local --agents product-manager solutions-architect software-developer johnny-5-alive code-reviewer --wrapper copilot --project-dir .` |
 
 See [agents/README.md](agents/README.md) for wrapper formats and dependency behavior.
 

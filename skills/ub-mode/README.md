@@ -4,10 +4,11 @@ Opt-in engineering practice guidance for deliberate implementation, testing, and
 
 ## Quickstart
 
-| Use | Command |
-|---|---|
-| Install all ub-mode guidance | `installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --package ub-mode --wrapper copilot --all --project-dir /path/to/project` |
-| Install ub-mode skill | `installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --package ub-mode --wrapper copilot --skill ub-mode --project-dir /path/to/project` |
+Install UB-Mode guidance:
+
+```bash
+installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --source external --skills ub-mode --wrapper copilot --project-dir /path/to/project
+```
 
 ## Upstream Source
 

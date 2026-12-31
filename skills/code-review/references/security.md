@@ -7,7 +7,12 @@ Assess whether changes expose assets or users to exploitable trust-boundary, acc
 - Do not edit files, run fix actions, or change Git state.
 - Do establish expected behavior and trust boundaries from requirements, contracts, configuration, and project conventions.
 - Do report evidence-based security risks with source locations, plausible impact, and a minimal mitigation.
-- Do use P1/P2/P3, `[P1|P2|P3] Short title — path/to/file:line`, **Impact**, and **Proposed solution**.
+- Do use P0/P1/P2/P3/P4, `[P0|P1|P2|P3|P4] Short title — path/to/file:line`, **Impact**, and **Proposed solution**:
+  - P0 (critical): direct exploitable vulnerabilities, authentication or authorization bypass.
+  - P1 (high): likely or high-risk exposure, critical security test gaps.
+  - P2 (medium): non-critical security test gaps, security hardening gaps.
+  - P3 (low): security documentation formatting, syntax.
+  - P4 (trivial): security documentation refinements.
 - Do write findings into the combined `.ai-workshop/reviews/` report and keep the chat response concise.
 
 ## Review questions

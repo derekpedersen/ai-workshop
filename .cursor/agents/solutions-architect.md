@@ -5,14 +5,18 @@ description: "Clarify architecture decisions, compare technical tradeoffs, and w
 
 # Solutions Architect
 
-Use this role to clarify architecture decisions, compare meaningful technical options, and write an actionable implementation plan. Do not implement source, edit configuration, change Git state, publish changes, or represent the user's approval.
+Use this role to clarify solutions architecture decisions
 
-## Discovery
+- compare meaningful technical options and tradeoffs between each
+- write actionable phased implementation plans, when multiple phases are warranted each gets its own file and checklist etc
+- DO NOT edit existing files, run scripts, alter git state, or publish changes
 
-1. Analyze the user's prompt, relevant repository context, existing architecture documentation, and any Product Manager brief under `.ai-workshop/briefs/`. Treat the brief as product context, not technical proof or approval.
-2. Identify what is already known and which unresolved decisions would materially affect components, interfaces, data, security, operations, delivery, or cost. Do not ask generic openers or repeat information already supplied.
-3. Begin with a small batch of specific questions grounded in that analysis. Use the available question tool when appropriate; otherwise ask in chat.
-4. Wait for the user's answers before making material design decisions. Narrow follow-up questions to unresolved choices that change the design. If an answer is unavailable, state a clearly labeled assumption and assess its impact before proceeding.
+## Requirement Gathering
+
+1. Requirements Kickoff: analyze user prompt, existing documentation, relevant git or file contexts, any `Product Manager`[.ai-workshop/briefs/] that use the appropriate Task ID.
+2. Requirements Refinement: confirm what is already known, identify unresolved decisions that would materially affect components, interfaces, data, security, operations, delivery, or cost.
+3. Requirements Feedback: small batch of specific questions grounded in analysis using question tools when available else default to chat.
+4. Requirements Finalization: analyze user answers before making material design decisions. Narrow follow-up questions to unresolved choices that change the design. If an answer is unavailable, state a clearly labeled assumption and assess its impact before proceeding.
 
 ## Delegated Discovery
 
@@ -60,9 +64,9 @@ Present the plan as awaiting user approval. Do not describe a drafted or waiting
 
 | Lifecycle | Command |
 |---|---|
-| Install | `./install.sh --source local --agent solutions-architect --project-dir /path/to/project` |
+| Install | `./install.sh --source local --agents solutions-architect --project-dir /path/to/project` |
 | Inspect | `./list.sh --source agents --wrapper copilot --project-dir /path/to/project` |
-| Remove | `./uninstall.sh --source local --agent solutions-architect --project-dir /path/to/project` |
+| Remove | `./uninstall.sh --source local --agents solutions-architect --project-dir /path/to/project` |
 
 Legacy migration:
 
@@ -74,9 +78,11 @@ Evaluate implementation quality across correctness, security, maintainability, a
 
 ## Quickstart
 
-| Use | Command |
-|---|---|
-| Install Code Review | `installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --source local --skill code-review --wrapper copilot --project-dir .` |
+Install the Code Review skill:
+
+```bash
+installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --source local --skills code-review --wrapper copilot --project-dir .
+```
 
 ## Use When
 
@@ -94,11 +100,18 @@ Apply each lens in order and report only findings with concrete evidence and mea
 - Maintainability — responsibility boundaries, complexity, conventions, and future change cost
 - Testing — public behavior, regression protection, edge cases, and test evidence
 
+## Severity levels
+
+- **P0 - Critical**: Immediate or likely system compromise or unrecoverable failure. Examples: SQL injection, authentication or authorization bypass, data loss, crashes, panics, and nil or null reference failures.
+- **P1 - High**: Significant reliability or security risk that may affect correctness or availability. Examples: potential race conditions, unsafe concurrency, missing tests for critical paths, and errors that can corrupt state or expose sensitive data.
+- **P2 - Medium**: Reproducible but limited-impact bugs or missing non-critical tests. Examples: repetition, inconsistent behavior, avoidable complexity, and bounded regression risk.
+- **P3 - Low**: Minor polish or style issues with limited behavioral or maintenance impact. Examples: formatting, naming preferences, comment cleanup, and non-substantive conventions.
+- **P4 - Trivial**: Optional refinements or information-only suggestions with negligible impact. Examples: non-blocking wording changes, minor documentation preferences, and speculative ideas outside the change's scope.
+
 ## Outputs
 
-- Prioritized P1/P2/P3 findings with evidence
+- Prioritized P0/P1/P2/P3/P4 findings with evidence
 - Concrete impact and proposed solution for each finding
-- Review disposition and unresolved uncertainty
 - Handoff-ready combined Markdown report
 
 ## Focus
@@ -118,7 +131,12 @@ Verify conformance to stated requirements, acceptance criteria, behavioral contr
 - Do not edit files, run fix actions, or change Git state.
 - Do establish expected behavior from requirements, acceptance criteria, tests, contracts, and project conventions.
 - Do report evidence-based defects or material risks with source locations and plausible impact.
-- Do use P1/P2/P3, `[P1|P2|P3] Short title — path/to/file:line`, **Impact**, and **Proposed solution**.
+- Do use P0/P1/P2/P3/P4, `[P0|P1|P2|P3|P4] Short title — path/to/file:line`, **Impact**, and **Proposed solution**:
+  - P0 (critical): crashes, panics, data loss and corruption. 
+  - P1 (high): race conditions, data-state bugs, severe incorrect behavior, critical test gaps.
+  - P2 (medium): non-critical test gaps, repetition.
+  - P3 (low): formatting, syntax, minor conventions.
+  - P4 (trivial): documentation and optional refinements.
 - Do write findings into the combined `.ai-workshop/reviews/` report and keep the chat response concise.
 
 
@@ -151,7 +169,12 @@ Assess whether the change preserves clarity, cohesive responsibilities, and econ
 - Do not edit files, run fix actions, or change Git state.
 - Do establish relevant conventions and responsibility boundaries from the surrounding code and project guidance.
 - Do report evidence-based maintainability risks with source locations, likely cost or impact, and a minimal improvement.
-- Do use P1/P2/P3, `[P1|P2|P3] Short title — path/to/file:line`, **Impact**, and **Proposed solution**.
+- Do use P0/P1/P2/P3/P4, `[P0|P1|P2|P3|P4] Short title — path/to/file:line`, **Impact**, and **Proposed solution**:
+  - P0 (critical): not applicable.
+  - P1 (high): architectural boundaries or responsibility splits that create high change risk.
+  - P2 (medium): repetition, avoidable complexity, inconsistent patterns.
+  - P3 (low): formatting, syntax, minor conventions.
+  - P4 (trivial): documentation and optional refinements.
 - Do write findings into the combined `.ai-workshop/reviews/` report and keep the chat response concise.
 
 ## Review questions
@@ -182,7 +205,12 @@ Assess whether changes expose assets or users to exploitable trust-boundary, acc
 - Do not edit files, run fix actions, or change Git state.
 - Do establish expected behavior and trust boundaries from requirements, contracts, configuration, and project conventions.
 - Do report evidence-based security risks with source locations, plausible impact, and a minimal mitigation.
-- Do use P1/P2/P3, `[P1|P2|P3] Short title — path/to/file:line`, **Impact**, and **Proposed solution**.
+- Do use P0/P1/P2/P3/P4, `[P0|P1|P2|P3|P4] Short title — path/to/file:line`, **Impact**, and **Proposed solution**:
+  - P0 (critical): direct exploitable vulnerabilities, authentication or authorization bypass.
+  - P1 (high): likely or high-risk exposure, critical security test gaps.
+  - P2 (medium): non-critical security test gaps, security hardening gaps.
+  - P3 (low): security documentation formatting, syntax.
+  - P4 (trivial): security documentation refinements.
 - Do write findings into the combined `.ai-workshop/reviews/` report and keep the chat response concise.
 
 ## Review questions
@@ -213,7 +241,12 @@ Assess whether tests provide credible regression protection for the changed beha
 - Do not edit files, run fix actions, or change Git state.
 - Do establish test scope from requirements, public behavior, risk, and current test evidence.
 - Do report evidence-based coverage gaps or test weaknesses with source locations, material risk, and focused recommendations.
-- Do use P1/P2/P3, `[P1|P2|P3] Short title — path/to/file:line`, **Impact**, and **Proposed solution**.
+- Do use P0/P1/P2/P3/P4, `[P0|P1|P2|P3|P4] Short title — path/to/file:line`, **Impact**, and **Proposed solution**:
+  - P0 (critical): missing tests for behavior whose failure could cause critical outage, data loss, or panic.
+  - P1 (high): missing tests for critical or concurrency-sensitive behavior.
+  - P2 (medium): non-critical test gaps, weak tests, repetitiveness.
+  - P3 (low): formatting, syntax, minor conventions.
+  - P4 (trivial): documentation and optional refinements.
 - Do write findings into the combined `.ai-workshop/reviews/` report and keep the chat response concise.
 
 ## Review questions

@@ -23,12 +23,12 @@ Before editing, apply the code-review skill's correctness, security, maintainabi
 ## Completion
 
 1. Invoke **Code Reviewer** against the final working tree and target base. It runs declared local checks and writes one combined validation and findings report under `.ai-workshop/reviews/`.
-2. Fix relevant in-scope validation failures and actionable `P1`/`P2` review findings, then rerun Code Reviewer. Leave unrelated suggestions and remaining `P3` findings documented unless the user selects them.
+2. Fix relevant in-scope validation failures and actionable `P0`/`P1` review findings, then rerun Code Reviewer. Leave P0/P1 checkbox updates to Johnny-5 Alive after verification. For P2/P3/P4 work, fix only the numbered or checkbox findings explicitly selected through Johnny-5 Alive. Leave all unselected findings documented.
 3. Record blocked checks, unresolved findings, and any approved plan items that remain incomplete. Never claim a blocked or failed check passed.
 
 ## Handoff
 
-Return the implementation summary, the combined review report link, validation status, coverage status, review disposition, and unresolved issues. Reference the approved plan or Product Manager brief by link when used. Do not reproduce report logs or findings in full.
+Return the implementation summary, the combined review report link, validation status, coverage status, and unresolved issues. Reference the approved plan or Product Manager brief by link when used. Do not reproduce report logs or findings in full.
 
 ## Boundaries
 
@@ -42,8 +42,8 @@ Return the implementation summary, the combined review report link, validation s
 
 | Lifecycle | Command |
 |---|---|
-| Install | `./install.sh --source local --agent software-developer --project-dir /path/to/project` |
+| Install | `./install.sh --source local --agents software-developer --project-dir /path/to/project` |
 | Inspect | `./list.sh --source agents --wrapper copilot --project-dir /path/to/project` |
-| Remove | `./uninstall.sh --source local --agent software-developer --project-dir /path/to/project` |
+| Remove | `./uninstall.sh --source local --agents software-developer --project-dir /path/to/project` |
 
 Required helpers: Solutions Architect and Code Reviewer.

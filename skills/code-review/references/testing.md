@@ -7,7 +7,12 @@ Assess whether tests provide credible regression protection for the changed beha
 - Do not edit files, run fix actions, or change Git state.
 - Do establish test scope from requirements, public behavior, risk, and current test evidence.
 - Do report evidence-based coverage gaps or test weaknesses with source locations, material risk, and focused recommendations.
-- Do use P1/P2/P3, `[P1|P2|P3] Short title — path/to/file:line`, **Impact**, and **Proposed solution**.
+- Do use P0/P1/P2/P3/P4, `[P0|P1|P2|P3|P4] Short title — path/to/file:line`, **Impact**, and **Proposed solution**:
+  - P0 (critical): missing tests for behavior whose failure could cause critical outage, data loss, or panic.
+  - P1 (high): missing tests for critical or concurrency-sensitive behavior.
+  - P2 (medium): non-critical test gaps, weak tests, repetitiveness.
+  - P3 (low): formatting, syntax, minor conventions.
+  - P4 (trivial): documentation and optional refinements.
 - Do write findings into the combined `.ai-workshop/reviews/` report and keep the chat response concise.
 
 ## Review questions

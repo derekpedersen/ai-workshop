@@ -19,43 +19,33 @@ show_help() {
   cat <<'EOF'
 Usage:
   ./install.sh
-  ./install.sh --agent software-developer
-  ./install.sh --all-agents --project-dir /path/to/project
-  ./install.sh --package golang --wrapper copilot --all
-  ./install.sh --package golang --wrapper copilot --skill golang-testing
+  ./install.sh --agents software-developer
+  ./install.sh --source external --skills golang --wrapper copilot
   ./install.sh --wrapper copilot
-  ./install.sh --agent johnny-5-alive --skills docker golang ub-mode --wrapper copilot
+  ./install.sh --agents johnny-5-alive --skills docker golang ub-mode --wrapper copilot
 
 Options:
   --source <external|local>
-    Choose an external reference package or local workshop content. Inferred
-    from --package (external) or --agent, --all-agents, --skill, or --all (local).
-  --package <name>
-    External reference package: golang, ub-mode, vue, docker; python is a placeholder.
+    Choose external reference packages or local workshop content. Inferred
+    from --skills (external) or --agents (local).
   --wrapper <name>
     Assistant target: none, copilot, claude, codex, cursor. With none,
-    --all installs to all assistants; a specific skill uses upstream auto-detection.
+    Specific skills use upstream auto-detection.
       Local Codex and Cursor skills use native project or user locations.
-  --skill <name>
-    One skill to install. Repeat to install multiple skills.
   --skills [package ...]
-    Select external packages. Omitted or empty selects all packages.
-    Repeatable; combined installs require --wrapper. Placeholders report their status.
-    Cannot be combined with --package, --skill, --all, or --source external.
-  --agent [name]
-    Select a workspace agent and its required helpers. Empty selects all.
+    Select external reference packages. Omitted or empty selects all packages.
+    Repeatable; external installs require --source external and can use --wrapper.
+    Placeholders report their status.
   --agents [name ...]
     Select multiple workspace agents. Omitted or empty selects all.
-  --all-agents
-    Install all local workspace agents.
   --project-dir <path>
     Existing project for agents, Codex/Cursor skills, or external references (default: current directory).
     Combined Codex and Cursor installs require an explicit project directory.
-  Agent management requires Python 3 for reading agents/manifest.json.
-  --all
-    Install all available skills for the selected source.
   --help
     Show this help text.
+
+Requirements:
+  Agent management requires Python 3 for reading agents/manifest.json.
 
 Interactive mode:
   If no arguments are supplied, the installer prompts for the source and local content
@@ -185,7 +175,7 @@ prompt_choice() {
   done
 
   while true; do
-    if ! read -r choice; then
+    if ! read -r choice <&"$PROMPT_INPUT_FD"; then
       echo "Input ended while waiting for a selection." >&2
       return 1
     fi
@@ -280,11 +270,7 @@ install_local_skills() {
   mkdir -p "$target_dir"
 
   local selected=()
-  if [[ "$install_all" == true ]]; then
-    while IFS= read -r skill; do
-      selected+=("$skill")
-    done < <(list_local_skills)
-  elif [[ ${#skills[@]} -gt 0 ]]; then
+  if [[ ${#skills[@]} -gt 0 ]]; then
     selected=("${skills[@]}")
   else
     available_skills=()
@@ -581,22 +567,25 @@ install_reference_package() {
 }
 
 source=""
-package=""
 wrapper="none"
 wrapper_specified=false
 combined_requested=false
 all_reference_skills=false
-install_all=false
-install_all_agents=false
 project_dir=""
 skills=()
 reference_skills=()
 agents=()
 initial_args=("$@")
+PROMPT_INPUT_FD=0
+if [[ ${#initial_args[@]} -eq 0 && ! -t 0 ]]; then
+  if { exec 3</dev/tty; } 2>/dev/null; then
+    PROMPT_INPUT_FD=3
+  fi
+fi
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --source|--package|--wrapper|--skill|--project-dir)
+    --source|--wrapper|--project-dir)
       if [[ $# -lt 2 || -z "$2" || "$2" == --* ]]; then
         echo "Option $1 requires a value." >&2
         exit 1
@@ -608,21 +597,12 @@ while [[ $# -gt 0 ]]; do
       source="$2"
       shift 2
       ;;
-    --package)
-      package="$2"
-      shift 2
-      ;;
     --wrapper)
       wrapper="$2"
       wrapper_specified=true
       shift 2
       ;;
-    --skill)
-      skills+=("$2")
-      shift 2
-      ;;
     --skills)
-      combined_requested=true
       shift
       if [[ $# -eq 0 || -z "$1" || "$1" == --* ]]; then
         all_reference_skills=true
@@ -636,23 +616,19 @@ while [[ $# -gt 0 ]]; do
         done
       fi
       ;;
-    --agent)
-      shift
-      if [[ $# -eq 0 || -z "$1" || "$1" == --* ]]; then
-        combined_requested=true
-        install_all_agents=true
-        if [[ $# -gt 0 && -z "$1" ]]; then shift; fi
-      else
-        agents+=("$1")
-        shift
-      fi
-      ;;
     --agents)
-      combined_requested=true
       shift
       if [[ $# -eq 0 || -z "$1" || "$1" == --* ]]; then
-        install_all_agents=true
-        if [[ $# -gt 0 && -z "$1" ]]; then shift; fi
+        if [[ $# -gt 0 && -z "$1" ]]; then
+          agents=()
+          while IFS= read -r agent_name; do
+            [[ -n "$agent_name" ]] && agents+=("$agent_name")
+          done < <(list_local_agents)
+          shift
+        elif [[ $# -eq 0 || "$1" == --* ]]; then
+          echo "Option --agents requires at least one agent name." >&2
+          exit 1
+        fi
       else
         while [[ $# -gt 0 && "$1" != --* ]]; do
           if ! array_contains "$1" "${agents[@]}"; then
@@ -662,17 +638,9 @@ while [[ $# -gt 0 ]]; do
         done
       fi
       ;;
-    --all-agents)
-      install_all_agents=true
-      shift
-      ;;
     --project-dir)
       project_dir="$2"
       shift 2
-      ;;
-    --all)
-      install_all=true
-      shift
       ;;
     -h|--help)
       show_help
@@ -704,16 +672,17 @@ if [[ ${#initial_args[@]} -eq 0 ]]; then
     fi
 
     echo "Python is a placeholder; Go, ub-mode, Vue, and Docker install upstream skills."
-    package="$(prompt_choice "Select a reference package" "${available_packages[@]}")"
+    selected_package="$(prompt_choice "Select a reference package" "${available_packages[@]}")"
+    reference_skills=("$selected_package")
     wrapper="$(prompt_choice "Select a wrapper" "none" "copilot" "claude" "codex" "cursor")"
     echo "Install all skills in this package or choose specific skills?"
     choice=""
     choice="$(prompt_choice "Install scope" "all" "specific")"
     if [[ "$choice" == "all" ]]; then
-      install_all=true
+      skills=("*")
     else
       echo "Enter the skill name to install:"
-      if ! read -r skill_name || [[ -z "$skill_name" ]]; then
+      if ! read -r skill_name <&"$PROMPT_INPUT_FD" || [[ -z "$skill_name" ]]; then
         echo "A skill name is required." >&2
         exit 1
       fi
@@ -735,7 +704,7 @@ if [[ ${#initial_args[@]} -eq 0 ]]; then
 
       skill_name="$(prompt_choice "Select a local skill" "${available_skills[@]}" "all skills")"
       if [[ "$skill_name" == "all skills" ]]; then
-        install_all=true
+        skills=("*")
       else
         skills=("$skill_name")
       fi
@@ -749,10 +718,9 @@ if [[ ${#initial_args[@]} -eq 0 ]]; then
         echo "No local agents are available in $AGENTS_DIR" >&2
         exit 1
       fi
-
       agent_choice="$(prompt_choice "Select a local agent" "${available_agents[@]}" "all agents")"
       if [[ "$agent_choice" == "all agents" ]]; then
-        install_all_agents=true
+        agents+=("${available_agents[@]}")
       else
         agents+=("$agent_choice")
       fi
@@ -760,9 +728,51 @@ if [[ ${#initial_args[@]} -eq 0 ]]; then
   fi
 fi
 
+if [[ -n "$source" && "$source" == "local" && ${#reference_skills[@]} -gt 0 ]]; then
+  skills=("${reference_skills[@]}")
+  reference_skills=()
+  combined_requested=false
+fi
+
+combined_requested=false
 if [[ -z "$source" ]]; then
-  if [[ -n "$package" ]]; then
-    source="external"
+  if [[ "$wrapper_specified" == true ]] &&
+     [[ "$wrapper" == "copilot" || "$wrapper" == "claude" ||
+        ( "$wrapper" == "codex" || "$wrapper" == "cursor" ) && ${#agents[@]} -gt 0 &&
+        ( ${#reference_skills[@]} -gt 0 || ${#skills[@]} -gt 0 ) ]]; then
+    combined_requested=true
+  fi
+fi
+
+if [[ -z "$source" ]]; then
+  if [[ ${#reference_skills[@]} -gt 0 || "$all_reference_skills" == true ]]; then
+    local_external=true
+    for package_name in "${reference_skills[@]}"; do
+      if ! array_contains "$package_name" "${REFERENCE_PACKAGES[@]}"; then
+        local_external=false
+        break
+      fi
+    done
+    if [[ "$local_external" == true ]]; then
+      source="external"
+    else
+      local_skills=()
+      while IFS= read -r skill_name; do
+        [[ -n "$skill_name" ]] && local_skills+=("$skill_name")
+      done < <(list_local_skills)
+      for package_name in "${reference_skills[@]}"; do
+        if [[ "$wrapper" == "none" || "$wrapper" == "codex" || "$wrapper" == "cursor" ]] &&
+           array_contains "$package_name" "${local_skills[@]}"; then
+          skills+=("$package_name")
+        else
+          echo "Unsupported reference package: $package_name" >&2
+          echo "Valid packages: ${REFERENCE_PACKAGES[*]}" >&2
+          exit 1
+        fi
+      done
+      reference_skills=()
+      source="local"
+    fi
   else
     source="local"
   fi
@@ -774,21 +784,9 @@ if ! array_contains "$wrapper" "${WRAPPERS[@]}"; then
   exit 1
 fi
 
-  if [[ "$wrapper_specified" == true && "$wrapper" != "codex" && "$wrapper" != "cursor" && "$source" == "local" && -z "$package" && ${#skills[@]} -eq 0 && "$install_all" == false ]]; then
-  combined_requested=true
-fi
-
 if [[ "$combined_requested" == true ]]; then
   if [[ "$wrapper_specified" != true ]]; then
     echo "Combined installs require an explicit --wrapper." >&2
-    exit 1
-  fi
-  if [[ "$source" != "local" || -n "$package" || ${#skills[@]} -gt 0 || "$install_all" == true ]]; then
-    echo "--skills cannot be combined with --source external, --package, --skill, or --all." >&2
-    exit 1
-  fi
-  if [[ ${#agents[@]} -gt 0 && "$install_all_agents" == true ]]; then
-    echo "Use either --agent or --all-agents, not both." >&2
     exit 1
   fi
   if [[ "$all_reference_skills" == true && ${#reference_skills[@]} -gt 0 ]]; then
@@ -801,9 +799,6 @@ if [[ "$combined_requested" == true ]]; then
   fi
   if [[ ${#reference_skills[@]} -eq 0 ]]; then
     reference_skills=("${REFERENCE_PACKAGES[@]}")
-  fi
-  if [[ ${#agents[@]} -eq 0 ]]; then
-    install_all_agents=true
   fi
   project_dir="${project_dir:-.}"
   if [[ ! -d "$project_dir" ]]; then
@@ -822,8 +817,8 @@ if [[ "$combined_requested" == true ]]; then
     fi
   done
 
-  if [[ "$install_all_agents" == true ]]; then
-    manifest_cli validate >/dev/null
+  manifest_cli validate >/dev/null
+  if [[ ${#agents[@]} -eq 0 ]]; then
     while IFS= read -r agent_name; do
       [[ -n "$agent_name" ]] && agents+=("$agent_name")
     done < <(list_local_agents)
@@ -864,27 +859,28 @@ if [[ "$combined_requested" == true ]]; then
   exit 0
 fi
 
-if [[ "$install_all" == true && ${#skills[@]} -gt 0 ]]; then
-  echo "Use either --all or --skill, not both." >&2
-  exit 1
-fi
-
 if [[ "$source" == "external reference package" || "$source" == "external" ]]; then
-  if [[ ${#agents[@]} -gt 0 || "$install_all_agents" == true ]]; then
+  if [[ ${#agents[@]} -gt 0 ]]; then
     echo "Agent options are only supported with --source local." >&2
     exit 1
   fi
-  if [[ -z "$package" ]]; then
-    echo "A reference package is required for external installs." >&2
+  if [[ "$all_reference_skills" == true && ${#reference_skills[@]} -gt 0 ]]; then
+    echo "Use either an empty --skills selection or specific packages, not both." >&2
+    exit 1
+  fi
+  if [[ ${#reference_skills[@]} -eq 0 ]]; then
+    echo "A reference package is required for external installs; use --skills <package>." >&2
     show_help >&2
     exit 1
   fi
 
-  if ! array_contains "$package" "${REFERENCE_PACKAGES[@]}"; then
-    echo "Unsupported reference package: $package" >&2
-    echo "Valid packages: ${REFERENCE_PACKAGES[*]}" >&2
-    exit 1
-  fi
+  for package_name in "${reference_skills[@]}"; do
+    if ! array_contains "$package_name" "${REFERENCE_PACKAGES[@]}"; then
+      echo "Unsupported reference package: $package_name" >&2
+      echo "Valid packages: ${REFERENCE_PACKAGES[*]}" >&2
+      exit 1
+    fi
+  done
 
   if [[ -n "$project_dir" ]]; then
     if [[ ! -d "$project_dir" ]]; then
@@ -895,10 +891,10 @@ if [[ "$source" == "external reference package" || "$source" == "external" ]]; t
   fi
 
   install_args=()
-  if [[ "$wrapper" == "none" && ( "$install_all" == true || ${#skills[@]} -eq 0 ) ]]; then
+  if [[ "$wrapper" == "none" && ${#skills[@]} -eq 0 ]]; then
     install_args=(--all)
   else
-    if [[ "$install_all" == true || ${#skills[@]} -eq 0 ]]; then
+    if [[ ${#skills[@]} -eq 0 ]]; then
       install_args=(--skill '*')
     else
       for skill_name in "${skills[@]}"; do
@@ -914,21 +910,28 @@ if [[ "$source" == "external reference package" || "$source" == "external" ]]; t
   fi
 
   printf 'External reference project: %s\n' "$(pwd -P)"
-  install_reference_package "$package" "$wrapper" "${install_args[@]}"
+  failed_packages=()
+  processed_packages=()
+  for package_name in "${reference_skills[@]}"; do
+    if install_reference_package "$package_name" "$wrapper" "${install_args[@]}"; then
+      processed_packages+=("$package_name")
+    else
+      failed_packages+=("$package_name")
+    fi
+  done
+  [[ ${#processed_packages[@]} -eq 0 ]] || printf 'Processed reference packages: %s\n' "${processed_packages[*]}"
+  [[ ${#failed_packages[@]} -eq 0 ]] || printf 'Failed reference packages: %s\n' "${failed_packages[*]}" >&2
+  [[ ${#failed_packages[@]} -eq 0 ]]
   exit 0
 fi
 
 if [[ "$source" == "local workshop skill" || "$source" == "local workshop content" || "$source" == "local" ]]; then
-  if [[ -n "$package" ]]; then
-    echo "--package is only supported with --source external." >&2
-    exit 1
-  fi
-  if [[ ${#agents[@]} -gt 0 && "$install_all_agents" == true ]]; then
-    echo "Use either --agent or --all-agents, not both." >&2
+  if [[ ${#initial_args[@]} -gt 0 && ${#agents[@]} -eq 0 && ${#skills[@]} -eq 0 ]]; then
+    echo "A local install requires --skills or --agents." >&2
     exit 1
   fi
 
-  if [[ ( ${#agents[@]} -gt 0 || "$install_all_agents" == true ) && -z "$project_dir" && "$wrapper" != "codex" && "$wrapper" != "cursor" ]]; then
+  if [[ ${#agents[@]} -gt 0 && -z "$project_dir" && "$wrapper" != "codex" && "$wrapper" != "cursor" ]]; then
     project_dir="."
   fi
 
@@ -940,12 +943,12 @@ if [[ "$source" == "local workshop skill" || "$source" == "local workshop conten
     project_dir="$(cd "$project_dir" && pwd -P)"
   fi
 
-  if [[ "$install_all" == false && ${#skills[@]} -eq 0 && ${#agents[@]} -eq 0 && "$install_all_agents" == false ]]; then
-    echo "Choose --agent, --all-agents, --skill, or --all for a local install." >&2
+  if [[ ${#skills[@]} -eq 0 && ${#agents[@]} -eq 0 ]]; then
+    echo "Choose --agents or --skills for a local install." >&2
     exit 1
   fi
 
-  if [[ "$install_all" == true || ${#skills[@]} -gt 0 ]]; then
+  if [[ ${#skills[@]} -gt 0 ]]; then
     if [[ "$wrapper" == "codex" || "$wrapper" == "cursor" ]]; then
       if [[ -n "$project_dir" ]]; then
         if [[ "$wrapper" == "codex" ]]; then
@@ -968,12 +971,7 @@ if [[ "$source" == "local workshop skill" || "$source" == "local workshop conten
     install_local_skills
   fi
 
-  if [[ "$install_all_agents" == true || ${#agents[@]} -gt 0 ]]; then
-    if [[ "$install_all_agents" == true ]]; then
-      while IFS= read -r agent_name; do
-        [[ -n "$agent_name" ]] && agents+=("$agent_name")
-      done < <(list_local_agents)
-    fi
+  if [[ ${#agents[@]} -gt 0 ]]; then
     if [[ "$wrapper" == "codex" && -z "$project_dir" ]]; then
       echo "Local Codex agent installation target: $CODEX_HOME/agents"
     elif [[ "$wrapper" == "cursor" && -z "$project_dir" ]]; then

@@ -4,9 +4,11 @@ Placeholder package for future Python skill guidance. It does not install skills
 
 ## Quickstart
 
-| Use | Command |
-|---|---|
-| Check Python placeholder | `installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --package python --wrapper copilot --all --project-dir /path/to/project` |
+Check the Python placeholder status:
+
+```bash
+installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --source external --skills python --wrapper copilot --project-dir /path/to/project
+```
 
 ## Upstream Source
 

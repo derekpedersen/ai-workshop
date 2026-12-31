@@ -67,8 +67,8 @@ If a material question remains unanswered, report the blocker and do not present
 
 | Lifecycle | Command |
 |---|---|
-| Install | `./install.sh --source local --agent product-manager --project-dir /path/to/project` |
+| Install | `./install.sh --source local --agents product-manager --project-dir /path/to/project` |
 | Inspect | `./list.sh --source agents --wrapper copilot --project-dir /path/to/project` |
-| Remove | `./uninstall.sh --source local --agent product-manager --project-dir /path/to/project` |
+| Remove | `./uninstall.sh --source local --agents product-manager --project-dir /path/to/project` |
 
 Required helper: Solutions Architect.

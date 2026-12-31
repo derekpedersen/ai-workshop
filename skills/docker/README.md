@@ -4,10 +4,11 @@ Docker build, Compose, Dockerfile, and platform guidance from a verified upstrea
 
 ## Quickstart
 
-| Use | Command |
-|---|---|
-| Install default Docker guidance | `installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --package docker --wrapper copilot --project-dir /path/to/project` |
-| Install Compose guidance | `installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --package docker --wrapper copilot --skill docker-compose-patterns --project-dir /path/to/project` |
+Install the default Docker build strategy guidance:
+
+```bash
+installer="$(curl -fsSL https://raw.githubusercontent.com/derekpedersen/ai-workshop/main/install.sh)" && bash -c "$installer" -- --source external --skills docker --wrapper copilot --project-dir /path/to/project
+```
 
 ## Upstream Source
 

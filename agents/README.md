@@ -25,7 +25,7 @@ Reusable role guidance and manifest-managed adapters for product, architecture, 
 The installer computes these dependencies from [manifest.json](manifest.json). Install all agents with:
 
 ```bash
-./install.sh --source local --all-agents --project-dir /path/to/project
+./install.sh --source local --agents product-manager solutions-architect software-developer johnny-5-alive code-reviewer --project-dir /path/to/project
 ```
 
 ## Wrapper Formats
@@ -45,8 +45,8 @@ Run `python3 agents/manifest.py generate` after canonical changes and `python3 a
 
 | Lifecycle | Command |
 |---|---|
-| Install | `./install.sh --source local --agent code-reviewer --project-dir /path/to/project` |
+| Install | `./install.sh --source local --agents code-reviewer --project-dir /path/to/project` |
 | Inspect | `./list.sh --source agents --wrapper copilot --project-dir /path/to/project` |
-| Remove | `./uninstall.sh --source local --agent code-reviewer --project-dir /path/to/project` |
+| Remove | `./uninstall.sh --source local --agents code-reviewer --project-dir /path/to/project` |
 
 Aliases `local-code-review` and `local-developer` remain accepted for compatibility. Codex and Cursor native locations and Claude/Copilot coexistence rules are documented by [install.sh](../install.sh), [list.sh](../list.sh), and [uninstall.sh](../uninstall.sh).

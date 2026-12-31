@@ -1,2 +1,23 @@
 # Generated CI reports
 reports/
+
+# Python caches, builds, and virtual environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+build/
+dist/
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Local workshop artifacts
+/.ai-workshop/
