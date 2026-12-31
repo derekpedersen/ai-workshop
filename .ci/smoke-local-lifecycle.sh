@@ -582,8 +582,8 @@ if ./install.sh --source local --agents johnny-5-alive --project-dir "$johnny_pr
    grep -Fq 'wait for explicit user approval' "$johnny_project/.github/agents/johnny-5-alive.agent.md" &&
    grep -Fq 'Product Manager' "$johnny_project/.github/agents/johnny-5-alive.agent.md" &&
    grep -Fq '## Handoff' "$johnny_project/.github/agents/johnny-5-alive.agent.md" &&
-   grep -Fq 'Use P1/P2 as the automatic-fix threshold.' "$johnny_project/.github/agents/johnny-5-alive.agent.md" &&
-   grep -Fq 'Do not fix P3 findings' "$johnny_project/.github/agents/johnny-5-alive.agent.md" &&
+   grep -Fq 'Use P0/P1 as the automatic-fix threshold.' "$johnny_project/.github/agents/johnny-5-alive.agent.md" &&
+   grep -Fq 'Do not automatically present P3 or P4.' "$johnny_project/.github/agents/johnny-5-alive.agent.md" &&
    grep -Fq 'Do not modify unrelated user work or repeat a review-fix cycle without progress.' "$johnny_project/.github/agents/johnny-5-alive.agent.md" &&
   johnny_list="$(./list.sh --source agents --wrapper copilot --project-dir "$johnny_project")" &&
    grep -qx 'johnny-5-alive' <<<"$johnny_list" &&
@@ -719,7 +719,7 @@ fi
 if ! ./install.sh --source local </dev/null >/dev/null 2>&1 &&
    ! ./install.sh --agents </dev/null >/dev/null 2>&1 &&
    ! ./install.sh --source external --skills golang --agents code-reviewer </dev/null >/dev/null 2>&1 &&
-   ! ./install.sh --skills code-review </dev/null >/dev/null 2>&1; then
+   ! ./install.sh --source local --skills unknown </dev/null >/dev/null 2>&1; then
   pass "Invalid headless options are rejected without prompting"
 else
   fail "Invalid headless options were accepted"
@@ -811,20 +811,15 @@ invalid_project="$tmp_root/combined-invalid-project"
 mkdir -p "$invalid_project"
 : > "$COMBINED_NPX_LOG"
 if ! ./install.sh --skills >/dev/null 2>&1 &&
-   ! ./install.sh --skills golang >/dev/null 2>&1 &&
   ! ./install.sh --agents code-reviewer >/dev/null 2>&1 &&
   ! ./install.sh --agents code-reviewer --agents --skills golang --wrapper copilot >/dev/null 2>&1 &&
   ! ./install.sh --skills golang --skills --wrapper copilot >/dev/null 2>&1 &&
    ! ./install.sh --agents johnny-5-alive --skills golang unknown --wrapper copilot --project-dir "$invalid_project" >/dev/null 2>&1 &&
    ! ./install.sh --skills golang --wrapper invalid >/dev/null 2>&1 &&
    ! ./install.sh --skills golang --wrapper copilot --project-dir "$tmp_root/missing" >/dev/null 2>&1 &&
-   ! ./install.sh --skills golang --wrapper copilot >/dev/null 2>&1 &&
-   ! ./install.sh --skills golang --wrapper copilot >/dev/null 2>&1 &&
    ! ./install.sh --package golang --wrapper copilot >/dev/null 2>&1 &&
    ! ./list.sh --source external --package golang >/dev/null 2>&1 &&
    ! ./uninstall.sh --source external --package golang >/dev/null 2>&1 &&
-   ! ./install.sh --skills golang --wrapper copilot --source external >/dev/null 2>&1 &&
-   ! ./install.sh --agents code-reviewer --skills golang --wrapper copilot >/dev/null 2>&1 &&
    [[ ! -e "$invalid_project/.github" && ! -s "$COMBINED_NPX_LOG" ]]; then
   pass "Combined install rejects invalid options before making changes"
 else

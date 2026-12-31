@@ -619,8 +619,16 @@ while [[ $# -gt 0 ]]; do
     --agents)
       shift
       if [[ $# -eq 0 || -z "$1" || "$1" == --* ]]; then
-        echo "Option --agents requires at least one agent name." >&2
-        exit 1
+        if [[ $# -gt 0 && -z "$1" ]]; then
+          agents=()
+          while IFS= read -r agent_name; do
+            [[ -n "$agent_name" ]] && agents+=("$agent_name")
+          done < <(list_local_agents)
+          shift
+        elif [[ $# -eq 0 || "$1" == --* ]]; then
+          echo "Option --agents requires at least one agent name." >&2
+          exit 1
+        fi
       else
         while [[ $# -gt 0 && "$1" != --* ]]; do
           if ! array_contains "$1" "${agents[@]}"; then
@@ -710,9 +718,12 @@ if [[ ${#initial_args[@]} -eq 0 ]]; then
         echo "No local agents are available in $AGENTS_DIR" >&2
         exit 1
       fi
-
       agent_choice="$(prompt_choice "Select a local agent" "${available_agents[@]}" "all agents")"
-      agents+=("$agent_choice")
+      if [[ "$agent_choice" == "all agents" ]]; then
+        agents+=("${available_agents[@]}")
+      else
+        agents+=("$agent_choice")
+      fi
     fi
   fi
 fi
@@ -725,8 +736,10 @@ fi
 
 combined_requested=false
 if [[ -z "$source" ]]; then
-  if [[ ( ${#agents[@]} -gt 0 && ( ${#reference_skills[@]} -gt 0 || ${#skills[@]} -gt 0 || "$wrapper_specified" == true ) ) ||
-        ( "$wrapper_specified" == true && ${#agents[@]} -eq 0 && ${#reference_skills[@]} -eq 0 && ${#skills[@]} -eq 0 ) ]]; then
+  if [[ "$wrapper_specified" == true ]] &&
+     [[ "$wrapper" == "copilot" || "$wrapper" == "claude" ||
+        ( "$wrapper" == "codex" || "$wrapper" == "cursor" ) && ${#agents[@]} -gt 0 &&
+        ( ${#reference_skills[@]} -gt 0 || ${#skills[@]} -gt 0 ) ]]; then
     combined_requested=true
   fi
 fi
@@ -748,7 +761,8 @@ if [[ -z "$source" ]]; then
         [[ -n "$skill_name" ]] && local_skills+=("$skill_name")
       done < <(list_local_skills)
       for package_name in "${reference_skills[@]}"; do
-        if array_contains "$package_name" "${local_skills[@]}"; then
+        if [[ "$wrapper" == "none" || "$wrapper" == "codex" || "$wrapper" == "cursor" ]] &&
+           array_contains "$package_name" "${local_skills[@]}"; then
           skills+=("$package_name")
         else
           echo "Unsupported reference package: $package_name" >&2
@@ -804,6 +818,11 @@ if [[ "$combined_requested" == true ]]; then
   done
 
   manifest_cli validate >/dev/null
+  if [[ ${#agents[@]} -eq 0 ]]; then
+    while IFS= read -r agent_name; do
+      [[ -n "$agent_name" ]] && agents+=("$agent_name")
+    done < <(list_local_agents)
+  fi
   if [[ ${#agents[@]} -gt 0 ]]; then
     echo "Local agent installation project: $project_dir"
     install_local_agents "$project_dir" "${agents[@]}"
@@ -843,6 +862,10 @@ fi
 if [[ "$source" == "external reference package" || "$source" == "external" ]]; then
   if [[ ${#agents[@]} -gt 0 ]]; then
     echo "Agent options are only supported with --source local." >&2
+    exit 1
+  fi
+  if [[ "$all_reference_skills" == true && ${#reference_skills[@]} -gt 0 ]]; then
+    echo "Use either an empty --skills selection or specific packages, not both." >&2
     exit 1
   fi
   if [[ ${#reference_skills[@]} -eq 0 ]]; then
@@ -903,6 +926,10 @@ if [[ "$source" == "external reference package" || "$source" == "external" ]]; t
 fi
 
 if [[ "$source" == "local workshop skill" || "$source" == "local workshop content" || "$source" == "local" ]]; then
+  if [[ ${#initial_args[@]} -gt 0 && ${#agents[@]} -eq 0 && ${#skills[@]} -eq 0 ]]; then
+    echo "A local install requires --skills or --agents." >&2
+    exit 1
+  fi
 
   if [[ ${#agents[@]} -gt 0 && -z "$project_dir" && "$wrapper" != "codex" && "$wrapper" != "cursor" ]]; then
     project_dir="."
