@@ -312,7 +312,7 @@ fi
 if grep -Fq '.ai-workshop/plans/' .github/agents/solutions-architect.agent.md &&
    grep -Fq 'ordered phase files' .github/agents/solutions-architect.agent.md &&
    grep -Fq 'YYYY_MM_DD_HHMMSS_<lowercase-kebab-slug>.md' .github/agents/solutions-architect.agent.md &&
-   grep -Fq 'Product Manager brief' .github/agents/solutions-architect.agent.md &&
+   grep -Fq 'Requirements Finalization' .github/agents/solutions-architect.agent.md &&
    grep -Fq 'mkdir -p' .github/agents/solutions-architect.agent.md &&
    grep -Fq 'Task ID: <UUIDv4>' .github/agents/solutions-architect.agent.md &&
    grep -Fq 'Return only the plan link' .github/agents/solutions-architect.agent.md &&
@@ -373,7 +373,7 @@ if ! ./install.sh --source local --agents architect --project-dir "$solutions_pr
    ./install.sh --source local --agents solutions-architect --project-dir "$solutions_project" >/dev/null &&
    [[ -f "$solutions_project/.github/agents/solutions-architect.agent.md" ]] &&
    [[ ! -e "$solutions_project/.github/agents/architect.agent.md" && ! -e "$solutions_project/skills" ]] &&
-   grep -q 'Do not ask generic openers' "$solutions_project/.github/agents/solutions-architect.agent.md" &&
+   grep -q 'Requirements Kickoff' "$solutions_project/.github/agents/solutions-architect.agent.md" &&
   ./list.sh --source agents --wrapper copilot --project-dir "$solutions_project" | grep -qx 'solutions-architect' &&
    ./uninstall.sh --source local --agents solutions-architect --project-dir "$solutions_project" >/dev/null &&
    [[ ! -e "$solutions_project/.github/agents/solutions-architect.agent.md" ]]; then
